@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   if (!name || name.length < 2 || !address || address.length < 3 || !region || !comuna || !rut || reference === null || !email || !phone) {
     return bad("Datos de contacto incompletos");
   }
-  if (!isValidRut(rut)) return bad("El RUT ingresado no es válido.");
+  if (!isValidRut(rut)) return bad("RUT no válido: revisa el dígito verificador (el número o la K después del guion).");
   if (!isEmail(email)) return bad("Escribe un correo válido (por ejemplo, nombre@correo.cl).");
   if (!isPhone(phone)) return bad("Escribe un teléfono válido (por ejemplo, +56 9 1234 5678).");
   const reg = getRegion(region);

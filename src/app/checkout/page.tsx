@@ -71,7 +71,7 @@ export default function Checkout() {
     setError("");
     const form = new FormData(e.currentTarget);
     const customer = Object.fromEntries(form.entries()) as Record<string, string>;
-    if (!isValidRut(customer.rut)) return setError("El RUT ingresado no es válido.");
+    if (!isValidRut(customer.rut)) return setError("RUT no válido: revisa el dígito verificador (el número o la K después del guion).");
     customer.coupon = coupon?.code ?? "";
     customer.paymentMethod = method;
 
