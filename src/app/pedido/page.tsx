@@ -76,7 +76,7 @@ function Seguimiento() {
 
       <form onSubmit={buscar} className="mt-8 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <label className="text-sm">Número de pedido
-          <input value={orden} onChange={(e) => setOrden(e.target.value)} placeholder="Ej.: GP-M3K2A9F1" required className="field font-mono uppercase" />
+          <input value={orden} onChange={(e) => setOrden(e.target.value)} placeholder="Ej.: GPCL-M3K2A9F1" required className="field font-mono uppercase" />
         </label>
         <label className="text-sm">Correo (opcional)
           <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="tu@correo.cl" className="field" />
@@ -121,7 +121,7 @@ function Seguimiento() {
           )}
 
           {data.status === "despachado" && (
-            <section id="resenas" className="mt-6 scroll-mt-28 border-t pt-5">
+            <section id="resenas" className="mt-6 scroll-mt-28 border-t-2 pt-5">
               <h3 className="font-display text-lg font-bold">Cuéntanos cómo te fue</h3>
               {data.verified && data.reviewable && data.reviewable.length > 0 ? (
                 <>
@@ -134,7 +134,7 @@ function Seguimiento() {
             </section>
           )}
 
-          <ul className="mt-6 space-y-2 border-t pt-4 text-sm">
+          <ul className="mt-6 space-y-2 border-t-2 pt-4 text-sm">
             {data.items.map((i) => (
               <li key={i.variantId} className="flex justify-between gap-4"><span className="min-w-0 break-words">{i.name} × {i.qty}</span><span className="shrink-0">{formatCLP(i.unitPrice * i.qty)}</span></li>
             ))}

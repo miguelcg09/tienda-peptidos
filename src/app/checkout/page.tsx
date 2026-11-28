@@ -181,7 +181,7 @@ export default function Checkout() {
           })}
         </ul>
 
-        <div className="mt-4 border-t pt-4">
+        <div className="mt-4 border-t-2 pt-4">
           <p className="text-xs text-muted">¿Tienes un cupón?</p>
           <div className="mt-1 flex gap-2">
             <input
@@ -199,7 +199,7 @@ export default function Checkout() {
           {couponMsg && <p role="status" className={`mt-2 text-xs ${coupon ? "text-accent" : "text-red-800 dark:text-red-200"}`} data-testid="cupon-msg">{couponMsg}</p>}
         </div>
 
-        <dl className="mt-4 space-y-2 border-t pt-4 text-sm">
+        <dl className="mt-4 space-y-2 border-t-2 pt-4 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatCLP(subtotal)}</dd></div>
           {discount > 0 && <div className="flex justify-between text-accent"><dt>Descuento ({coupon?.code})</dt><dd>-{formatCLP(discount)}</dd></div>}
           <div className="flex justify-between"><dt>Envío</dt><dd>{shipping === 0 ? "Gratis" : formatCLP(shipping)}</dd></div>

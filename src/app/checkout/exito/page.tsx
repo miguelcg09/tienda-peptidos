@@ -147,9 +147,9 @@ function Exito() {
               </li>
             ))}
             {summary.discount > 0 && (
-              <li className="flex justify-between border-t pt-2 text-accent"><span>Descuento</span><span>-{formatCLP(summary.discount)}</span></li>
+              <li className="flex justify-between border-t-2 pt-2 text-accent"><span>Descuento</span><span>-{formatCLP(summary.discount)}</span></li>
             )}
-            <li className={`flex justify-between text-muted ${summary.discount > 0 ? "" : "border-t pt-2"}`}>
+            <li className={`flex justify-between text-muted ${summary.discount > 0 ? "" : "border-t-2 pt-2"}`}>
               <span>Envío</span><span>{summary.shipping ? formatCLP(summary.shipping) : "Gratis"}</span>
             </li>
             <li className="flex justify-between font-semibold"><span>Total</span><span>{formatCLP(summary.total)}</span></li>

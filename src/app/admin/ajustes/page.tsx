@@ -58,7 +58,7 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
           <legend className="mb-2 font-semibold">Pedidos</legend>
           <label className="text-sm">Prefijo del número de pedido
             <input name="orderPrefix" defaultValue={s.orderPrefix} maxLength={6} pattern="[A-Za-z0-9]{1,6}" className="field font-mono uppercase" />
-            <span className="mt-1 block text-xs text-muted">Solo letras y números, hasta 6. Ej.: GP → GP-M3K2A9F1. Los pedidos anteriores mantienen su número.</span>
+            <span className="mt-1 block text-xs text-muted">Solo letras y números, hasta 6. Ej.: GPCL → GPCL-M3K2A9F1. Los pedidos anteriores mantienen su número.</span>
           </label>
         </fieldset>
 

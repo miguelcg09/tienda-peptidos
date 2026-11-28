@@ -33,8 +33,8 @@ export type Settings = {
 
 // Medios de pago disponibles (se calculan en el servidor a partir del entorno y los ajustes).
 export type PaymentOptions = { card: boolean; test: boolean; transfer: boolean };
-// Prefijo de pedido: solo letras y números, en mayúsculas, de 1 a 6 caracteres (por defecto HX).
-export const cleanOrderPrefix = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "HX";
+// Prefijo de pedido: solo letras y números, en mayúsculas, de 1 a 6 caracteres (por defecto GPCL).
+export const cleanOrderPrefix = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "GPCL";
 export const hasBankData = (s: Pick<Settings, "bankAccount" | "bankHolder">) => Boolean(s.bankAccount.trim() && s.bankHolder.trim());
 
 // Lo que reciben los componentes de cliente: sin los textos legales largos (se ven en sus páginas).
@@ -62,7 +62,7 @@ export const defaultSettings: Settings = {
   bankHolder: "",
   bankRut: "",
   bankEmail: "",
-  orderPrefix: "HX",
+  orderPrefix: "GPCL",
   legalUpdated: legalUpdatedDefault,
   terminos: terminosDefault,
   envios: enviosDefault,

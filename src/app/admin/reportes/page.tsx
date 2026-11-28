@@ -86,7 +86,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
                   <th scope="col" className="px-4 py-3 text-right font-medium">Ventas</th>
                 </tr>
               </thead>
-              <tbody className="divide-y tabular-nums">
+              <tbody className="divide-y-2 tabular-nums">
                 {r.products.map((p) => (
                   <tr key={p.name}>
                     <th scope="row" className="px-4 py-2 text-left font-normal">{p.name}</th>
@@ -121,7 +121,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y tabular-nums">
+                <tbody className="divide-y-2 tabular-nums">
                   {r.sales.slice(0, SHOWN_ORDERS).map((o) => (
                     <tr key={o.id}>
                       <th scope="row" className="whitespace-nowrap px-4 py-2 text-left font-mono font-normal">{o.id}</th>
@@ -153,7 +153,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
                   <th scope="col" className="px-4 py-3 text-right font-medium">Descuento dado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y tabular-nums">
+              <tbody className="divide-y-2 tabular-nums">
                 {r.coupons.map((c) => (
                   <tr key={c.code}>
                     <th scope="row" className="px-4 py-2 text-left font-mono font-normal">{c.code}</th>

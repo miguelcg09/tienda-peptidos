@@ -113,7 +113,7 @@ export default async function Home() {
       <Ticker products={products} />
 
       {/* Cuatro hechos de compra, cada uno con su enlace */}
-      <section aria-labelledby="titulo-datos" className="border-b bg-surface">
+      <section aria-labelledby="titulo-datos" className="border-b-2 bg-surface">
         <h2 id="titulo-datos" className="sr-only">Cómo compras</h2>
         <ul className="mx-auto grid max-w-[1280px] px-4 sm:grid-cols-2 md:px-12 lg:grid-cols-4">
           {proofs.map((x, i) => (
@@ -142,7 +142,7 @@ export default async function Home() {
           {products.length > SHOW_ALL_UP_TO ? (
             <CatalogTabs products={products} />
           ) : (
-            <div className="grid gap-px overflow-hidden rounded-card border bg-line sm:grid-cols-2 lg:grid-cols-3" data-testid="catalogo-portada">
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3" data-testid="catalogo-portada">
               {products.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
             </div>
           )}
@@ -179,7 +179,7 @@ export default async function Home() {
       )}
 
       {/* Después de comprar: qué pasa tras el pago */}
-      <section id="despacho" data-field aria-labelledby="titulo-despacho" className="scroll-mt-4 border-y bg-surface text-ink-fg">
+      <section id="despacho" data-field aria-labelledby="titulo-despacho" className="scroll-mt-4 border-y-2 bg-surface text-ink-fg">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-4 py-24 md:px-12 md:py-28">
           <div className="flex flex-col gap-6">
             <p className="eyebrow !text-ink-muted">{t("inicio.pasos.antetitulo")}</p>
@@ -191,7 +191,7 @@ export default async function Home() {
 
           <ol className="grid gap-10 md:grid-cols-3 md:gap-8" data-testid="pasos-compra">
             {steps.map((st, i) => (
-              <li key={st.title} data-reveal={i} className="relative flex flex-col gap-4 border-t border-ink-line pt-7">
+              <li key={st.title} data-reveal={i} className="relative flex flex-col gap-4 border-t-2 border-ink-line pt-7">
                 <span aria-hidden="true" className="absolute -top-px left-0 h-0.5 w-14 bg-signal" />
                 <p className="font-mono text-sm font-medium tracking-[0.12em] text-mark"><span className="sr-only">Paso </span>{String(i + 1).padStart(2, "0")}</p>
                 <h3 className="text-2xl font-semibold leading-snug tracking-tight">{st.title}</h3>
@@ -202,9 +202,9 @@ export default async function Home() {
 
           <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[1.1fr_1fr]">
             <div className="flex min-w-0 flex-col gap-8">
-              <dl className="border-t border-ink-line">
+              <dl className="border-t-2 border-ink-line">
                 {facts.map(([k, v]) => (
-                  <div key={k} className="grid gap-x-6 gap-y-1 border-b border-ink-line py-4 sm:grid-cols-[8rem_1fr]">
+                  <div key={k} className="grid gap-x-6 gap-y-1 border-b-2 border-ink-line py-4 sm:grid-cols-[8rem_1fr]">
                     <dt className="text-sm font-medium text-ink-muted">{k}</dt>
                     <dd>{v}</dd>
                   </div>
@@ -283,7 +283,7 @@ export default async function Home() {
             <a href={contactHref} className="inline-block py-1.5 font-medium text-fg u-link">¿Otra duda? Escríbenos</a>
           </p>
         </div>
-        <div data-reveal className="divide-y self-start rounded-card border bg-surface" data-testid="faq-portada">
+        <div data-reveal className="divide-y-2 self-start rounded-card border bg-surface" data-testid="faq-portada">
           {faqs.map((f, i) => (
             <details key={f.q} open={i === 0} className="group px-6 py-5 transition-colors hover:bg-surface-2">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium">
@@ -297,7 +297,7 @@ export default async function Home() {
       </section>
 
       {/* Cierre: una acción para quien decidió y una salida suave para quien aún no compra */}
-      <section aria-labelledby="titulo-cierre" className="border-t">
+      <section aria-labelledby="titulo-cierre" className="border-t-2">
         <div className="mx-auto grid max-w-[1280px] items-center gap-x-16 gap-y-10 px-4 pb-14 pt-24 md:grid-cols-[1.2fr_0.8fr] md:px-12 md:pt-28">
           <div className="flex min-w-0 flex-col items-start gap-7">
             <h2 id="titulo-cierre" className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
@@ -313,7 +313,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="wrap">
-          <p className="border-t py-8 text-muted pb-24 text-sm md:pb-28">
+          <p className="border-t-2 py-8 text-muted pb-24 text-sm md:pb-28">
             ¿No ves el compuesto que buscas? <a href={contactHref} className="font-medium text-fg u-link">Escríbenos</a> y vemos si podemos incluirlo.
           </p>
         </div>

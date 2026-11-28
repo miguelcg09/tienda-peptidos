@@ -56,11 +56,11 @@ export function Calculadora() {
           <p className="font-display text-3xl font-bold" data-testid="concentracion">{fmt(mgPerMl)} <span className="text-base font-medium text-muted">mg/mL</span></p>
           <p className="text-sm text-muted">{fmt(mcgPerMl, 0)} mcg/mL</p>
         </div>
-        <div className="border-t pt-3">
+        <div className="border-t-2 pt-3">
           <p className="text-sm text-muted">Volumen para {fmt(mcg, 0)} mcg</p>
           <p className="font-display text-2xl font-bold" data-testid="volumen">{fmt(volMl)} <span className="text-base font-medium text-muted">mL</span> <span className="text-base font-medium text-muted">({fmt(volMl * 1000, 1)} µL)</span></p>
         </div>
-        <div className="border-t pt-3">
+        <div className="border-t-2 pt-3">
           <p className="text-sm text-muted">Alícuotas de esa cantidad por vial</p>
           <p className="font-display text-2xl font-bold" data-testid="alicuotas">{fmt(Math.floor(aliquots), 0)}</p>
         </div>

@@ -61,7 +61,7 @@ export function SalesChart({ points, ticks, max, label }: { points: ChartPoint[]
         </div>
         <div ref={plot} className="relative h-52" onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}>
           {ticks.map((t) => (
-            <div key={t.value} className="absolute inset-x-0 border-t" style={{ bottom: `${(t.value / max) * 100}%` }} aria-hidden="true" />
+            <div key={t.value} className="absolute inset-x-0 border-t-2" style={{ bottom: `${(t.value / max) * 100}%` }} aria-hidden="true" />
           ))}
           <div className="absolute inset-0 flex items-stretch gap-[2px]">
             {points.map((p, i) => (

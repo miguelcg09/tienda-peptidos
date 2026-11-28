@@ -43,7 +43,7 @@ function Paragraphs({ text }: { text: string }) {
 function Section({ id, n, title, children }: { id: string; n: number; title: string; children: React.ReactNode }) {
   return (
     <Reveal>
-      <section id={id} className="scroll-mt-32 border-t py-10 first:border-t-0 first:pt-0">
+      <section id={id} className="scroll-mt-32 border-t-2 py-10 first:border-t-0 first:pt-0">
         <div className="flex items-baseline gap-4">
           <span className="font-mono text-xs text-accent">{String(n).padStart(2, "0")}</span>
           <h2 className="t-h2">{title}</h2>
@@ -121,7 +121,7 @@ export default async function ProductPage({ params }: Props) {
         {/* Franja de datos técnicos */}
         <dl className="mb-10 grid grid-cols-2 gap-x-6 gap-y-5 rounded-card border bg-surface p-5 text-sm sm:grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))]">
           {specs.map(([k, v], i) => (
-            <div key={k} className={`min-w-0 ${i === 0 ? "col-span-full border-b pb-5" : ""}`}>
+            <div key={k} className={`min-w-0 ${i === 0 ? "col-span-full border-b-2 pb-5" : ""}`}>
               <dt className="text-[0.8125rem] font-semibold uppercase tracking-widest text-muted">{k}</dt>
               <dd className={`mt-1 font-medium [overflow-wrap:anywhere] ${k === "CAS" && v.length <= 14 ? "whitespace-nowrap" : ""}`}>{v}</dd>
             </div>

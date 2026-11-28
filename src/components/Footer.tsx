@@ -8,7 +8,7 @@ const instagramUrl = (v: string) => (v.startsWith("http") ? v : `https://instagr
 export function Footer({ settings }: { settings: StoreSettings }) {
   const wa = whatsappLink(settings.whatsapp);
   return (
-    <footer className="relative overflow-hidden border-t bg-bg">
+    <footer className="relative overflow-hidden border-t-2 bg-bg">
       <div className="wrap relative grid gap-10 py-14 md:grid-cols-[1.2fr_1fr_1fr_1.4fr]">
         <div>
           <p className="font-display text-2xl font-semibold tracking-[-0.04em]">{settings.name}</p>
@@ -46,7 +46,7 @@ export function Footer({ settings }: { settings: StoreSettings }) {
           <div className="mt-4"><Newsletter compact /></div>
         </div>
       </div>
-      <div className="relative border-t px-4 py-6 text-center text-xs text-muted">
+      <div className="relative border-t-2 px-4 py-6 text-center text-xs text-muted">
         <p className="mx-auto max-w-3xl">{settings.disclaimer}</p>
         <p className="mt-2">
           © {new Date().getFullYear()} {settings.name}

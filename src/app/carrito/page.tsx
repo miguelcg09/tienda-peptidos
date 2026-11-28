@@ -24,7 +24,7 @@ export default function Carrito() {
     <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0">
         <h1 className="t-page">Carrito</h1>
-        <ul className="mt-6 divide-y rounded-card border">
+        <ul className="mt-6 divide-y-2 rounded-card border">
           {lines.map((line) => {
             const found = find(line.variantId);
             if (!found) return null;
@@ -55,7 +55,7 @@ export default function Carrito() {
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatCLP(subtotal)}</dd></div>
           <div className="flex justify-between"><dt>Envío</dt><dd>{shipping === 0 ? "Gratis" : formatCLP(shipping)}</dd></div>
-          <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Total</dt><dd>{formatCLP(total)}</dd></div>
+          <div className="flex justify-between border-t-2 pt-2 text-base font-semibold"><dt>Total</dt><dd>{formatCLP(total)}</dd></div>
         </dl>
         <Link href="/checkout" className="btn-primary mt-6 w-full">
           Continuar al pago

@@ -48,6 +48,8 @@ export function ProductStage({
   const unpriced = variant.price <= 0;
   const soldOut = variant.stock === 0;
   const cantBuy = soldOut || unpriced;
+  // Agotado en todas las presentaciones: la ficha completa se ve apagada y con sello
+  const allOut = product.variants.every((v) => v.stock === 0);
   const max = variant.stock == null ? 99 : Math.min(99, variant.stock);
   const inCart = lines.find((l) => l.variantId === variant.id)?.qty ?? 0;
   const discount = variant.compareAt && variant.compareAt > variant.price ? variant.compareAt - variant.price : 0;
@@ -68,7 +70,7 @@ export function ProductStage({
   return (
     <>
       {/* Portada: marco blanco con el tono claro del color del producto, texto a la izquierda y vial a la derecha */}
-      <section className="relative overflow-hidden rounded-card border bg-surface">
+      <section className={`relative overflow-hidden rounded-card border-2 ${allOut ? "border-dashed bg-surface-2" : "bg-surface"}`}>
         <div>
         <div className="relative grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_10rem] md:gap-8 md:px-12 md:py-9 lg:grid-cols-[1.1fr_1fr]">
           <div className="flex min-w-0 flex-col justify-center">
@@ -90,7 +92,12 @@ export function ProductStage({
               {product.cas && <li className="chip !py-1.5 border">CAS {product.cas}</li>}
             </ul>
           </div>
-          <div className="frame-ticks relative grid min-h-[240px] min-w-0 place-items-center rounded-card border bg-bg py-6 md:min-h-0">
+          <div className={`frame-ticks relative grid min-h-[240px] min-w-0 place-items-center rounded-card border bg-bg py-6 md:min-h-0 ${allOut ? "[&_img]:opacity-40 [&_img]:grayscale [&_svg]:opacity-40 [&_svg]:grayscale" : ""}`}>
+            {allOut && (
+              <span className="absolute inset-0 z-10 grid place-items-center">
+                <span className="-rotate-6 border-2 border-fg bg-surface px-5 py-2 font-mono text-xl font-bold uppercase tracking-[0.2em] text-fg shadow-sm">Agotado</span>
+              </span>
+            )}
             <ProductImage product={product} variant={variant} className="animate-float relative h-56 w-auto max-w-full md:h-[16.5rem]" />
           </div>
         </div>
@@ -105,7 +112,7 @@ export function ProductStage({
         <aside className="order-first lg:order-none">
           <div ref={cardRef} className="rounded-card border bg-surface p-5 shadow-lg lg:sticky lg:top-32">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Presentación</p>
-            <div className="mt-2 divide-y rounded-card border">
+            <div className="mt-2 divide-y-2 rounded-card border">
               {product.variants.map((v) => {
                 const on = v.id === variant.id;
                 return (
@@ -151,7 +158,7 @@ export function ProductStage({
                 <button onClick={() => setQty(Math.min(max, qty + 1))} className="px-3 py-2 text-muted hover:text-fg" aria-label="Más">+</button>
               </div>
               <button disabled={cantBuy} onClick={() => add(variant.id, qty)} className="btn-primary flex-1">
-                {unpriced ? "Precio por confirmar" : soldOut ? "Agotado" : inCart > 0 ? `En carrito · ${inCart}` : "Agregar al carrito"}
+                {soldOut ? "Agotado" : unpriced ? "Precio por confirmar" : inCart > 0 ? `En carrito · ${inCart}` : "Agregar al carrito"}
               </button>
             </div>
 
@@ -162,7 +169,7 @@ export function ProductStage({
               </div>
             )}
 
-            <ul className="mt-5 space-y-1.5 border-t pt-4 text-xs text-muted">
+            <ul className="mt-5 space-y-1.5 border-t-2 pt-4 text-xs text-muted">
               <li>✓ {settings.shippingNote}</li>
               <li>✓ Envío gratis sobre {formatCLP(settings.freeShippingFrom)}</li>
               {showCertificates && <li>✓ Certificado de análisis del lote incluido</li>}

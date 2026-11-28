@@ -28,7 +28,7 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
   const lowStock = sel && sel.stock !== null && sel.stock > 0 && sel.stock <= 5 ? sel.stock : null;
   const status = soldOut ? { dot: "bg-[#9ca3af]", text: <T k="ficha.agotado" /> } : lowStock !== null ? { dot: "bg-[#f59e0b]", text: <T k="ficha.ultimas" vars={{ n: lowStock }} /> } : { dot: "bg-[#4ade80]", text: <T k="ficha.enStock" /> };
   return (
-    <article data-reveal={index ?? 0} className={`reveal-inner group/card flex h-full min-w-0 flex-col bg-surface ${allOut ? "[&_img]:opacity-45 [&_img]:grayscale [&_svg]:opacity-45 [&_svg]:grayscale" : ""}`} style={{ "--card-tint": tint(product.color) } as CSSProperties}>
+    <article data-reveal={index ?? 0} className={`reveal-inner group/card flex h-full min-w-0 flex-col overflow-hidden rounded-card border-2 transition-colors ${allOut ? "border-dashed bg-surface-2 [&_img]:opacity-40 [&_img]:grayscale [&_svg]:opacity-40 [&_svg]:grayscale" : "bg-surface hover:border-fg/40"}`} style={{ "--card-tint": tint(product.color) } as CSSProperties}>
       {/* La imagen también es un enlace para quien usa mouse o toque; el enlace del nombre es el que leen los lectores de pantalla y el teclado */}
       <Link
         href={`/productos/${product.slug}`}
@@ -40,11 +40,17 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
         <span aria-hidden="true" className="absolute inset-0 origin-bottom scale-y-0 bg-[var(--card-tint)] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:scale-y-100" />
         {/* Estado de stock sobre la foto */}
         <span className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-fg px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-bg"><span aria-hidden="true" className={`h-2 w-2 rounded-full ${status.dot}`} />{status.text}</span>
+        {/* Agotado en todo: sello grande sobre la foto para que se note de lejos */}
+        {allOut && (
+          <span aria-hidden="true" className="absolute inset-0 z-10 grid place-items-center">
+            <span className="-rotate-6 border-2 border-fg bg-surface px-4 py-1.5 font-mono text-lg font-bold uppercase tracking-[0.2em] text-fg shadow-sm">Agotado</span>
+          </span>
+        )}
         <span className="absolute inset-x-0 bottom-[6%] top-[8%] flex justify-center">
           <ProductImage product={product} variant={sel} className="h-full w-auto max-w-[70%] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:-translate-y-2 group-hover/card:-rotate-6 group-hover/card:scale-105" />
         </span>
       </Link>
-      <div className="flex flex-1 flex-col gap-3 border-t px-4 pb-4 pt-4">
+      <div className="flex flex-1 flex-col gap-3 border-t-2 px-4 pb-4 pt-4">
         {/* Nombre grande y apretado, con una línea corta en texto normal debajo para que se lea como titular y bajada */}
         <div className="flex flex-col gap-1.5">
           {/* Etiqueta de categoría: lleva al catálogo filtrado por esa categoría */}
@@ -58,7 +64,7 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
             </Link>
             <span className="sr-only">, {status.text}</span>
           </p>
-          <Heading className="t-label break-words text-[1.7rem] tracking-[-0.04em] transition-colors duration-200 group-hover/card:text-accent">
+          <Heading className={`t-label break-words text-[1.7rem] tracking-[-0.04em] ${allOut ? "text-muted" : ""} transition-colors duration-200 group-hover/card:text-accent`}>
             <Link href={`/productos/${product.slug}`} className="underline-offset-[5px] focus-visible:outline-none focus-visible:underline">{product.name}</Link>
           </Heading>
           {product.short && <p className="line-clamp-2 text-[0.95rem] leading-snug text-muted">{product.short}</p>}
@@ -100,7 +106,7 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
         )}
         {/* Precio y acción siempre abajo y alineados entre tarjetas */}
         <div className="mt-auto flex flex-col gap-3 pt-2">
-          <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-2 self-start rounded-[0.1875rem] border border-accent bg-[#e6f5fb] px-3 py-2 tabular-nums text-accent">
+          <p aria-live="polite" className={`flex flex-wrap items-baseline gap-x-2 self-start rounded-[0.1875rem] border px-3 py-2 tabular-nums ${allOut ? "border-muted/40 bg-transparent text-muted line-through decoration-1" : "border-accent bg-[#e6f5fb] text-accent"}`}>
             {multi && sel && <span className="font-mono text-xs uppercase tracking-[0.1em]">{sel.label}</span>}
             <span className={`font-bold leading-none tracking-[-0.03em] ${unpriced ? "text-lg" : "text-2xl"}`}>{unpriced ? "Precio por confirmar" : sel ? formatCLP(sel.price) : ""}</span>
             {sel?.compareAt && sel.compareAt > sel.price && <s className="text-sm text-muted">{formatCLP(sel.compareAt)}</s>}

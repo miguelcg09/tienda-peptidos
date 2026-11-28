@@ -26,7 +26,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="grid grid-cols-[6.5rem_1fr] gap-3 border-t border-line py-2.5">
+    <div className="grid grid-cols-[6.5rem_1fr] gap-3 border-t-2 border-line py-2.5">
       <dt className="font-mono text-xs uppercase tracking-[0.1em] text-muted">{label}</dt>
       <dd className="min-w-0 text-sm [overflow-wrap:anywhere]">{value}</dd>
     </div>
@@ -61,8 +61,8 @@ export function HomeHero({ items }: { items: HeroItem[] }) {
   const pick = (k: number) => { setSel(k); setManual(true); };
 
   return (
-    <section id="portada" data-field aria-labelledby="titulo-portada" className="border-b bg-ink text-ink-fg [--logo-dot:var(--ink)]" data-testid="portada">
-      <header className="border-b">
+    <section id="portada" data-field aria-labelledby="titulo-portada" className="border-b-2 bg-ink text-ink-fg [--logo-dot:var(--ink)]" data-testid="portada">
+      <header className="border-b-2">
         <NavBar />
       </header>
       <div className="mx-auto grid w-full max-w-[1280px] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
@@ -84,13 +84,13 @@ export function HomeHero({ items }: { items: HeroItem[] }) {
             <a href="#despacho" className="btn-ghost !min-h-13">Cómo se despacha</a>
           </div>
           <ProductSearch variant="hero" className="hidden w-full max-w-[34rem] md:block" />
-          <p className="max-w-[46ch] border-t pt-5 font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-muted">
+          <p className="max-w-[46ch] border-t-2 pt-5 font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-muted">
             {t("portada.aviso")}
           </p>
         </div>
 
         {cur && (
-          <div className="flex min-w-0 flex-col gap-5 border-t px-4 py-10 md:px-12 lg:border-t-0 lg:py-20 lg:pl-14" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHold(false); }}>
+          <div className="flex min-w-0 flex-col gap-5 border-t-2 px-4 py-10 md:px-12 lg:border-t-0 lg:py-20 lg:pl-14" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHold(false); }}>
             <div className="frame-ticks relative grid min-h-[340px] place-items-center rounded-card border bg-surface lg:min-h-[420px]">
               <p className="absolute left-4 top-3.5 font-mono text-xs tracking-[0.1em] text-muted">PIEZA {pad(i + 1)} / {pad(n)}</p>
               <p className="absolute right-4 top-3.5 flex items-center gap-2 font-mono text-xs tracking-[0.1em] text-muted"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />EN CATÁLOGO</p>
@@ -109,7 +109,7 @@ export function HomeHero({ items }: { items: HeroItem[] }) {
                 <p className="t-label text-[1.9rem] [overflow-wrap:anywhere]"><span className="sr-only">PIEZA {pad(i + 1)} / {pad(n)}: </span>{cur.name}</p>
                 <p className="whitespace-nowrap text-xl font-semibold tabular-nums">{cur.multi ? <span className="mr-1.5 font-mono text-xs font-normal uppercase tracking-[0.1em] text-muted">{t("ficha.desde")}</span> : null}{formatCLP(cur.from)}</p>
               </div>
-              <dl className="border-b border-line">
+              <dl className="border-b-2 border-line">
                 <Row label="Formato" value={cur.form} />
                 <Row label="Línea" value={cur.category} />
               </dl>

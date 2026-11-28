@@ -90,7 +90,7 @@ export function SeriesTable({ r }: { r: Report }) {
   return (
     <details className="rounded-2xl border bg-surface">
       <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">Ver los datos del gráfico en tabla</summary>
-      <div className="overflow-x-auto border-t" role="region" aria-label="Tabla de ingresos" tabIndex={0}>
+      <div className="overflow-x-auto border-t-2" role="region" aria-label="Tabla de ingresos" tabIndex={0}>
         <table className="w-full text-sm">
           <caption className="sr-only">Ingresos por {WHAT[r.period.group]}</caption>
           <thead className="text-left text-xs uppercase tracking-wider text-muted">
@@ -101,7 +101,7 @@ export function SeriesTable({ r }: { r: Report }) {
               <th scope="col" className="px-4 py-3 text-right font-medium">Ingresos</th>
             </tr>
           </thead>
-          <tbody className="divide-y tabular-nums">
+          <tbody className="divide-y-2 tabular-nums">
             {r.series.map((s) => (
               <tr key={s.key}>
                 <th scope="row" className="px-4 py-2 text-left font-normal">{s.long}</th>
@@ -111,7 +111,7 @@ export function SeriesTable({ r }: { r: Report }) {
               </tr>
             ))}
           </tbody>
-          <tfoot className="border-t font-semibold tabular-nums">
+          <tfoot className="border-t-2 font-semibold tabular-nums">
             <tr>
               <th scope="row" className="px-4 py-3 text-left">Total</th>
               <td className="px-4 py-3 text-right">{r.current.orders}</td>

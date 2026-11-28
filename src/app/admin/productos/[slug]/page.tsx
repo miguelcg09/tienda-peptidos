@@ -117,7 +117,7 @@ export default async function EditarProducto({ params, searchParams }: { params:
           <div className="space-y-2">
             <div className="hidden grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_4.5rem] gap-2 text-xs text-muted sm:grid"><span>Presentación</span><span>Precio CLP</span><span>Precio anterior</span><span>Stock</span></div>
             {rows.map((v, i) => (
-              <div key={v?.id ?? `n${i}`} className="grid grid-cols-3 gap-2 border-b pb-3 sm:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_5rem] sm:border-0 sm:pb-0">
+              <div key={v?.id ?? `n${i}`} className="grid grid-cols-3 gap-2 border-b-2 pb-3 sm:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_5rem] sm:border-0 sm:pb-0">
                 <input type="hidden" name="v_id" value={v?.id ?? ""} />
                 <input name="v_label" aria-label="Presentación" defaultValue={v?.label ?? ""} placeholder="Presentación (5 mg)" className="field mt-0 col-span-3 sm:col-span-1" />
                 <input name="v_price" type="number" min={0} aria-label="Precio en pesos" defaultValue={v?.price ?? ""} placeholder="Precio" className="field mt-0" />

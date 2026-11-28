@@ -38,7 +38,7 @@ export default async function Pedidos() {
                   <span className="grow">{o.customer.name}</span>
                   <span className="font-semibold">{formatCLP(o.total)}</span>
                 </summary>
-                <div className="grid gap-6 border-t px-5 py-4 text-sm md:grid-cols-2">
+                <div className="grid gap-6 border-t-2 px-5 py-4 text-sm md:grid-cols-2">
                   <div>
                     <p className="font-semibold">Cliente</p>
                     <p className="mt-1 text-muted">

@@ -59,7 +59,7 @@ export function NavBar({ compact = false, navLabel = "Principal" }: { compact?: 
         ref={nav}
         id={menuId}
         aria-label={navLabel}
-        className={`${menu ? "flex" : "hidden"} order-3 w-full flex-col divide-y divide-current/25 border-t border-current/25 text-base font-medium lg:order-2 lg:ml-6 lg:flex lg:w-auto lg:flex-row lg:gap-x-7 lg:divide-y-0 lg:border-t-0 lg:text-sm xl:gap-x-9`}
+        className={`${menu ? "flex" : "hidden"} order-3 w-full flex-col divide-y-2 divide-current/25 border-t-2 border-current/25 text-base font-medium lg:order-2 lg:ml-6 lg:flex lg:w-auto lg:flex-row lg:gap-x-7 lg:divide-y-0 lg:border-t-0 lg:text-sm xl:gap-x-9`}
       >
         <Link href="/#coleccion" onClick={close} className={link}>Colección</Link>
         <Link href="/#despacho" onClick={close} className={link}>Despacho</Link>
@@ -123,7 +123,7 @@ function StickyHome() {
   return (
     <header
       inert={!show}
-      className={`fixed inset-x-0 top-[var(--bar-h)] z-30 border-b bg-bg text-fg transition-transform duration-200 motion-reduce:transition-none ${show ? "translate-y-0" : "invisible -translate-y-full"}`}
+      className={`fixed inset-x-0 top-[var(--bar-h)] z-30 border-b-2 bg-bg text-fg transition-transform duration-200 motion-reduce:transition-none ${show ? "translate-y-0" : "invisible -translate-y-full"}`}
     >
       <NavBar compact navLabel="Principal, barra fija" />
     </header>
@@ -135,7 +135,7 @@ export function Header() {
   const pathname = usePathname();
   if (pathname === "/") return <StickyHome />;
   return (
-    <header className="sticky top-[var(--bar-h)] z-30 border-b bg-bg">
+    <header className="sticky top-[var(--bar-h)] z-30 border-b-2 bg-bg">
       <NavBar compact />
     </header>
   );

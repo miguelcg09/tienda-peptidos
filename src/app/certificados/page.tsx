@@ -43,7 +43,7 @@ export default async function Certificados({ searchParams }: { searchParams: Pro
         </p>
       ) : (
         <div className="mt-8 overflow-hidden rounded-card border bg-surface">
-          <ul className="divide-y" data-testid="certificados">
+          <ul className="divide-y-2" data-testid="certificados">
             {list.map((p) => (
               <li key={p.slug} className="grid grid-cols-[minmax(0,1fr)] gap-3 p-5 text-sm sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center [&>div]:min-w-0 [&_a]:[overflow-wrap:anywhere] [&_p]:[overflow-wrap:anywhere]">
                 <div>

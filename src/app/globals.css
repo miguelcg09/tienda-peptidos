@@ -65,7 +65,7 @@
   --bg: #f4f4f1;
   --surface: #ffffff;
   --surface-2: #ecece8;
-  --line: rgb(14 15 12 / 0.12);
+  --line: rgb(14 15 12 / 0.2);
   --fg: #0e0f0c;
   --muted: #5d625a;
   --accent: #1c2f6e;
@@ -84,7 +84,7 @@
   /* Portada y bandas: el mismo fondo claro con su línea */
   --ink: #f4f4f1;
   --ink-2: #ffffff;
-  --ink-line: rgb(14 15 12 / 0.12);
+  --ink-line: rgb(14 15 12 / 0.2);
   --ink-fg: #0e0f0c;
   --ink-muted: #5d625a;
   --mark: #1c2f6e;

@@ -22,7 +22,7 @@ export function Ticker({ products }: { products: Product[] }) {
     </>
   );
   return (
-    <div aria-hidden="true" className="ticker overflow-hidden border-b bg-surface py-3.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
+    <div aria-hidden="true" className="ticker overflow-hidden border-b-2 bg-surface py-3.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
       <div className="ticker-track flex w-max">
         {items}
         {items}

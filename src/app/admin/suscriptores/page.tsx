@@ -33,7 +33,7 @@ export default async function Suscriptores() {
             <thead className="text-left text-xs uppercase tracking-wider text-muted">
               <tr>{["Correo", "Origen", "Fecha", ""].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y-2">
               {subs.map((s) => (
                 <tr key={s.id}>
                   <td className="px-4 py-3">{s.email}</td>

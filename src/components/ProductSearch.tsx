@@ -141,7 +141,7 @@ export function ProductSearch({ variant = "header", className = "", label = "Bus
                 <p className="mt-1 text-muted">Prueba con el nombre del compuesto, por ejemplo BPC-157.</p>
               </div>
             )}
-            <Link href={q.trim() ? `/productos?q=${encodeURIComponent(q.trim())}` : "/productos"} onClick={() => setOpen(false)} className="block border-t border-line px-4 py-3 text-sm font-medium underline-offset-4 hover:underline">
+            <Link href={q.trim() ? `/productos?q=${encodeURIComponent(q.trim())}` : "/productos"} onClick={() => setOpen(false)} className="block border-t-2 border-line px-4 py-3 text-sm font-medium underline-offset-4 hover:underline">
               Ver todos los resultados en el catálogo
             </Link>
           </div>

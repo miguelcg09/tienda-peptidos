@@ -44,7 +44,7 @@ export default async function Cupones({ searchParams }: { searchParams: Promise<
             <thead className="text-left text-xs uppercase tracking-wider text-muted">
               <tr>{["Código", "Descuento", "Mínimo", "Usos", "Vence", "Estado", ""].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y-2">
               {coupons.map((c) => {
                 const expired = Boolean(c.expiresAt && c.expiresAt < today);
                 const exhausted = c.maxUses != null && c.uses >= c.maxUses;

@@ -18,7 +18,7 @@ export function CartDrawer() {
     <div className="fixed inset-0 z-50">
       <div className="animate-fade absolute inset-0 bg-black/70" onClick={() => setOpen(false)} aria-hidden="true" />
       <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="carrito-titulo" className="animate-drawer absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l bg-surface shadow-2xl">
-        <div className="flex items-center justify-between border-b px-5 py-4">
+        <div className="flex items-center justify-between border-b-2 px-5 py-4">
           <h2 id="carrito-titulo" className="font-display text-lg font-semibold">Tu carrito</h2>
           <button onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center text-2xl leading-none text-muted hover:text-fg" aria-label="Cerrar el carrito"><span aria-hidden="true">×</span></button>
         </div>
@@ -39,7 +39,7 @@ export function CartDrawer() {
                 </div>
               </div>
             )}
-            <ul className="flex-1 divide-y overflow-y-auto px-5">
+            <ul className="flex-1 divide-y-2 overflow-y-auto px-5">
               {lines.map((line) => {
                 const found = find(line.variantId);
                 if (!found) return null;
@@ -64,7 +64,7 @@ export function CartDrawer() {
                 );
               })}
             </ul>
-            <div className="border-t p-5">
+            <div className="border-t-2 p-5">
               <div className="flex justify-between font-semibold">
                 <span>Subtotal</span>
                 <span>{formatCLP(subtotal)}</span>

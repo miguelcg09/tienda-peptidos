@@ -50,7 +50,7 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<R
                   <dd className="tabular-nums">{formatCLP(p.revenue)}</dd>
                 </div>
               ))}
-              <div className="flex justify-between gap-4 border-t pt-2">
+              <div className="flex justify-between gap-4 border-t-2 pt-2">
                 <dt>Descuentos por cupón</dt>
                 <dd className="tabular-nums">{formatCLP(r.current.discount)}</dd>
               </div>

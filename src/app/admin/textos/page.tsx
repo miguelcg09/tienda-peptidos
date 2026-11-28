@@ -41,7 +41,7 @@ export default async function Textos({ searchParams }: { searchParams: Promise<{
             ))}
           </fieldset>
         ))}
-        <div className="sticky bottom-0 -mx-4 border-t bg-bg/95 px-4 py-4">
+        <div className="sticky bottom-0 -mx-4 border-t-2 bg-bg/95 px-4 py-4">
           <button className="btn-primary">Guardar textos</button>
         </div>
       </form>
