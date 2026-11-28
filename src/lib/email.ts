@@ -149,12 +149,12 @@ export async function sendTransferEmails(order: Order, settings: Settings) {
   const customerMail: Mail = {
     to: c.email,
     subject: `Pedido ${order.id} recibido · cómo pagar por transferencia · ${settings.name}`,
-    text: `Hola ${c.name},\n\nRecibimos tu pedido ${order.id}. Para confirmarlo, transfiere ${formatCLP(order.total)} a:\n\n${bankText}\n\nEnvía el comprobante respondiendo a este correo (${contact})${settings.whatsapp ? ` o por WhatsApp al ${settings.whatsapp}` : ""}. Reservamos tu pedido por 48 horas y lo despachamos apenas confirmemos el abono.\n\nDetalle:\n${itemsText(order)}\nEnvío: ${order.shipping ? formatCLP(order.shipping) : "Gratis"}\nTotal: ${formatCLP(order.total)}\n\nDespacho a: ${addressOf(order)}\nEstado del pedido: ${trackUrl(order)}\n\n${settings.name} · ${settings.email}`,
+    text: `Hola ${c.name},\n\nRecibimos tu pedido ${order.id}. Para confirmarlo, transfiere ${formatCLP(order.total)} a:\n\n${bankText}\n\nEnvía el comprobante respondiendo a este correo (${contact})${settings.whatsapp ? ` o por WhatsApp al ${settings.whatsapp}` : ""}. Reservamos tu pedido por 24 horas y lo despachamos apenas confirmemos el abono.\n\nDetalle:\n${itemsText(order)}\nEnvío: ${order.shipping ? formatCLP(order.shipping) : "Gratis"}\nTotal: ${formatCLP(order.total)}\n\nDespacho a: ${addressOf(order)}\nEstado del pedido: ${trackUrl(order)}\n\n${settings.name} · ${settings.email}`,
     html: layout(
       settings,
       `Recibimos tu pedido, ${esc(c.name)}`,
       `<p>Para confirmar el pedido <strong>${order.id}</strong>, transfiere <strong>${formatCLP(order.total)}</strong> a:</p>${bankHtml}
-       <p>Envía el comprobante respondiendo a este correo (${esc(contact)})${settings.whatsapp ? ` o por WhatsApp al ${esc(settings.whatsapp)}` : ""}. Reservamos tu pedido por 48 horas y lo despachamos apenas confirmemos el abono.</p>
+       <p>Envía el comprobante respondiendo a este correo (${esc(contact)})${settings.whatsapp ? ` o por WhatsApp al ${esc(settings.whatsapp)}` : ""}. Reservamos tu pedido por 24 horas y lo despachamos apenas confirmemos el abono.</p>
        ${itemsHtml(order)}
        <p style="margin-top:16px"><strong>Despacho a:</strong><br>${esc(addressOf(order))}</p>
        <p><a href="${trackUrl(order)}">Ver el estado de tu pedido</a></p>`,

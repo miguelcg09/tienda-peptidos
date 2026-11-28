@@ -76,7 +76,7 @@ export const COPY_GROUPS: Group[] = [
       "inicio.paso1.titulo": { label: "Paso 1 · título", def: "Elige y agrega al carrito." },
       "inicio.paso1.texto": { label: "Paso 1 · texto", def: "No necesitas crear una cuenta. Pedimos nombre, RUT, contacto y dirección de despacho.", long: true },
       "inicio.paso2.titulo": { label: "Paso 2 · título", def: "Paga en pesos." },
-      "inicio.paso2.texto": { label: "Paso 2 · texto", def: "Por transferencia bancaria: te mostramos los datos al confirmar y guardamos tu pedido 48 horas mientras transfieres.", long: true },
+      "inicio.paso2.texto": { label: "Paso 2 · texto", def: "Por transferencia bancaria: te mostramos los datos al confirmar y guardamos tu pedido 24 horas mientras transfieres.", long: true },
       "inicio.paso3.titulo": { label: "Paso 3 · título", def: "Recibe con seguimiento." },
       "inicio.paso3.texto": { label: "Paso 3 · texto", def: "Cuando despachamos, te enviamos el número de seguimiento por correo. También lo ves en “Seguir mi pedido”.", long: true },
       "inicio.faq.antetitulo": { label: "Preguntas · antetítulo", def: "Preguntas frecuentes" },
