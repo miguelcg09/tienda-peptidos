@@ -1,6 +1,7 @@
-// Valida un RUT chileno (formato 12.345.678-9 o 12345678-9).
+// Valida un RUT chileno (formato 12.345.678-9 o 12345678-9). Ignora puntos, espacios, comas y cualquier
+// tipo de guion (el teclado del celular a veces cambia "-" por "–").
 export function isValidRut(input: string) {
-  const clean = input.replace(/[.\s-]/g, "").toUpperCase();
+  const clean = input.toUpperCase().replace(/[\s.,\-\u2010-\u2015\u2212]/g, "");
   if (!/^\d{7,8}[\dK]$/.test(clean)) return false;
   const body = clean.slice(0, -1);
   const dv = clean.slice(-1);
