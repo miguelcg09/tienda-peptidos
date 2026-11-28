@@ -22,6 +22,7 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
   const [selId, setSelId] = useState(() => (byPrice.find((v) => v.stock !== 0) ?? byPrice[0])?.id);
   const sel = product.variants.find((v) => v.id === selId) ?? byPrice[0];
   const soldOut = sel ? sel.stock === 0 : true;
+  const unpriced = sel ? sel.price <= 0 : true;
   const lowStock = sel && sel.stock !== null && sel.stock > 0 && sel.stock <= 5 ? sel.stock : null;
   const status = soldOut ? { dot: "bg-[#9ca3af]", text: <T k="ficha.agotado" /> } : lowStock !== null ? { dot: "bg-[#f59e0b]", text: <T k="ficha.ultimas" vars={{ n: lowStock }} /> } : { dot: "bg-[#4ade80]", text: <T k="ficha.enStock" /> };
   return (
@@ -38,7 +39,7 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
         {/* Estado de stock sobre la foto */}
         <span className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-fg px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-bg"><span aria-hidden="true" className={`h-2 w-2 rounded-full ${status.dot}`} />{status.text}</span>
         <span className="absolute inset-x-0 bottom-[6%] top-[8%] flex justify-center">
-          <ProductImage product={product} format={sel?.label} className="h-full w-auto max-w-[70%] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:-translate-y-2 group-hover/card:-rotate-6 group-hover/card:scale-105" />
+          <ProductImage product={product} variant={sel} className="h-full w-auto max-w-[70%] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:-translate-y-2 group-hover/card:-rotate-6 group-hover/card:scale-105" />
         </span>
       </Link>
       <div className="flex flex-1 flex-col gap-3 border-t px-4 pb-4 pt-4">
@@ -99,10 +100,12 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
         <div className="mt-auto flex flex-col gap-3 pt-2">
           <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-2 self-start rounded-[0.1875rem] border border-accent bg-[#e6f5fb] px-3 py-2 tabular-nums text-accent">
             {multi && sel && <span className="font-mono text-xs uppercase tracking-[0.1em]">{sel.label}</span>}
-            <span className="text-2xl font-bold leading-none tracking-[-0.03em]">{sel ? formatCLP(sel.price) : ""}</span>
+            <span className={`font-bold leading-none tracking-[-0.03em] ${unpriced ? "text-lg" : "text-2xl"}`}>{unpriced ? "Precio por confirmar" : sel ? formatCLP(sel.price) : ""}</span>
             {sel?.compareAt && sel.compareAt > sel.price && <s className="text-sm text-muted">{formatCLP(sel.compareAt)}</s>}
           </p>
-          {soldOut ? (
+          {unpriced ? (
+            <Link href={`/productos/${product.slug}`} className={cta}>Ver ficha <span aria-hidden="true" className="font-mono">→</span></Link>
+          ) : soldOut ? (
             <Link href={`/productos/${product.slug}`} className="btn-ghost !min-h-11 w-full !px-4 !text-sm"><T k="ficha.avisame" /></Link>
           ) : (
             sel && <QuickAdd variantId={sel.id} name={multi ? `${product.name} ${sel.label}` : product.name} className={cta} />

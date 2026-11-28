@@ -45,7 +45,9 @@ export function ProductStage({
 
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   if (!variant) return <p className="text-muted">Sin presentaciones disponibles.</p>;
+  const unpriced = variant.price <= 0;
   const soldOut = variant.stock === 0;
+  const cantBuy = soldOut || unpriced;
   const max = variant.stock == null ? 99 : Math.min(99, variant.stock);
   const inCart = lines.find((l) => l.variantId === variant.id)?.qty ?? 0;
   const discount = variant.compareAt && variant.compareAt > variant.price ? variant.compareAt - variant.price : 0;
@@ -89,7 +91,7 @@ export function ProductStage({
             </ul>
           </div>
           <div className="frame-ticks relative grid min-h-[240px] min-w-0 place-items-center rounded-card border bg-bg py-6 md:min-h-0">
-            <ProductImage product={product} className="animate-float relative h-56 w-auto max-w-full md:h-[16.5rem]" />
+            <ProductImage product={product} variant={variant} className="animate-float relative h-56 w-auto max-w-full md:h-[16.5rem]" />
           </div>
         </div>
         </div>
@@ -123,7 +125,7 @@ export function ProductStage({
                       <span className="shrink-0 text-xs text-muted">Sin stock</span>
                     ) : (
                       <span className="shrink-0 text-right">
-                        <span className="block font-semibold">{formatCLP(v.price)}</span>
+                        <span className="block font-semibold">{v.price > 0 ? formatCLP(v.price) : "Por confirmar"}</span>
                         {v.compareAt && v.compareAt > v.price && <span className="block text-[0.8125rem] text-muted line-through">{formatCLP(v.compareAt)}</span>}
                       </span>
                     )}
@@ -134,8 +136,8 @@ export function ProductStage({
 
             <div className="mt-5 flex items-end justify-between">
               <div>
-                <p key={variant.id} className="animate-fade font-display text-4xl font-bold">{formatCLP(variant.price)}</p>
-                <p className="text-xs text-muted">IVA incluido</p>
+                <p key={variant.id} className={`animate-fade font-display font-bold ${unpriced ? "text-2xl" : "text-4xl"}`}>{unpriced ? "Precio por confirmar" : formatCLP(variant.price)}</p>
+                {!unpriced && <p className="text-xs text-muted">IVA incluido</p>}
               </div>
               {discount > 0 && (
                 <span className="rounded-btn bg-accent-2 px-2.5 py-1 text-xs font-bold text-white">-{pct}% · Ahorras {formatCLP(discount)}</span>
@@ -148,8 +150,8 @@ export function ProductStage({
                 <span className="w-6 text-center text-sm">{qty}</span>
                 <button onClick={() => setQty(Math.min(max, qty + 1))} className="px-3 py-2 text-muted hover:text-fg" aria-label="Más">+</button>
               </div>
-              <button disabled={soldOut} onClick={() => add(variant.id, qty)} className="btn-primary flex-1">
-                {soldOut ? "Agotado" : inCart > 0 ? `En carrito · ${inCart}` : "Agregar al carrito"}
+              <button disabled={cantBuy} onClick={() => add(variant.id, qty)} className="btn-primary flex-1">
+                {unpriced ? "Precio por confirmar" : soldOut ? "Agotado" : inCart > 0 ? `En carrito · ${inCart}` : "Agregar al carrito"}
               </button>
             </div>
 
@@ -174,7 +176,7 @@ export function ProductStage({
       </div>
 
       {/* Botón flotante en celular cuando la tarjeta de compra no está a la vista */}
-      {!cardVisible && !soldOut && (
+      {!cardVisible && !cantBuy && (
         <button
           onClick={() => add(variant.id, qty)}
           className="btn-primary animate-fade fixed bottom-5 right-4 z-40 shadow-2xl lg:hidden"

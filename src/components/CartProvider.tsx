@@ -43,7 +43,7 @@ function cleanLines(raw: unknown, catalog: Product[]): CartLine[] {
   const out: CartLine[] = [];
   for (const [variantId, n] of merged) {
     const found = findVariantIn(catalog, variantId);
-    if (!found) continue;
+    if (!found || found.variant.price <= 0) continue;
     const stock = found.variant.stock;
     const max = stock == null ? MAX_QTY : Math.min(MAX_QTY, stock);
     if (max >= 1) out.push({ variantId, qty: Math.min(n, max) });
@@ -99,6 +99,8 @@ export function StoreProvider({
       shipping,
       total: subtotal + shipping,
       add: (variantId, qty = 1) => {
+        const target = find(variantId);
+        if (!target || target.variant.price <= 0) return;
         setLines((prev) => {
           const existing = prev.find((l) => l.variantId === variantId);
           if (existing) {

@@ -67,6 +67,7 @@ export async function POST(req: Request) {
     const found = await findVariant(variantId);
     if (!found) return bad("Producto inválido en el carrito");
     if (qty > MAX_QTY) return bad(`${found.product.name} ${found.variant.label}: el máximo es ${MAX_QTY} unidades por pedido`);
+    if (found.variant.price <= 0) return bad(`${found.product.name} ${found.variant.label}: precio por confirmar, todavía no se puede comprar`, 409);
     if (found.variant.stock != null && found.variant.stock < qty) {
       return bad(`${found.product.name} ${found.variant.label}: ${found.variant.stock === 0 ? "agotado" : `solo quedan ${found.variant.stock}`}`, 409);
     }

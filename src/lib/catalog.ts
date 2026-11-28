@@ -1,6 +1,6 @@
 import "server-only";
 import { query } from "./db";
-import { seedProducts, toCategory, type Product, type Variant } from "./products";
+import { CATALOG_VERSION, seedProducts, toCategory, type Product, type Variant } from "./products";
 import { ratingSummary } from "./reviews";
 import { showCertificates } from "./features";
 
@@ -35,6 +35,7 @@ type VariantRow = {
   compare_at: number | null;
   stock: number | null;
   sort: number;
+  image_url: string | null;
 };
 
 let seeded = false;
@@ -48,7 +49,28 @@ async function dropCertificatePromise() {
   await query("UPDATE products SET description = replace(description, $1::text, '') WHERE position($1::text in description) > 0", [OLD_CERT_PHRASE]);
 }
 
-// La primera vez que la base está vacía se carga el catálogo de ejemplo.
+// Aplica una sola vez el catálogo de seedProducts sobre una base existente: carga o actualiza esos productos
+// (fotos, textos y presentaciones) y oculta los demás, sin borrarlos (siguen en /admin/productos).
+// Los precios en 0 los completa Miguel en el panel. No corre en vistas previas, que comparten la base con el sitio.
+async function applyCatalogVersion() {
+  if (process.env.VERCEL_ENV === "preview") return;
+  // Mismo formato que settings.ts: el valor va envuelto como {"v": ...}
+  const [row] = await query<{ value: unknown }>("SELECT value FROM settings WHERE key = 'catalog_version'");
+  const saved = row ? ((typeof row.value === "string" ? JSON.parse(row.value) : row.value) as { v?: unknown }).v : undefined;
+  if (Number(saved ?? 1) >= CATALOG_VERSION) return;
+  const slugs = seedProducts.map((p) => p.slug);
+  await query("UPDATE products SET visible = false, featured = false WHERE NOT (slug = ANY($1::text[]))", [slugs]);
+  for (const p of seedProducts) {
+    await upsertProduct(p);
+    await setVariants(p.slug, p.variants);
+  }
+  await query(
+    "INSERT INTO settings (key, value) VALUES ('catalog_version', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+    [JSON.stringify({ v: CATALOG_VERSION })],
+  );
+}
+
+// La primera vez que la base está vacía se carga el catálogo inicial.
 async function ensureSeeded() {
   if (seeded) return;
   const [{ n }] = await query<{ n: number }>("SELECT count(*)::int AS n FROM products");
@@ -58,6 +80,7 @@ async function ensureSeeded() {
       await setVariants(p.slug, p.variants);
     }
   }
+  await applyCatalogVersion();
   await dropCertificatePromise();
   seeded = true;
 }
@@ -94,6 +117,7 @@ function toProduct(r: ProductRow, variants: VariantRow[], rating?: { avg: number
         price: Number(v.price),
         compareAt: v.compare_at == null ? null : Number(v.compare_at),
         stock: v.stock == null ? null : Number(v.stock),
+        ...(v.image_url ? { imageUrl: v.image_url } : {}),
       })),
   };
 }
@@ -156,10 +180,10 @@ export async function setVariants(slug: string, variants: Variant[]) {
   await query(`DELETE FROM variants WHERE product_slug = $1 AND NOT (id = ANY($2::text[]))`, [slug, ids]);
   for (const [i, v] of variants.entries()) {
     await query(
-      `INSERT INTO variants (id, product_slug, label, price, compare_at, stock, sort) VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO variants (id, product_slug, label, price, compare_at, stock, sort, image_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        ON CONFLICT (id) DO UPDATE SET label = EXCLUDED.label, price = EXCLUDED.price, compare_at = EXCLUDED.compare_at,
-         stock = EXCLUDED.stock, sort = EXCLUDED.sort`,
-      [v.id, slug, v.label, v.price, v.compareAt, v.stock, i],
+         stock = EXCLUDED.stock, sort = EXCLUDED.sort, image_url = COALESCE(EXCLUDED.image_url, variants.image_url)`,
+      [v.id, slug, v.label, v.price, v.compareAt, v.stock, i, v.imageUrl ?? null],
     );
   }
 }
