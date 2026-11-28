@@ -129,7 +129,10 @@ export async function getProducts(opts: { includeHidden?: boolean } = {}): Promi
   );
   const variants = await query<VariantRow>("SELECT * FROM variants");
   const ratings = await ratingSummary();
-  return rows.map((r) => toProduct(r, variants, ratings[r.slug]));
+  const list = rows.map((r) => toProduct(r, variants, ratings[r.slug]));
+  // Los productos agotados (todas sus presentaciones con stock 0) van al final, manteniendo el orden entre ellos.
+  const out = (p: Product) => p.variants.length > 0 && p.variants.every((v) => v.stock === 0);
+  return [...list.filter((p) => !out(p)), ...list.filter(out)];
 }
 
 export async function getProduct(slug: string, opts: { includeHidden?: boolean } = {}) {

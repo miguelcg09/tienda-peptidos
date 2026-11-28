@@ -55,6 +55,14 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-2 font-semibold">Pedidos</legend>
+          <label className="text-sm">Prefijo del número de pedido
+            <input name="orderPrefix" defaultValue={s.orderPrefix} maxLength={6} pattern="[A-Za-z0-9]{1,6}" className="field font-mono uppercase" />
+            <span className="mt-1 block text-xs text-muted">Solo letras y números, hasta 6. Ej.: GP → GP-M3K2A9F1. Los pedidos anteriores mantienen su número.</span>
+          </label>
+        </fieldset>
+
+        <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-2 font-semibold">Pago por transferencia</legend>
           <p className="text-xs text-muted sm:col-span-2">
             Con cuenta y titular completos, el checkout ofrece "Transferencia bancaria": el pedido queda pendiente y tú lo confirmas en Pedidos cuando veas el abono.

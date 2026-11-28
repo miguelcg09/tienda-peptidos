@@ -27,11 +27,14 @@ export type Settings = {
   bankHolder: string;
   bankRut: string;
   bankEmail: string; // correo al que el cliente envía el comprobante
+  orderPrefix: string; // letras antes del número de pedido (p. ej. "GP" → GP-M3K2…)
   textos: Textos; // textos fijos del sitio cambiados en /admin/textos (solo los que difieren del de fábrica)
 };
 
 // Medios de pago disponibles (se calculan en el servidor a partir del entorno y los ajustes).
 export type PaymentOptions = { card: boolean; test: boolean; transfer: boolean };
+// Prefijo de pedido: solo letras y números, en mayúsculas, de 1 a 6 caracteres (por defecto HX).
+export const cleanOrderPrefix = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "HX";
 export const hasBankData = (s: Pick<Settings, "bankAccount" | "bankHolder">) => Boolean(s.bankAccount.trim() && s.bankHolder.trim());
 
 // Lo que reciben los componentes de cliente: sin los textos legales largos (se ven en sus páginas).
@@ -59,6 +62,7 @@ export const defaultSettings: Settings = {
   bankHolder: "",
   bankRut: "",
   bankEmail: "",
+  orderPrefix: "HX",
   legalUpdated: legalUpdatedDefault,
   terminos: terminosDefault,
   envios: enviosDefault,

@@ -76,7 +76,7 @@ function Seguimiento() {
 
       <form onSubmit={buscar} className="mt-8 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <label className="text-sm">Número de pedido
-          <input value={orden} onChange={(e) => setOrden(e.target.value)} placeholder="HX-…" required className="field font-mono uppercase" />
+          <input value={orden} onChange={(e) => setOrden(e.target.value)} placeholder="Ej.: GP-M3K2A9F1" required className="field font-mono uppercase" />
         </label>
         <label className="text-sm">Correo (opcional)
           <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="tu@correo.cl" className="field" />

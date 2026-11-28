@@ -6,7 +6,7 @@ import { isValidRut } from "@/lib/rut";
 import { createOrder, markFailed, markPaid, newOrderId, setStockHeld, type OrderItem } from "@/lib/orders";
 import { sendOrderEmails, sendTransferEmails } from "@/lib/email";
 import { applyCoupon, redeemCoupon, releaseCoupon } from "@/lib/coupons";
-import { hasBankData } from "@/lib/config";
+import { cleanOrderPrefix, hasBankData } from "@/lib/config";
 import { getRegion } from "@/lib/comunas";
 import { isEmail, isPhone, isRecord, text } from "@/lib/validate";
 import { tooManyRequests } from "@/lib/rate-limit";
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
   let order;
   try {
     order = await createOrder({
-      id: newOrderId(),
+      id: newOrderId(cleanOrderPrefix(settings.orderPrefix)),
       customer: {
         name,
         email,

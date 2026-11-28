@@ -23,10 +23,12 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
   const sel = product.variants.find((v) => v.id === selId) ?? byPrice[0];
   const soldOut = sel ? sel.stock === 0 : true;
   const unpriced = sel ? sel.price <= 0 : true;
+  // Agotado en todas sus presentaciones: la tarjeta se ve apagada (foto en gris) y el catálogo la manda al final
+  const allOut = product.variants.length > 0 && product.variants.every((v) => v.stock === 0);
   const lowStock = sel && sel.stock !== null && sel.stock > 0 && sel.stock <= 5 ? sel.stock : null;
   const status = soldOut ? { dot: "bg-[#9ca3af]", text: <T k="ficha.agotado" /> } : lowStock !== null ? { dot: "bg-[#f59e0b]", text: <T k="ficha.ultimas" vars={{ n: lowStock }} /> } : { dot: "bg-[#4ade80]", text: <T k="ficha.enStock" /> };
   return (
-    <article data-reveal={index ?? 0} className="reveal-inner group/card flex h-full min-w-0 flex-col bg-surface" style={{ "--card-tint": tint(product.color) } as CSSProperties}>
+    <article data-reveal={index ?? 0} className={`reveal-inner group/card flex h-full min-w-0 flex-col bg-surface ${allOut ? "[&_img]:opacity-45 [&_img]:grayscale [&_svg]:opacity-45 [&_svg]:grayscale" : ""}`} style={{ "--card-tint": tint(product.color) } as CSSProperties}>
       {/* La imagen también es un enlace para quien usa mouse o toque; el enlace del nombre es el que leen los lectores de pantalla y el teclado */}
       <Link
         href={`/productos/${product.slug}`}
@@ -103,10 +105,10 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
             <span className={`font-bold leading-none tracking-[-0.03em] ${unpriced ? "text-lg" : "text-2xl"}`}>{unpriced ? "Precio por confirmar" : sel ? formatCLP(sel.price) : ""}</span>
             {sel?.compareAt && sel.compareAt > sel.price && <s className="text-sm text-muted">{formatCLP(sel.compareAt)}</s>}
           </p>
-          {unpriced ? (
-            <Link href={`/productos/${product.slug}`} className={cta}>Ver ficha <span aria-hidden="true" className="font-mono">→</span></Link>
-          ) : soldOut ? (
+          {soldOut ? (
             <Link href={`/productos/${product.slug}`} className="btn-ghost !min-h-11 w-full !px-4 !text-sm"><T k="ficha.avisame" /></Link>
+          ) : unpriced ? (
+            <Link href={`/productos/${product.slug}`} className={cta}>Ver ficha <span aria-hidden="true" className="font-mono">→</span></Link>
           ) : (
             sel && <QuickAdd variantId={sel.id} name={multi ? `${product.name} ${sel.label}` : product.name} className={cta} />
           )}

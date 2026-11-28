@@ -12,6 +12,7 @@ import { latestPublished, ratingSummary } from "@/lib/reviews";
 import { whatsappLink } from "@/lib/whatsapp";
 import { publicUrl } from "@/lib/site";
 import { formatCLP, isSupply } from "@/lib/products";
+import { cleanOrderPrefix } from "@/lib/config";
 
 // Con pocos productos se muestran todos juntos; con más, se agrega el filtro por línea de investigación.
 const SHOW_ALL_UP_TO = 8;
@@ -227,7 +228,7 @@ export default async function Home() {
             <div className="flex min-w-0 flex-col gap-8">
               <div className="w-full rounded-card border border-ink-line bg-ink-2 p-7 pb-8" role="group" aria-label="Ejemplo de seguimiento de un pedido">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-sm tracking-wider">PEDIDO HX-10482</span>
+                  <span className="font-mono text-sm tracking-wider">PEDIDO {cleanOrderPrefix(settings.orderPrefix)}-10482</span>
                   <span className="chip bg-mark text-mark-fg">EJEMPLO</span>
                 </div>
                 <ol className="mt-7 flex flex-col">
@@ -260,7 +261,7 @@ export default async function Home() {
                     name="orden"
                     required
                     autoComplete="off"
-                    placeholder="Ej.: HX-10482"
+                    placeholder={`Ej.: ${cleanOrderPrefix(settings.orderPrefix)}-10482`}
                     className="min-h-14 min-w-0 flex-1 basis-48 rounded-btn border border-ink-line bg-ink-2 px-4 text-base text-ink-fg placeholder:text-ink-muted"
                   />
                   <button className="btn-primary !min-h-14 !px-8">Seguir mi pedido</button>

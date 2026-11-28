@@ -55,6 +55,7 @@ export const SETTING_LABELS: Record<string, string> = {
   shippingCost: "Costo de envío",
   freeShippingFrom: "Envío gratis desde",
   shippingNote: "Línea de despacho",
+  orderPrefix: "Prefijo de pedidos",
   palette: "Paleta de colores",
   disclaimer: "Aviso de investigación",
   legalName: "Razón social",

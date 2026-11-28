@@ -7,7 +7,7 @@ import { categories, formatCLP, slugify, toCategory, type Product, type Variant 
 import { decrementStock, deleteProduct, getProduct, releaseStock, setProductVisible, setVariants, upsertProduct } from "@/lib/catalog";
 import { deleteOrder, getOrder, markPaid, markShipped, setOrderNote } from "@/lib/orders";
 import { getSettings, saveSettings } from "@/lib/settings";
-import { defaultSettings } from "@/lib/config";
+import { cleanOrderPrefix, defaultSettings } from "@/lib/config";
 import { sendBackInStockEmails, sendOrderEmails, sendShippedEmail } from "@/lib/email";
 import { deleteCoupon, describeCoupon, getCoupon, normalizeCode, saveCoupon, setCouponActive } from "@/lib/coupons";
 import { clearStockWatchers, deleteSubscriber, listSubscribers, stockWatchers } from "@/lib/subscribers";
@@ -83,8 +83,9 @@ export async function saveProduct(form: FormData) {
   const variants: Variant[] = [];
   for (let i = 0; i < labels.length; i++) {
     const label = labels[i].trim();
-    const price = Number(prices[i].replace(/[^\d]/g, ""));
-    if (!label || !Number.isFinite(price) || price <= 0) continue;
+    if (!label) continue;
+    // Precio vacío o 0 = "Precio por confirmar": la presentación se guarda y se ve, pero no se puede comprar.
+    const price = Number(prices[i].replace(/[^\d]/g, "")) || 0;
     let id = ids[i]?.trim() || `${slug}-${slugify(label)}`;
     // Dos presentaciones con el mismo nombre no pueden compartir identificador (la segunda pisaría a la primera).
     for (let n = 2; variants.some((v) => v.id === id); n++) id = `${slug}-${slugify(label)}-${n}`;
@@ -98,7 +99,7 @@ export async function saveProduct(form: FormData) {
       stock: stockRaw === "" ? null : Math.max(0, Number(stockRaw) || 0),
     });
   }
-  if (variants.length === 0) throw new Error("Agrega al menos una presentación con precio");
+  if (variants.length === 0) throw new Error("Agrega al menos una presentación");
 
   const before = original ? await getProduct(slug, { includeHidden: true }) : null;
   // Un producto nuevo no puede pisar a uno que ya existe con la misma dirección (perdería sus presentaciones).
@@ -216,6 +217,7 @@ export async function saveSettingsAction(form: FormData) {
     bankHolder: str(form, "bankHolder"),
     bankRut: str(form, "bankRut"),
     bankEmail: str(form, "bankEmail"),
+    orderPrefix: cleanOrderPrefix(str(form, "orderPrefix")),
     terminos: String(form.get("terminos") ?? "").trim(),
     envios: String(form.get("envios") ?? "").trim(),
     privacidad: String(form.get("privacidad") ?? "").trim(),
