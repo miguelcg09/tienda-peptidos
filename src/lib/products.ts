@@ -81,7 +81,7 @@ const PRICE = {
   "glow-70": 0,
   "motsc-10": 0,
   "nad-1000": 0,
-  "bac-3": 0,
+  "bac-10": 6990,
 } as const;
 const v = (id: keyof typeof PRICE, label: string, imageUrl?: string): Variant => ({ id, label, price: PRICE[id], compareAt: null, stock: null, ...(imageUrl ? { imageUrl } : {}) });
 
@@ -227,12 +227,12 @@ export const seedProducts: Product[] = [
     research: "Diluyente estándar para preparar soluciones de péptidos liofilizados. El alcohol bencílico al 0,9% inhibe el crecimiento bacteriano y permite extracciones múltiples del mismo vial.",
     storage: "Temperatura ambiente, sin luz",
     purity: "USP",
-    form: "Líquido, vial 3 ml",
+    form: "Líquido, vial 10 ml",
     color: "#2f5fb3",
-    imageUrl: "/fotos/bac-3.webp",
+    imageUrl: "/fotos/bac-10.webp",
     visible: true,
     sort: 8,
-    variants: [v("bac-3", "3 ml")],
+    variants: [v("bac-10", "10 ml")],
   },
 ];
 

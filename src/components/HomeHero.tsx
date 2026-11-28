@@ -97,7 +97,7 @@ export function HomeHero({ items }: { items: HeroItem[] }) {
               <div key={cur.slug} className="animate-vial-in grid place-items-center">
               {cur.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={cur.imageUrl} alt={cur.name} className="max-h-[360px] w-auto max-w-[70%] object-contain" />
+                <img src={cur.imageUrl} alt={cur.name} className="max-h-[360px] w-auto max-w-[70%] object-contain mix-blend-multiply" />
               ) : (
                 <Vial color={cur.color} label={cur.name} tone="light" lot={cur.lot} format={cur.format} kind={cur.supply ? "liquid" : "powder"} className="h-[280px] w-auto max-w-full lg:h-[340px]" />
               )}
