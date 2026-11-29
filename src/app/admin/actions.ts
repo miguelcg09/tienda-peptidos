@@ -8,10 +8,10 @@ import { decrementStock, deleteProduct, getProduct, releaseStock, setProductVisi
 import { deleteOrder, getOrder, markPaid, markShipped, setOrderNote } from "@/lib/orders";
 import { getSettings, saveSettings } from "@/lib/settings";
 import { cleanOrderPrefix, defaultSettings } from "@/lib/config";
-import { sendBackInStockEmails, sendOrderEmails, sendShippedEmail } from "@/lib/email";
+import { sendBackInStockEmails, sendOrderEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
 import { deleteCoupon, describeCoupon, getCoupon, normalizeCode, saveCoupon, setCouponActive } from "@/lib/coupons";
 import { clearStockWatchers, deleteSubscriber, listSubscribers, stockWatchers } from "@/lib/subscribers";
-import { deleteReview, listAllReviews, setReviewStatus, type ReviewStatus } from "@/lib/reviews";
+import { claimReviewReward, deleteReview, listAllReviews, setReviewStatus, type ReviewStatus } from "@/lib/reviews";
 import type { Settings } from "@/lib/config";
 import { getPalette } from "@/lib/palettes";
 import { COPY, cleanTextos } from "@/lib/copy";
@@ -61,6 +61,7 @@ export async function saveProduct(form: FormData) {
     purity: str(form, "purity"),
     form: str(form, "form"),
     cas: str(form, "cas") || undefined,
+    molecularWeight: str(form, "molecularWeight") || undefined,
     color: str(form, "color") || "#34d399",
     imageUrl: await resolveImage(form, slug, str(form, "currentImageUrl") || undefined),
     mechanism: str(form, "mechanism") || undefined,
@@ -203,6 +204,8 @@ export async function saveSettingsAction(form: FormData) {
     whatsapp: str(form, "whatsapp"),
     shippingCost: num(form, "shippingCost"),
     freeShippingFrom: num(form, "freeShippingFrom"),
+    minOrder: num(form, "minOrder"),
+    reviewRewardPct: Math.min(50, Math.max(0, num(form, "reviewRewardPct"))),
     shippingNote: str(form, "shippingNote"),
     palette: getPalette(str(form, "palette")).id,
     disclaimer: str(form, "disclaimer"),
@@ -334,8 +337,27 @@ export async function setReviewStatusAction(id: number, status: ReviewStatus) {
   const r = (await listAllReviews()).find((x) => x.id === id);
   await setReviewStatus(id, status);
   await logAudit(actor, "resena.estado", { entity: "resena", entityId: String(id), summary: `Reseña de ${r?.name ?? `#${id}`} (${r?.productSlug ?? "producto"}): pasó a «${status}»` });
+  if (r && status === "publicada") await rewardReview(r.id, r.orderId, r.productSlug, actor);
   refreshStore();
   revalidatePath("/admin/resenas");
+}
+
+// Premio por reseña publicada: cupón de un solo uso (por el % de Ajustes) enviado al correo del pedido.
+// Se entrega una sola vez por reseña aunque se oculte y se vuelva a publicar.
+async function rewardReview(id: number, orderId: string, productSlug: string, actor: Awaited<ReturnType<typeof requireAdmin>>) {
+  const settings = await getSettings();
+  const pct = settings.reviewRewardPct;
+  if (!(pct > 0)) return;
+  const order = await getOrder(orderId);
+  if (!order?.customer.email) return;
+  const code = `GRACIAS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  if (!(await claimReviewReward(id, code))) return;
+  const expires = new Date(Date.now() + 90 * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
+  await saveCoupon({ code, kind: "porcentaje", value: pct, minSubtotal: 0, maxUses: 1, expiresAt: expires, active: true });
+  const product = await getProduct(productSlug, { includeHidden: true });
+  await sendReviewReward(order.customer.email, code, pct, expires, product?.name ?? productSlug, settings);
+  await logAudit(actor, "cupon.guardar", { entity: "cupon", entityId: code, summary: `Cupón ${code} (${pct}%) por la reseña #${id} del pedido ${orderId}` });
+  revalidatePath("/admin/cupones");
 }
 
 export async function removeReview(id: number) {

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getProduct, getProducts } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 import { catLabel, faqsFrom } from "@/lib/copy";
-import { categoryHref, isSupply } from "@/lib/products";
+import { categoryHref, isSupply, mgOf } from "@/lib/products";
 import { showCertificates } from "@/lib/features";
 import { ProductStage } from "@/components/ProductStage";
 import { ProductCard } from "@/components/ProductCard";
@@ -67,11 +67,18 @@ export default async function ProductPage({ params }: Props) {
   const hasCert = certs || !!product.coaUrl;
   const off = hasCert ? 0 : -1; // si no hay sección de certificado, las demás suben un número
 
+  // Tabla de concentración: cada presentación en mg con 1, 2 y 3 ml de agua bacteriostática
+  const concRows = [...new Set(product.variants.map((v) => mgOf(v.label)).filter((x): x is number => !!x))]
+    .sort((a, b) => a - b)
+    .flatMap((mg) => [1, 2, 3].map((ml) => ({ mg, ml })));
+  const fmtNum = (n: number) => n.toLocaleString("es-CL", { maximumFractionDigits: 2 });
+
   const specs = [
     ["Mecanismo", product.mechanism ?? catName],
     ...(certs ? [["Pureza", product.purity]] : []),
     ["Forma", product.form],
     ["CAS", product.cas ?? "—"],
+    ...(product.molecularWeight ? [["Peso molecular", product.molecularWeight]] : []),
     ["Almacenar", product.storage ?? "2–8 °C, sin luz"],
   ];
 
@@ -172,6 +179,26 @@ export default async function ProductPage({ params }: Props) {
             <p className="text-muted">Este producto se usa tal como viene; no requiere reconstitución.</p>
           ) : (
             <Paragraphs text={product.reconstitution ?? defaultReconstitution} />
+          )}
+          {!isAccessory && concRows.length > 0 && (
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full min-w-[22rem] border-2 text-sm">
+                <caption className="mb-2 text-left font-semibold">Concentración según el agua bacteriostática agregada</caption>
+                <thead className="bg-surface-2 text-left">
+                  <tr><th scope="col" className="px-3 py-2">Vial</th><th scope="col" className="px-3 py-2">Agua</th><th scope="col" className="px-3 py-2">Concentración</th><th scope="col" className="px-3 py-2">En 0,1 ml</th></tr>
+                </thead>
+                <tbody className="divide-y-2">
+                  {concRows.map((r) => (
+                    <tr key={`${r.mg}-${r.ml}`}>
+                      <td className="px-3 py-2 font-medium">{fmtNum(r.mg)} mg</td>
+                      <td className="px-3 py-2">{r.ml} ml</td>
+                      <td className="px-3 py-2 tabular-nums">{fmtNum(r.mg / r.ml)} mg/ml</td>
+                      <td className="px-3 py-2 tabular-nums">{fmtNum((r.mg / r.ml) * 100)} µg</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           {!isAccessory && <p className="mt-4 text-sm"><Link href="/calculadora" className="inline-block py-1 text-accent hover:underline">Calcular la concentración y el volumen →</Link></p>}
           <p className="mt-4 text-xs text-muted">Información técnica de manipulación. No constituye indicación de uso ni de dosis.</p>

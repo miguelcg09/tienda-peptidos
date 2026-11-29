@@ -153,6 +153,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
   details    JSONB
 );
 CREATE INDEX IF NOT EXISTS audit_log_at ON audit_log (at DESC);
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS reward_code TEXT;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS molecular_weight TEXT;
 `;
 
 

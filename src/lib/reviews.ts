@@ -69,6 +69,12 @@ export async function setReviewStatus(id: number, status: ReviewStatus) {
   await query("UPDATE reviews SET status = $2 WHERE id = $1", [id, status]);
 }
 
+// Marca la reseña como premiada con este código; devuelve false si ya tenía premio (así nunca se entregan dos).
+export async function claimReviewReward(id: number, code: string) {
+  const rows = await query<{ id: number }>("UPDATE reviews SET reward_code = $2 WHERE id = $1 AND reward_code IS NULL RETURNING id", [id, code]);
+  return rows.length > 0;
+}
+
 export async function deleteReview(id: number) {
   await query("DELETE FROM reviews WHERE id = $1", [id]);
 }

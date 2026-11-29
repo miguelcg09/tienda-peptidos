@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { formatCLP } from "@/lib/products";
 import { isValidRut } from "@/lib/rut";
+import { MinOrderNote, useMinOrderGap } from "@/components/MinOrderNote";
 import { whatsappLink } from "@/lib/whatsapp";
 import { AddressPicker } from "@/components/AddressPicker";
 
@@ -13,6 +14,7 @@ type Coupon = { code: string; discount: number; description: string };
 
 export default function Checkout() {
   const { lines, subtotal, find, settings, ready } = useCart();
+  const gap = useMinOrderGap();
   const { payments } = settings;
   const methods: Method[] = [...(payments.transfer ? (["transferencia"] as const) : []), ...(payments.card ? (["tarjeta"] as const) : [])];
   const [method, setMethod] = useState<Method>(methods[0] ?? "transferencia");
@@ -156,7 +158,8 @@ export default function Checkout() {
           </span>
         </label>
         {error && <p ref={errorRef} role="alert" tabIndex={-1} className="rounded-lg bg-red-500/10 p-3 text-sm text-red-800 outline-none dark:text-red-200">{error}</p>}
-        <button disabled={loading || methods.length === 0} className="btn-primary w-full">
+        <MinOrderNote />
+        <button disabled={loading || methods.length === 0 || gap > 0} className="btn-primary w-full">
           {loading
             ? method === "transferencia" ? "Creando tu pedido…" : "Redirigiendo al pago…"
             : method === "transferencia" ? `Confirmar pedido · ${formatCLP(total)}` : `Pagar ${formatCLP(total)}`}

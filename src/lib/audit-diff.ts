@@ -28,6 +28,7 @@ const LONG_FIELDS: [Field, string][] = [
   ["description", "Descripción"],
   ["mechanism", "Mecanismo"],
   ["storage", "Almacenamiento"],
+  ["molecularWeight", "Peso molecular"],
   ["reconstitution", "Reconstitución"],
   ["research", "Investigación"],
 ];

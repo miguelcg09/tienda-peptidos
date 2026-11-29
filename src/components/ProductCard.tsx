@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { categoryHref, formatCLP, type Product } from "@/lib/products";
+import { categoryHref, formatCLP, pricePerMg, type Product } from "@/lib/products";
 import { tint } from "@/lib/colors";
 import { ProductImage } from "./ProductImage";
 import { QuickAdd } from "./QuickAdd";
@@ -110,6 +110,7 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
             {multi && sel && <span className="font-mono text-xs uppercase tracking-[0.1em]">{sel.label}</span>}
             <span className={`font-bold leading-none tracking-[-0.03em] ${unpriced ? "text-lg" : "text-2xl"}`}>{unpriced ? "Precio por confirmar" : sel ? formatCLP(sel.price) : ""}</span>
             {sel?.compareAt && sel.compareAt > sel.price && <s className="text-sm text-muted">{formatCLP(sel.compareAt)}</s>}
+            {sel && !allOut && pricePerMg(sel) && <span className="basis-full font-mono text-xs">{formatCLP(pricePerMg(sel)!)} por mg</span>}
           </p>
           {soldOut ? (
             <Link href={`/productos/${product.slug}`} className="btn-ghost !min-h-11 w-full !px-4 !text-sm"><T k="ficha.avisame" /></Link>

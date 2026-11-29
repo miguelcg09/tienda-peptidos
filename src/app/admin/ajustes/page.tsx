@@ -49,6 +49,12 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
           <legend className="mb-2 font-semibold">Envío</legend>
           <label className="text-sm">Costo de envío (CLP)<input name="shippingCost" type="number" min={0} defaultValue={s.shippingCost} className="field" /></label>
           <label className="text-sm">Envío gratis desde (CLP)<input name="freeShippingFrom" type="number" min={0} defaultValue={s.freeShippingFrom} className="field" /></label>
+          <label className="text-sm">Compra mínima (CLP)<input name="minOrder" type="number" min={0} step={1000} defaultValue={s.minOrder} className="field" />
+            <span className="mt-1 block text-xs text-muted">Monto mínimo en productos para poder pagar. 0 = sin mínimo.</span>
+          </label>
+          <label className="text-sm">Descuento por reseña (%)<input name="reviewRewardPct" type="number" min={0} max={50} defaultValue={s.reviewRewardPct} className="field" />
+            <span className="mt-1 block text-xs text-muted">Al publicar una reseña, el cliente recibe por correo un cupón de un solo uso por este %, válido 90 días. 0 = sin premio.</span>
+          </label>
           <label className="text-sm sm:col-span-2">Línea de despacho en la ficha de producto (plazos, empresas de transporte)
             <input name="shippingNote" defaultValue={s.shippingNote} className="field" />
           </label>

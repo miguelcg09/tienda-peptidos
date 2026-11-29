@@ -9,6 +9,8 @@ export type Settings = {
   whatsapp: string;
   shippingCost: number; // CLP
   freeShippingFrom: number; // CLP
+  reviewRewardPct: number; // % de descuento que recibe quien deja una reseña cuando se publica; 0 = sin premio
+  minOrder: number; // compra mínima en CLP (subtotal de productos); 0 = sin mínimo
   shippingNote: string; // línea de despacho en la ficha (plazos, couriers)
   palette: string; // id de la paleta de colores (ver src/lib/palettes.ts)
   disclaimer: string;
@@ -48,6 +50,8 @@ export const defaultSettings: Settings = {
   whatsapp: "+56 9 0000 0000",
   shippingCost: 4990,
   freeShippingFrom: 80000,
+  minOrder: 0,
+  reviewRewardPct: 5,
   shippingNote: "Despachamos el mismo día hábil si compras antes de las 16:00 · Envío con seguimiento a todo Chile",
   palette: "vitrina",
   disclaimer:

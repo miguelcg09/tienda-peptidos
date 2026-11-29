@@ -46,6 +46,14 @@ export const COPY_GROUPS: Group[] = [
     },
   },
   {
+    id: "compra",
+    title: "Junto al botón de compra",
+    note: "Lista de garantías bajo el botón de la página de cada producto (la línea de despacho se edita en Ajustes). Deja un texto vacío para ocultar esa línea.",
+    items: {
+      "compra.retracto": { label: "Retracto", def: "Retracto de 10 días hábiles con el producto sellado" },
+    },
+  },
+  {
     id: "categorias",
     title: "Categorías",
     note: "Nombre visible de cada categoría en las etiquetas de las fichas, los filtros y el catálogo. La dirección de la página (/productos?categoria=...) no cambia.",

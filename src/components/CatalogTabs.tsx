@@ -1,34 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { categories, categoryMeta, type Category, type Product } from "@/lib/products";
+import { catalogSorts, categories, categoryMeta, sortProducts, type CatalogSort, type Category, type Product } from "@/lib/products";
 import { useT } from "./T";
 import { ProductCard } from "./ProductCard";
-
-type Sort = "destacados" | "precio-asc" | "precio-desc" | "nombre";
-const sorts: { id: Sort; label: string }[] = [
-  { id: "destacados", label: "Destacados primero" },
-  { id: "precio-asc", label: "Precio: menor a mayor" },
-  { id: "precio-desc", label: "Precio: mayor a menor" },
-  { id: "nombre", label: "Nombre A–Z" },
-];
-const minPrice = (p: Product) => Math.min(...p.variants.map((v) => v.price));
 
 // Colección con filtro por línea de investigación y orden, en la misma sección (sin ir a otra página).
 export function CatalogTabs({ products }: { products: Product[] }) {
   const [active, setActive] = useState<Category | "Todos">("Todos");
-  const [sort, setSort] = useState<Sort>("destacados");
+  const [sort, setSort] = useState<CatalogSort>("destacados");
   const t = useT();
   const name = (c: Category | "Todos") => (c === "Todos" ? c : t(`categoria.${c}`));
 
   const present = categories.filter((c) => products.some((p) => p.category === c));
   const filtered = active === "Todos" ? products : products.filter((p) => p.category === active);
-  const list = [...filtered].sort((a, b) => {
-    if (sort === "precio-asc") return minPrice(a) - minPrice(b);
-    if (sort === "precio-desc") return minPrice(b) - minPrice(a);
-    if (sort === "nombre") return a.name.localeCompare(b.name, "es");
-    return Number(!!b.featured) - Number(!!a.featured);
-  });
+  const list = sortProducts(filtered, sort);
 
   return (
     <div className="flex flex-col gap-10">
@@ -54,8 +40,8 @@ export function CatalogTabs({ products }: { products: Product[] }) {
         </ul>
         <label className="flex items-center gap-3 text-sm text-muted">
           <span>Ordenar</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="field mt-0! w-auto py-2 text-sm" aria-label="Ordenar productos">
-            {sorts.map((o) => <option key={o.id} value={o.id} className="bg-surface">{o.label}</option>)}
+          <select value={sort} onChange={(e) => setSort(e.target.value as CatalogSort)} className="field mt-0! w-auto py-2 text-sm" aria-label="Ordenar productos">
+            {catalogSorts.map((o) => <option key={o.id} value={o.id} className="bg-surface">{o.label}</option>)}
           </select>
         </label>
       </div>

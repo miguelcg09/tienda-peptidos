@@ -16,6 +16,7 @@ export type Product = {
   purity: string;
   form: string;
   cas?: string;
+  molecularWeight?: string; // peso molecular, p. ej. "1419,5 g/mol"
   color: string; // color de acento de la etiqueta del vial
   imageUrl?: string; // foto real; si falta se dibuja el vial
   mechanism?: string; // resumen de una línea del mecanismo (tarjeta de datos)
@@ -28,6 +29,7 @@ export type Product = {
   rating?: { avg: number; count: number }; // reseñas publicadas (se calcula al leer el catálogo)
   variants: Variant[];
   featured?: boolean;
+  createdAt?: string; // fecha de alta (para ordenar por más nuevos)
   visible: boolean;
   sort: number;
 };
@@ -259,4 +261,54 @@ export function formatCLP(amount: number) {
     currency: "CLP",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+// Miligramos de una presentación según su etiqueta ("10 mg", "2,5 mg"); null si no es en mg (p. ej. "10 ml").
+export function mgOf(label: string): number | null {
+  const m = label.replace(",", ".").match(/(\d+(?:\.\d+)?)\s*mg\b/i);
+  return m ? Number(m[1]) : null;
+}
+
+// Precio por mg (redondeado) de una presentación con precio; null si no aplica.
+export function pricePerMg(v: Pick<Variant, "label" | "price">): number | null {
+  const mg = mgOf(v.label);
+  return mg && v.price > 0 ? Math.round(v.price / mg) : null;
+}
+
+// Agua bacteriostática: el insumo que se sugiere como indispensable junto a cada péptido.
+export function findWater(catalog: Product[]): { product: Product; variant: Variant } | undefined {
+  const product = catalog.find((p) => p.category === "insumos" && /agua/i.test(`${p.slug} ${p.name}`));
+  if (!product) return undefined;
+  const variant = [...product.variants].filter((v) => v.price > 0 && v.stock !== 0).sort((a, b) => a.price - b.price)[0];
+  return variant ? { product, variant } : undefined;
+}
+
+// Orden del catálogo. Los productos sin precio ("Precio por confirmar") van al final al ordenar por precio.
+export type CatalogSort = "destacados" | "nuevos" | "precio-asc" | "precio-desc" | "nombre";
+export const catalogSorts: { id: CatalogSort; label: string }[] = [
+  { id: "destacados", label: "Destacados primero" },
+  { id: "nuevos", label: "Más nuevos" },
+  { id: "precio-asc", label: "Precio: menor a mayor" },
+  { id: "precio-desc", label: "Precio: mayor a menor" },
+  { id: "nombre", label: "Nombre A–Z" },
+];
+export const toCatalogSort = (v: string | undefined): CatalogSort => catalogSorts.find((s) => s.id === v)?.id ?? "destacados";
+export function sortProducts(list: Product[], sort: CatalogSort): Product[] {
+  const minPrice = (p: Product) => {
+    const priced = p.variants.filter((v) => v.price > 0).map((v) => v.price);
+    return priced.length ? Math.min(...priced) : null;
+  };
+  const out = (p: Product) => p.variants.length > 0 && p.variants.every((v) => v.stock === 0);
+  return [...list].sort((a, b) => {
+    // Los agotados siguen al final en cualquier orden
+    if (out(a) !== out(b)) return Number(out(a)) - Number(out(b));
+    if (sort === "precio-asc" || sort === "precio-desc") {
+      const pa = minPrice(a), pb = minPrice(b);
+      if (pa === null || pb === null) return Number(pa === null) - Number(pb === null);
+      return sort === "precio-asc" ? pa - pb : pb - pa;
+    }
+    if (sort === "nuevos") return (b.createdAt ?? "").localeCompare(a.createdAt ?? "");
+    if (sort === "nombre") return a.name.localeCompare(b.name, "es");
+    return Number(!!b.featured) - Number(!!a.featured);
+  });
 }

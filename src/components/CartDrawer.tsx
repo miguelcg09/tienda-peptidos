@@ -6,10 +6,13 @@ import { useDialog } from "@/lib/useDialog";
 import { useCart } from "./CartProvider";
 import { formatCLP } from "@/lib/products";
 import { ProductImage } from "./ProductImage";
+import { WaterUpsell } from "./WaterUpsell";
+import { MinOrderNote, useMinOrderGap } from "./MinOrderNote";
 
 export function CartDrawer() {
   const { open, setOpen, lines, subtotal, setQty, remove, find, settings } = useCart();
   const panel = useRef<HTMLDivElement>(null);
+  const gap = useMinOrderGap();
   useDialog(panel, open, () => setOpen(false));
   if (!open) return null;
   const missing = settings.freeShippingFrom - subtotal;
@@ -65,13 +68,19 @@ export function CartDrawer() {
               })}
             </ul>
             <div className="border-t-2 p-5">
+              <div className="mb-4"><WaterUpsell where="carrito" /></div>
               <div className="flex justify-between font-semibold">
                 <span>Subtotal</span>
                 <span>{formatCLP(subtotal)}</span>
               </div>
-              <Link href="/checkout" onClick={() => setOpen(false)} className="btn-primary mt-4 w-full">
-                Ir a pagar
-              </Link>
+              <MinOrderNote className="mt-4" />
+              {gap ? (
+                <button type="button" disabled className="btn-primary mt-4 w-full">Ir a pagar</button>
+              ) : (
+                <Link href="/checkout" onClick={() => setOpen(false)} className="btn-primary mt-4 w-full">
+                  Ir a pagar
+                </Link>
+              )}
               <Link href="/carrito" onClick={() => setOpen(false)} className="mt-2 block text-center text-sm text-muted underline">
                 Ver carrito completo
               </Link>

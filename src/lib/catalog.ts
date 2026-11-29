@@ -17,6 +17,7 @@ type ProductRow = {
   image_url: string | null;
   mechanism: string | null;
   storage: string | null;
+  molecular_weight?: string | null;
   reconstitution: string | null;
   research: string | null;
   coa_url: string | null;
@@ -25,6 +26,7 @@ type ProductRow = {
   featured: boolean;
   visible: boolean;
   sort: number;
+  created_at?: string | Date | null;
 };
 
 type VariantRow = {
@@ -100,6 +102,7 @@ function toProduct(r: ProductRow, variants: VariantRow[], rating?: { avg: number
     imageUrl: r.image_url ?? undefined,
     mechanism: r.mechanism ?? undefined,
     storage: r.storage ?? undefined,
+    molecularWeight: r.molecular_weight ?? undefined,
     reconstitution: r.reconstitution ?? undefined,
     research: r.research ?? undefined,
     coaUrl: r.coa_url ?? undefined,
@@ -108,6 +111,7 @@ function toProduct(r: ProductRow, variants: VariantRow[], rating?: { avg: number
     featured: r.featured,
     visible: r.visible,
     sort: Number(r.sort),
+    ...(r.created_at ? { createdAt: new Date(r.created_at).toISOString() } : {}),
     variants: variants
       .filter((v) => v.product_slug === r.slug)
       .sort((a, b) => a.sort - b.sort)
@@ -156,19 +160,20 @@ export async function findVariant(variantId: string) {
 export async function upsertProduct(p: Omit<Product, "variants">) {
   await query(
     `INSERT INTO products (slug, name, category, short, description, purity, form, cas, color, image_url, featured, visible, sort,
-                           mechanism, storage, reconstitution, research, coa_url, lot, lot_date)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
+                           mechanism, storage, reconstitution, research, coa_url, lot, lot_date, molecular_weight)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
      ON CONFLICT (slug) DO UPDATE SET
        name = EXCLUDED.name, category = EXCLUDED.category, short = EXCLUDED.short, description = EXCLUDED.description,
        purity = EXCLUDED.purity, form = EXCLUDED.form, cas = EXCLUDED.cas, color = EXCLUDED.color,
        image_url = EXCLUDED.image_url, featured = EXCLUDED.featured, visible = EXCLUDED.visible, sort = EXCLUDED.sort,
        mechanism = EXCLUDED.mechanism, storage = EXCLUDED.storage, reconstitution = EXCLUDED.reconstitution,
-       research = EXCLUDED.research, coa_url = EXCLUDED.coa_url, lot = EXCLUDED.lot, lot_date = EXCLUDED.lot_date`,
+       research = EXCLUDED.research, coa_url = EXCLUDED.coa_url, lot = EXCLUDED.lot, lot_date = EXCLUDED.lot_date,
+       molecular_weight = EXCLUDED.molecular_weight`,
     [
       p.slug, p.name, p.category, p.short, p.description, p.purity, p.form, p.cas ?? null, p.color, p.imageUrl ?? null,
       Boolean(p.featured), p.visible, p.sort,
       p.mechanism ?? null, p.storage ?? null, p.reconstitution ?? null, p.research ?? null, p.coaUrl ?? null,
-      p.lot ?? null, p.lotDate ?? null,
+      p.lot ?? null, p.lotDate ?? null, p.molecularWeight ?? null,
     ],
   );
 }

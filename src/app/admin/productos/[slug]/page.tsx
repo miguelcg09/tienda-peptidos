@@ -62,6 +62,7 @@ export default async function EditarProducto({ params, searchParams }: { params:
           <label className="text-sm">Pureza<input name="purity" defaultValue={product.purity} className="field" /></label>
           <label className="text-sm">Formato<input name="form" defaultValue={product.form} className="field" /></label>
           <label className="text-sm">Número CAS (opcional)<input name="cas" defaultValue={product.cas ?? ""} className="field" /></label>
+          <label className="text-sm">Peso molecular (opcional)<input name="molecularWeight" defaultValue={product.molecularWeight ?? ""} placeholder="1419,5 g/mol" className="field" /></label>
           <label className="text-sm">Mecanismo (una línea)<input name="mechanism" defaultValue={product.mechanism ?? ""} placeholder="Agonista del receptor GLP-1" className="field" /></label>
           <label className="text-sm">Almacenamiento<input name="storage" defaultValue={product.storage ?? ""} placeholder="2–8 °C, sin luz" className="field" /></label>
           <label className="text-sm">Orden en el catálogo<input name="sort" type="number" defaultValue={product.sort} className="field" /></label>

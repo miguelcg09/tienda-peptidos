@@ -8,6 +8,7 @@ import { sendOrderEmails, sendTransferEmails } from "@/lib/email";
 import { applyCoupon, redeemCoupon, releaseCoupon } from "@/lib/coupons";
 import { cleanOrderPrefix, hasBankData } from "@/lib/config";
 import { getRegion } from "@/lib/comunas";
+import { formatCLP } from "@/lib/products";
 import { isEmail, isPhone, isRecord, text } from "@/lib/validate";
 import { tooManyRequests } from "@/lib/rate-limit";
 
@@ -74,6 +75,8 @@ export async function POST(req: Request) {
     subtotal += found.variant.price * qty;
     items.push({ variantId, name: `${found.product.name} ${found.variant.label}`, qty, unitPrice: found.variant.price });
   }
+
+  if (settings.minOrder > 0 && subtotal < settings.minOrder) return bad(`La compra mínima es de ${formatCLP(settings.minOrder)} en productos.`);
 
   // Cupón: se vuelve a validar aquí con el subtotal real.
   let discount = 0;

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useCart } from "./CartProvider";
 
 export type Reviewable = { slug: string; name: string; done: boolean };
 
 function One({ orden, email, item }: { orden: string; email: string; item: Reviewable }) {
+  const pct = useCart().settings.reviewRewardPct;
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "ok" | "error">(item.done ? "ok" : "idle");
@@ -62,6 +64,7 @@ function One({ orden, email, item }: { orden: string; email: string; item: Revie
             aria-label={`Comentario sobre ${item.name}`}
           />
           <p className="mt-1 text-xs text-muted">No describas usos en personas ni animales: esas reseñas no se publican.</p>
+          {pct > 0 && <p className="mt-2 text-sm font-medium text-accent">Cuando publiquemos tu reseña te enviamos un cupón de {pct}% para tu próxima compra.</p>}
           {state === "error" && <p className="mt-2 text-xs text-red-800 dark:text-red-200">{msg}</p>}
           <button disabled={state === "busy"} className="btn-primary mt-3 text-sm">{state === "busy" ? "Enviando…" : "Enviar reseña"}</button>
         </>

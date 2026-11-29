@@ -211,3 +211,21 @@ export async function sendReviewNotice(review: Review, productName: string, sett
     settings,
   );
 }
+
+// Premio por reseña: cupón de un solo uso cuando la reseña se publica.
+export async function sendReviewReward(to: string, code: string, pct: number, expires: string, productName: string, settings: Settings) {
+  const url = `${publicUrl()}/productos`;
+  await send(
+    {
+      to,
+      subject: `Gracias por tu reseña: ${pct}% para tu próxima compra · ${settings.name}`,
+      text: `Hola,\n\nPublicamos tu reseña de ${productName}. Gracias por tomarte el tiempo.\n\nTu cupón: ${code}\n${pct}% de descuento en tu próxima compra, un solo uso, válido hasta el ${expires}.\n\nEscríbelo en el checkout: ${url}\n\n${settings.name} · ${settings.email}`,
+      html: layout(
+        settings,
+        `Gracias por tu reseña`,
+        `<p>Publicamos tu reseña de <strong>${esc(productName)}</strong>. Gracias por tomarte el tiempo.</p><p style="font-size:20px;letter-spacing:2px"><strong>${esc(code)}</strong></p><p>${pct}% de descuento en tu próxima compra, un solo uso, válido hasta el ${esc(expires)}. Escríbelo en el checkout.</p><p><a href="${url}">Ver productos</a></p>`,
+      ),
+    },
+    settings,
+  );
+}

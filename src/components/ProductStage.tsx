@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { categoryHref, formatCLP, type Product } from "@/lib/products";
+import { categoryHref, formatCLP, pricePerMg, type Product } from "@/lib/products";
 import type { Settings } from "@/lib/config";
 import { useCart } from "./CartProvider";
-import { CatName } from "./T";
+import { CatName, useT } from "./T";
+import { WaterUpsell } from "./WaterUpsell";
 import { ProductImage } from "./ProductImage";
 import { Newsletter } from "./Newsletter";
 import { Stars } from "./Stars";
@@ -43,6 +44,7 @@ export function ProductStage({
     return () => io.disconnect();
   }, []);
 
+  const t = useT();
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   if (!variant) return <p className="text-muted">Sin presentaciones disponibles.</p>;
   const unpriced = variant.price <= 0;
@@ -133,6 +135,7 @@ export function ProductStage({
                     ) : (
                       <span className="shrink-0 text-right">
                         <span className="block font-semibold">{v.price > 0 ? formatCLP(v.price) : "Por confirmar"}</span>
+                        {pricePerMg(v) && <span className="block text-[0.8125rem] text-muted">{formatCLP(pricePerMg(v)!)} por mg</span>}
                         {v.compareAt && v.compareAt > v.price && <span className="block text-[0.8125rem] text-muted line-through">{formatCLP(v.compareAt)}</span>}
                       </span>
                     )}
@@ -144,7 +147,7 @@ export function ProductStage({
             <div className="mt-5 flex items-end justify-between">
               <div>
                 <p key={variant.id} className={`animate-fade font-display font-bold ${unpriced ? "text-2xl" : "text-4xl"}`}>{unpriced ? "Precio por confirmar" : formatCLP(variant.price)}</p>
-                {!unpriced && <p className="text-xs text-muted">IVA incluido</p>}
+                {!unpriced && <p className="text-xs text-muted">IVA incluido{pricePerMg(variant) ? ` · ${formatCLP(pricePerMg(variant)!)} por mg` : ""}</p>}
               </div>
               {discount > 0 && (
                 <span className="rounded-btn bg-accent-2 px-2.5 py-1 text-xs font-bold text-white">-{pct}% · Ahorras {formatCLP(discount)}</span>
@@ -169,11 +172,19 @@ export function ProductStage({
               </div>
             )}
 
-            <ul className="mt-5 space-y-1.5 border-t-2 pt-4 text-xs text-muted">
-              <li>✓ {settings.shippingNote}</li>
-              <li>✓ Envío gratis sobre {formatCLP(settings.freeShippingFrom)}</li>
-              {showCertificates && <li>✓ Certificado de análisis del lote incluido</li>}
-              <li>✓ {payLine}</li>
+            {product.category !== "insumos" && <div className="mt-4"><WaterUpsell where="ficha" /></div>}
+
+            {/* Garantías junto al botón: despacho, envío gratis, pago y retracto (textos editables en el panel) */}
+            <ul className="mt-5 space-y-2 rounded-card border-2 bg-bg p-4 text-sm" data-testid="garantias">
+              {[
+                settings.shippingNote,
+                `Envío gratis sobre ${formatCLP(settings.freeShippingFrom)}`,
+                showCertificates ? "Certificado de análisis del lote incluido" : "",
+                payLine,
+                t("compra.retracto"),
+              ].filter((x) => x && x.trim()).map((x) => (
+                <li key={x} className="flex gap-2"><span aria-hidden="true" className="font-bold text-ok">✓</span><span>{x}</span></li>
+              ))}
             </ul>
             {product.coaUrl && (
               <a href={product.coaUrl} target="_blank" rel="noreferrer" className="btn-ghost mt-4 w-full text-sm">Ver certificado del lote</a>

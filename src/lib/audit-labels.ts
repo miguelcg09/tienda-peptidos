@@ -54,6 +54,8 @@ export const SETTING_LABELS: Record<string, string> = {
   whatsapp: "WhatsApp",
   shippingCost: "Costo de envío",
   freeShippingFrom: "Envío gratis desde",
+  minOrder: "Compra mínima",
+  reviewRewardPct: "Descuento por reseña (%)",
   shippingNote: "Línea de despacho",
   orderPrefix: "Prefijo de pedidos",
   palette: "Paleta de colores",
