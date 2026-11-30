@@ -1,3 +1,4 @@
+import { regiones } from "@/lib/comunas";
 import { getSettings } from "@/lib/settings";
 import { resetLegalAction, saveSettingsAction } from "../actions";
 import { palettes } from "@/lib/palettes";
@@ -54,6 +55,22 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
           </label>
           <label className="text-sm">Descuento por reseña (%)<input name="reviewRewardPct" type="number" min={0} max={50} defaultValue={s.reviewRewardPct} className="field" />
             <span className="mt-1 block text-xs text-muted">Al publicar una reseña, el cliente recibe por correo un cupón de un solo uso por este %, válido 90 días. 0 = sin premio.</span>
+          </label>
+          <details className="sm:col-span-2 rounded-card border-2 p-4" open={Object.keys(s.shippingByRegion ?? {}).length > 0}>
+            <summary className="text-sm font-semibold">Costo de envío por región (opcional)</summary>
+            <p className="mt-2 text-xs text-muted">Copia aquí la tarifa de Blue Express para un paquete chico desde tu bodega. La región que dejes vacía usa el costo de envío general. El envío gratis sigue aplicando sobre el monto de arriba.</p>
+            <div className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2">
+              {regiones.map((r, i) => (
+                <label key={r} className="flex items-center justify-between gap-3 text-sm">
+                  <span>{r}</span>
+                  <input name={`envio_${i}`} inputMode="numeric" defaultValue={s.shippingByRegion?.[r] ?? ""} placeholder={String(s.shippingCost)} className="field mt-0! w-28 py-1.5 text-right" />
+                </label>
+              ))}
+            </div>
+          </details>
+          <label className="text-sm sm:col-span-2">Enlace de seguimiento del courier
+            <input name="trackingUrl" defaultValue={s.trackingUrl} placeholder="https://… {n} …" className="field" />
+            <span className="mt-1 block text-xs text-muted">Pega el enlace de seguimiento de Blue Express y reemplaza el número por {"{n}"}. Con esto el correo de despacho y “Seguir mi pedido” muestran el botón “Seguir mi envío”. Vacío = sin botón.</span>
           </label>
           <label className="text-sm sm:col-span-2">Línea de despacho en la ficha de producto (plazos, empresas de transporte)
             <input name="shippingNote" defaultValue={s.shippingNote} className="field" />

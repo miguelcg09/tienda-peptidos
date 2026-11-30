@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { formatCLP } from "@/lib/products";
+import { shippingFor } from "@/lib/config";
 import { isValidRut } from "@/lib/rut";
 import { MinOrderNote, useMinOrderGap } from "@/components/MinOrderNote";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -15,6 +16,7 @@ type Coupon = { code: string; discount: number; description: string };
 export default function Checkout() {
   const { lines, subtotal, find, settings, ready } = useCart();
   const gap = useMinOrderGap();
+  const [region, setRegion] = useState("Metropolitana");
   const { payments } = settings;
   const methods: Method[] = [...(payments.transfer ? (["transferencia"] as const) : []), ...(payments.card ? (["tarjeta"] as const) : [])];
   const [method, setMethod] = useState<Method>(methods[0] ?? "transferencia");
@@ -32,7 +34,7 @@ export default function Checkout() {
   // El descuento se muestra aquí; al crear el pedido el servidor lo vuelve a calcular.
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const afterDiscount = subtotal - discount;
-  const shipping = afterDiscount >= settings.freeShippingFrom ? 0 : settings.shippingCost;
+  const shipping = shippingFor(settings, region, afterDiscount);
   const total = afterDiscount + shipping;
 
   // Mientras se lee el carrito guardado no se muestra «vacío» (parpadeaba antes de cargar).
@@ -113,7 +115,7 @@ export default function Checkout() {
         </fieldset>
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-2 font-semibold">Dirección de despacho</legend>
-          <AddressPicker />
+          <AddressPicker onRegion={setRegion} />
         </fieldset>
 
         <fieldset>

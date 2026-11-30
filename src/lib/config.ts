@@ -11,6 +11,8 @@ export type Settings = {
   freeShippingFrom: number; // CLP
   reviewRewardPct: number; // % de descuento que recibe quien deja una reseña cuando se publica; 0 = sin premio
   minOrder: number; // compra mínima en CLP (subtotal de productos); 0 = sin mínimo
+  shippingByRegion: Record<string, number>; // costo de envío por región (CLP); la región que falte usa shippingCost
+  trackingUrl: string; // enlace de seguimiento del courier con {n} donde va el número (vacío = sin botón)
   shippingNote: string; // línea de despacho en la ficha (plazos, couriers)
   palette: string; // id de la paleta de colores (ver src/lib/palettes.ts)
   disclaimer: string;
@@ -50,6 +52,8 @@ export const defaultSettings: Settings = {
   whatsapp: "+56 9 0000 0000",
   shippingCost: 4990,
   freeShippingFrom: 80000,
+  shippingByRegion: {},
+  trackingUrl: "",
   minOrder: 0,
   reviewRewardPct: 5,
   shippingNote: "Despachamos el mismo día hábil si compras antes de las 16:00 · Envío con seguimiento a todo Chile",
@@ -77,3 +81,23 @@ export const defaultSettings: Settings = {
 // Compatibilidad con código antiguo: usar getSettings() en el servidor o useStore().settings en el cliente.
 export const store = defaultSettings;
 export const RESEARCH_DISCLAIMER = defaultSettings.disclaimer;
+
+// Costo de envío según la región (o el costo general si la región no tiene uno propio); gratis sobre el umbral.
+export function shippingFor(s: Pick<Settings, "shippingCost" | "freeShippingFrom" | "shippingByRegion">, region: string | undefined, amount: number) {
+  if (amount <= 0 || amount >= s.freeShippingFrom) return 0;
+  const own = region ? s.shippingByRegion?.[region] : undefined;
+  return typeof own === "number" && own >= 0 ? own : s.shippingCost;
+}
+
+// Rango de costos de envío (para mostrar "desde $X" antes de elegir región).
+export function shippingRange(s: Pick<Settings, "shippingCost" | "shippingByRegion">, regions: string[]) {
+  const all = regions.map((r) => (typeof s.shippingByRegion?.[r] === "number" ? s.shippingByRegion[r] : s.shippingCost));
+  return { min: Math.min(...all), max: Math.max(...all) };
+}
+
+// Enlace de seguimiento del courier con el número de seguimiento puesto ({n} en el ajuste).
+export function trackingLink(template: string, tracking: string | null | undefined) {
+  if (!template.trim() || !tracking) return null;
+  const url = template.includes("{n}") ? template.replaceAll("{n}", encodeURIComponent(tracking)) : template;
+  return /^https:\/\//.test(url) ? url : null;
+}

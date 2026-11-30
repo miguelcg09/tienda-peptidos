@@ -5,11 +5,15 @@ import { useCart } from "@/components/CartProvider";
 import { formatCLP } from "@/lib/products";
 import { ProductImage } from "@/components/ProductImage";
 import { WaterUpsell } from "@/components/WaterUpsell";
+import { shippingRange } from "@/lib/config";
+import { regiones } from "@/lib/comunas";
 import { MinOrderNote, useMinOrderGap } from "@/components/MinOrderNote";
 
 export default function Carrito() {
-  const { lines, subtotal, shipping, total, setQty, remove, find, ready } = useCart();
+  const { lines, subtotal, shipping, setQty, remove, find, ready, settings } = useCart();
   const gap = useMinOrderGap();
+  const range = shippingRange(settings, regiones);
+  const varies = shipping > 0 && range.min !== range.max;
 
   if (!ready) return <div className="mx-auto max-w-3xl px-4 py-24 text-center text-muted" role="status">Cargando tu carrito…</div>;
   if (lines.length === 0) {
@@ -58,8 +62,9 @@ export default function Carrito() {
         <h2 className="mt-4 font-semibold first:mt-0">Resumen</h2>
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatCLP(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>Envío</dt><dd>{shipping === 0 ? "Gratis" : formatCLP(shipping)}</dd></div>
-          <div className="flex justify-between border-t-2 pt-2 text-base font-semibold"><dt>Total</dt><dd>{formatCLP(total)}</dd></div>
+          <div className="flex justify-between"><dt>Envío</dt><dd>{shipping === 0 ? "Gratis" : varies ? `Desde ${formatCLP(range.min)}` : formatCLP(shipping)}</dd></div>
+          <div className="flex justify-between border-t-2 pt-2 text-base font-semibold"><dt>{varies ? "Total estimado" : "Total"}</dt><dd>{formatCLP(subtotal + (varies ? range.min : shipping))}</dd></div>
+          {varies && <p className="text-xs text-muted">El envío exacto se calcula con tu región en el siguiente paso.</p>}
         </dl>
         <MinOrderNote className="mt-4" />
         {gap ? (

@@ -1,5 +1,5 @@
 import "server-only";
-import type { Settings } from "./config";
+import { trackingLink, type Settings } from "./config";
 import { formatCLP } from "./products";
 import type { Order } from "./orders";
 import type { Review } from "./reviews";
@@ -190,17 +190,18 @@ export async function sendShippedEmail(order: Order, settings: Settings) {
   const c = order.customer;
   const th = themeOf(settings);
   const tracking = order.tracking ?? "-";
+  const courier = trackingLink(settings.trackingUrl, order.tracking);
   await send(
     {
       to: c.email,
       subject: `Tu pedido ${order.id} va en camino · ${settings.name}`,
-      text: `Hola ${c.name},\n\nTu pedido ${order.id} fue despachado a ${addressOf(order)}.\n\nNúmero de seguimiento: ${tracking}\n\n${itemsText(order)}\n\nRecomendamos refrigerar los viales al recibirlos.\n\nCuando lo recibas, cuéntanos cómo te fue: ${reviewUrl(order)}\n\n${settings.name} · ${settings.email}`,
+      text: `Hola ${c.name},\n\nTu pedido ${order.id} fue despachado a ${addressOf(order)}.\n\nNúmero de seguimiento: ${tracking}${courier ? `\nSigue tu envío: ${courier}` : ""}\n\n${itemsText(order)}\n\nRecomendamos refrigerar los viales al recibirlos.\n\nCuando lo recibas, cuéntanos cómo te fue: ${reviewUrl(order)}\n\n${settings.name} · ${settings.email}`,
       html: layout(
         settings,
         `Tu pedido va en camino, ${esc(firstName(c.name))}`,
         p(th, `Despachamos tu pedido <strong>${order.id}</strong>. Con este número puedes seguirlo en la web del courier:`) +
           box(th, "Número de seguimiento", `<div style="font:700 24px/1.2 ${MONO};letter-spacing:1px;color:${th.ink}">${esc(tracking)}</div>`, { tint: true }) +
-          `<div style="margin:0 0 20px">${button(th, trackUrl(order), "Ver mi pedido")}</div>` +
+          `<div style="margin:0 0 20px">${courier ? button(th, courier, "Seguir mi envío") : ""}${button(th, trackUrl(order), "Ver mi pedido", courier ? "ghost" : "primary")}</div>` +
           box(th, "Al recibirlo", `<div style="font:14px/1.5 ${FONT};color:${th.ink}">Recomendamos guardar los viales en el refrigerador apenas los recibas.</div>`) +
           addressBox(th, order) +
           summaryBox(th, order) +

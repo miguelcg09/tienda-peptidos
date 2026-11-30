@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { formatCLP } from "@/lib/products";
 import { ReviewForm, type Reviewable } from "@/components/ReviewForm";
+import { useCart } from "@/components/CartProvider";
+import { trackingLink } from "@/lib/config";
 
 type Tracking = {
   id: string;
@@ -27,6 +29,7 @@ const fecha = (iso?: string | null) =>
 
 function Seguimiento() {
   const params = useSearchParams();
+  const { settings } = useCart();
   const [orden, setOrden] = useState(params.get("orden") ?? "");
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [data, setData] = useState<Tracking | null>(null);
@@ -113,7 +116,12 @@ function Seguimiento() {
             <div className="mt-6 rounded-card border bg-surface-2 p-4">
               <p className="text-xs font-semibold uppercase tracking-widest text-muted">Número de seguimiento</p>
               {data.verified ? (
-                <p className="mt-1 font-mono text-lg">{data.tracking ?? "—"}</p>
+                <>
+                  <p className="mt-1 font-mono text-lg">{data.tracking ?? "—"}</p>
+                  {trackingLink(settings.trackingUrl, data.tracking) && (
+                    <a href={trackingLink(settings.trackingUrl, data.tracking)!} target="_blank" rel="noreferrer" className="btn-primary mt-3 text-sm">Seguir mi envío →</a>
+                  )}
+                </>
               ) : (
                 <p className="mt-1 text-sm text-muted">Agrega el correo con que compraste para ver el número de seguimiento.</p>
               )}

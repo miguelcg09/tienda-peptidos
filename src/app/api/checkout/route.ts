@@ -6,7 +6,7 @@ import { isValidRut } from "@/lib/rut";
 import { createOrder, markFailed, markPaid, newOrderId, setStockHeld, type OrderItem } from "@/lib/orders";
 import { sendOrderEmails, sendTransferEmails } from "@/lib/email";
 import { applyCoupon, redeemCoupon, releaseCoupon } from "@/lib/coupons";
-import { cleanOrderPrefix, hasBankData } from "@/lib/config";
+import { cleanOrderPrefix, hasBankData, shippingFor } from "@/lib/config";
 import { getRegion } from "@/lib/comunas";
 import { formatCLP } from "@/lib/products";
 import { isEmail, isPhone, isRecord, text } from "@/lib/validate";
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
     coupon = r.coupon.code;
   }
   const afterDiscount = subtotal - discount;
-  const shipping = afterDiscount >= settings.freeShippingFrom ? 0 : settings.shippingCost;
+  const shipping = shippingFor(settings, reg?.name, afterDiscount);
 
   const lat = Number(c.lat);
   const lng = Number(c.lng);
