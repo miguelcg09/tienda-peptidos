@@ -55,6 +55,8 @@ export const SETTING_LABELS: Record<string, string> = {
   shippingCost: "Costo de envío",
   freeShippingFrom: "Envío gratis desde",
   minOrder: "Compra mínima",
+  shippingByRegion: "Envío por región",
+  trackingUrl: "Enlace de seguimiento",
   reviewRewardPct: "Descuento por reseña (%)",
   shippingNote: "Línea de despacho",
   orderPrefix: "Prefijo de pedidos",

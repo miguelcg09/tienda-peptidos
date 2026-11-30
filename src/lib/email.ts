@@ -1,5 +1,5 @@
 import "server-only";
-import type { Settings } from "./config";
+import { trackingLink, type Settings } from "./config";
 import { formatCLP } from "./products";
 import type { Order } from "./orders";
 import type { Review } from "./reviews";
@@ -105,16 +105,17 @@ export async function sendOrderEmails(order: Order, settings: Settings) {
 export async function sendShippedEmail(order: Order, settings: Settings) {
   const c = order.customer;
   const tracking = order.tracking ?? "-";
+  const courier = trackingLink(settings.trackingUrl, order.tracking);
   await send(
     {
       to: c.email,
       subject: `Tu pedido ${order.id} va en camino · ${settings.name}`,
-      text: `Hola ${c.name},\n\nTu pedido ${order.id} fue despachado a ${addressOf(order)}.\n\nNúmero de seguimiento: ${tracking}\n\n${itemsText(order)}\n\nRecomendamos refrigerar los viales al recibirlos.\n\nCuando lo recibas, cuéntanos cómo te fue: ${reviewUrl(order)}\n\n${settings.name} · ${settings.email}`,
+      text: `Hola ${c.name},\n\nTu pedido ${order.id} fue despachado a ${addressOf(order)}.\n\nNúmero de seguimiento: ${tracking}${courier ? `\nSigue tu envío: ${courier}` : ""}\n\n${itemsText(order)}\n\nRecomendamos refrigerar los viales al recibirlos.\n\nCuando lo recibas, cuéntanos cómo te fue: ${reviewUrl(order)}\n\n${settings.name} · ${settings.email}`,
       html: layout(
         settings,
         `Tu pedido va en camino, ${esc(c.name)}`,
         `<p>Tu pedido <strong>${order.id}</strong> fue despachado a ${esc(addressOf(order))}.</p>
-         <p style="font-size:18px"><strong>Seguimiento:</strong> ${esc(tracking)}</p>
+         <p style="font-size:18px"><strong>Seguimiento:</strong> ${esc(tracking)}</p>${courier ? `<p><a href="${esc(courier)}" style="display:inline-block;background:#1c2f6e;color:#fff;padding:10px 18px;border-radius:3px;text-decoration:none;font-weight:bold">Seguir mi envío</a></p>` : ""}
          <p><a href="${trackUrl(order)}">Ver el estado de tu pedido</a></p>${itemsHtml(order)}
          <p>Recomendamos refrigerar los viales al recibirlos.</p>
          <p>Cuando lo recibas, <a href="${reviewUrl(order)}">cuéntanos cómo te fue</a>: tu reseña ayuda a otros investigadores.</p>`,

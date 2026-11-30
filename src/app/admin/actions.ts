@@ -14,6 +14,7 @@ import { clearStockWatchers, deleteSubscriber, listSubscribers, stockWatchers } 
 import { claimReviewReward, deleteReview, listAllReviews, setReviewStatus, type ReviewStatus } from "@/lib/reviews";
 import type { Settings } from "@/lib/config";
 import { getPalette } from "@/lib/palettes";
+import { regiones } from "@/lib/comunas";
 import { COPY, cleanTextos } from "@/lib/copy";
 import { logAudit } from "@/lib/audit";
 import { diffProduct, diffSettings, maskEmail, summarizeChanges } from "@/lib/audit-diff";
@@ -207,6 +208,13 @@ export async function saveSettingsAction(form: FormData) {
     minOrder: num(form, "minOrder"),
     reviewRewardPct: Math.min(50, Math.max(0, num(form, "reviewRewardPct"))),
     shippingNote: str(form, "shippingNote"),
+    shippingByRegion: Object.fromEntries(
+      regiones.flatMap((r, i) => {
+        const raw = str(form, `envio_${i}`).replace(/[^\d]/g, "");
+        return raw ? [[r, Number(raw)]] : [];
+      }),
+    ),
+    trackingUrl: /^https:\/\//.test(str(form, "trackingUrl")) ? str(form, "trackingUrl").slice(0, 300) : "",
     palette: getPalette(str(form, "palette")).id,
     disclaimer: str(form, "disclaimer"),
     legalName: str(form, "legalName"),
