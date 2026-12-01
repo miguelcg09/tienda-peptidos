@@ -1,5 +1,6 @@
 "use server";
 
+import { randomInt } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
@@ -350,7 +351,8 @@ async function rewardReview(id: number, orderId: string, productSlug: string, ac
   if (!(pct > 0)) return;
   const order = await getOrder(orderId);
   if (!order?.customer.email) return;
-  const code = `GRACIAS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  // Código de un solo uso: la parte al azar sale de un generador seguro (no de Math.random) para que no pueda adivinarse.
+  const code = `GRACIAS-${randomInt(36 ** 8).toString(36).toUpperCase().padStart(8, "0")}`;
   if (!(await claimReviewReward(id, code))) return;
   const expires = new Date(Date.now() + 90 * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
   await saveCoupon({ code, kind: "porcentaje", value: pct, minSubtotal: 0, maxUses: 1, expiresAt: expires, active: true });

@@ -76,6 +76,8 @@ const providers: Record<string, PaymentProvider> = {
 export function cardProviderName(): "mock" | "dlocalgo" | null {
   const name = (process.env.PAYMENT_PROVIDER ?? "").trim();
   if (!name || name === "none") return null;
+  // El modo de pruebas deja los pedidos "pagados" sin cobrar: en el sitio real se ignora aunque la variable quede puesta.
+  if (name === "mock" && process.env.VERCEL_ENV === "production") return null;
   if (!providers[name]) throw new Error(`Proveedor de pago desconocido: ${name}`);
   return name as "mock" | "dlocalgo";
 }
