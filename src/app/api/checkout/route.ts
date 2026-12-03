@@ -6,7 +6,7 @@ import { isValidRut } from "@/lib/rut";
 import { createOrder, markFailed, markPaid, newOrderId, setStockHeld, type OrderItem } from "@/lib/orders";
 import { sendOrderEmails, sendTransferEmails } from "@/lib/email";
 import { applyCoupon, redeemCoupon, releaseCoupon } from "@/lib/coupons";
-import { cleanOrderPrefix, hasBankData, shippingFor } from "@/lib/config";
+import { activeCouriers, cleanOrderPrefix, courierCost, hasBankData } from "@/lib/config";
 import { getRegion } from "@/lib/comunas";
 import { formatCLP } from "@/lib/products";
 import { isEmail, isPhone, isRecord, text } from "@/lib/validate";
@@ -45,6 +45,13 @@ export async function POST(req: Request) {
   if (!isPhone(phone)) return bad("Escribe un teléfono válido (por ejemplo, +56 9 1234 5678).");
   const reg = getRegion(region);
   if (!reg || !reg.comunas.includes(comuna)) return bad("Elige una región y una comuna de la lista.");
+
+  // Método de envío: obligatorio si la tienda ofrece opciones; el precio lo calcula el servidor.
+  const couriers = activeCouriers(settings);
+  const courier = couriers.find((x) => x.id === c.courier);
+  if (couriers.length > 0 && !courier) return bad("Elige cómo quieres recibir tu pedido.");
+  const branch = courier?.pickup ? text(c.branch ?? "", 120) : "";
+  if (courier?.pickup && !branch) return bad("Escribe en qué sucursal retiras tu pedido.");
 
   // Medio de pago: transferencia (si hay datos bancarios) o tarjeta (si hay pasarela configurada).
   const method = c.paymentMethod === "transferencia" ? "transferencia" : "tarjeta";
@@ -90,7 +97,7 @@ export async function POST(req: Request) {
     coupon = r.coupon.code;
   }
   const afterDiscount = subtotal - discount;
-  const shipping = shippingFor(settings, reg?.name, afterDiscount);
+  const shipping = courierCost(settings, courier, reg?.name, afterDiscount);
 
   const lat = Number(c.lat);
   const lng = Number(c.lng);
@@ -120,6 +127,8 @@ export async function POST(req: Request) {
         region,
         comuna,
         ...(reference ? { reference } : {}),
+        ...(courier ? { courier: courier.name } : {}),
+        ...(branch ? { branch } : {}),
         ...(hasPoint ? { lat, lng } : {}),
       },
       items,

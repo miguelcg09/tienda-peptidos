@@ -7,7 +7,7 @@ import { categories, formatCLP, slugify, toCategory, type Product, type Variant 
 import { decrementStock, deleteProduct, getProduct, releaseStock, setProductVisible, setVariants, upsertProduct } from "@/lib/catalog";
 import { deleteOrder, getOrder, markPaid, markShipped, setOrderNote } from "@/lib/orders";
 import { getSettings, saveSettings } from "@/lib/settings";
-import { cleanOrderPrefix, defaultSettings } from "@/lib/config";
+import { cleanOrderPrefix, courierSlots, defaultSettings } from "@/lib/config";
 import { sendBackInStockEmails, sendOrderEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
 import { deleteCoupon, describeCoupon, getCoupon, normalizeCode, saveCoupon, setCouponActive } from "@/lib/coupons";
 import { clearStockWatchers, deleteSubscriber, listSubscribers, stockWatchers } from "@/lib/subscribers";
@@ -214,6 +214,13 @@ export async function saveSettingsAction(form: FormData) {
         return raw ? [[r, Number(raw)]] : [];
       }),
     ),
+    couriers: courierSlots.map((d) => ({
+      ...d,
+      name: str(form, `courier_${d.id}_name`).slice(0, 40) || d.name,
+      note: str(form, `courier_${d.id}_note`).slice(0, 80),
+      extra: Math.max(-100000, Math.min(100000, Number(str(form, `courier_${d.id}_extra`).replace(/[^\d-]/g, "")) || 0)),
+      active: form.get(`courier_${d.id}_active`) === "on",
+    })),
     trackingUrl: /^https:\/\//.test(str(form, "trackingUrl")) ? str(form, "trackingUrl").slice(0, 300) : "",
     palette: getPalette(str(form, "palette")).id,
     disclaimer: str(form, "disclaimer"),

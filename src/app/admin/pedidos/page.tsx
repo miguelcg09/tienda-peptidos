@@ -46,6 +46,7 @@ export default async function Pedidos() {
                       {o.customer.email} · {o.customer.phone}<br />
                       {o.customer.address}, {o.customer.comuna}, {o.customer.region}
                       {o.customer.reference && <><br />Referencia: {o.customer.reference}</>}
+                      {o.customer.courier && <><br /><strong className="text-fg">Envío: {o.customer.courier}</strong>{o.customer.branch && ` · retira en ${o.customer.branch}`}</>}
                     </p>
                     {o.customer.lat != null && o.customer.lng != null && (
                       <a

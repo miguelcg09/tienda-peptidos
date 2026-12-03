@@ -12,6 +12,7 @@ export type Settings = {
   reviewRewardPct: number; // % de descuento que recibe quien deja una reseña cuando se publica; 0 = sin premio
   minOrder: number; // compra mínima en CLP (subtotal de productos); 0 = sin mínimo
   shippingByRegion: Record<string, number>; // costo de envío por región (CLP); la región que falte usa shippingCost
+  couriers: Courier[]; // opciones de despacho que elige el cliente (ninguna activa = sin selector)
   trackingUrl: string; // enlace de seguimiento del courier con {n} donde va el número (vacío = sin botón)
   shippingNote: string; // línea de despacho en la ficha (plazos, couriers)
   palette: string; // id de la paleta de colores (ver src/lib/palettes.ts)
@@ -35,6 +36,15 @@ export type Settings = {
   textos: Textos; // textos fijos del sitio cambiados en /admin/textos (solo los que difieren del de fábrica)
 };
 
+// Opción de despacho: su costo es el de la región más el recargo (puede ser negativo, p. ej. retiro en sucursal).
+export type Courier = { id: string; name: string; note: string; extra: number; pickup: boolean; active: boolean };
+export const courierSlots: Courier[] = [
+  { id: "starken", name: "Starken", note: "2 a 4 días hábiles", extra: 0, pickup: false, active: false },
+  { id: "bluex", name: "Blue Express", note: "2 a 4 días hábiles", extra: 0, pickup: false, active: false },
+  { id: "chilexpress", name: "Chilexpress", note: "1 a 3 días hábiles", extra: 0, pickup: false, active: false },
+  { id: "retiro", name: "Retiro en sucursal", note: "Retiras en la sucursal del courier que elijas", extra: 0, pickup: true, active: false },
+];
+
 // Medios de pago disponibles (se calculan en el servidor a partir del entorno y los ajustes).
 export type PaymentOptions = { card: boolean; test: boolean; transfer: boolean };
 // Prefijo de pedido: solo letras y números, en mayúsculas, de 1 a 6 caracteres (por defecto GPCL).
@@ -53,6 +63,7 @@ export const defaultSettings: Settings = {
   shippingCost: 4990,
   freeShippingFrom: 80000,
   shippingByRegion: {},
+  couriers: courierSlots,
   trackingUrl: "",
   minOrder: 0,
   reviewRewardPct: 5,
@@ -87,6 +98,18 @@ export function shippingFor(s: Pick<Settings, "shippingCost" | "freeShippingFrom
   if (amount <= 0 || amount >= s.freeShippingFrom) return 0;
   const own = region ? s.shippingByRegion?.[region] : undefined;
   return typeof own === "number" && own >= 0 ? own : s.shippingCost;
+}
+
+// Opciones de despacho activas (en el orden fijo de courierSlots, con lo guardado en ajustes encima).
+export function activeCouriers(s: Pick<Settings, "couriers">): Courier[] {
+  return courierSlots.map((d) => ({ ...d, ...(s.couriers ?? []).find((c) => c.id === d.id) })).filter((c) => c.active && c.name.trim());
+}
+
+// Costo de una opción de despacho: el de la región más su recargo; gratis sobre el umbral.
+export function courierCost(s: Pick<Settings, "shippingCost" | "freeShippingFrom" | "shippingByRegion">, c: Courier | undefined, region: string | undefined, amount: number) {
+  const base = shippingFor(s, region, amount);
+  if (!c || amount <= 0 || amount >= s.freeShippingFrom) return base;
+  return Math.max(0, base + c.extra);
 }
 
 // Rango de costos de envío (para mostrar "desde $X" antes de elegir región).

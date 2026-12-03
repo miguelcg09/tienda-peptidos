@@ -21,6 +21,8 @@ export type OrderCustomer = {
   region: string;
   comuna: string;
   reference?: string; // depto., casa, referencia para el courier
+  courier?: string; // método de envío elegido (p. ej. "Starken")
+  branch?: string; // sucursal donde retira, si eligió retiro en sucursal
   lat?: number;
   lng?: number;
 };

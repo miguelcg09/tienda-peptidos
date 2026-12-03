@@ -65,7 +65,9 @@ function layout(settings: Settings, title: string, body: string) {
   </div>`;
 }
 
-const addressOf = (o: Order) => `${o.customer.address}${o.customer.reference ? ` (${o.customer.reference})` : ""}, ${o.customer.comuna}, ${o.customer.region}`;
+const addressOf = (o: Order) =>
+  `${o.customer.address}${o.customer.reference ? ` (${o.customer.reference})` : ""}, ${o.customer.comuna}, ${o.customer.region}` +
+  (o.customer.courier ? ` · Envío: ${o.customer.courier}${o.customer.branch ? `, retira en ${o.customer.branch}` : ""}` : "");
 const trackUrl = (o: Order) => `${publicUrl()}/pedido?orden=${o.id}`;
 
 const reviewUrl = (o: Order) => `${publicUrl()}/pedido?orden=${o.id}&email=${encodeURIComponent(o.customer.email)}#resenas`;
