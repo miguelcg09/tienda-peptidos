@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { formatCLP } from "@/lib/products";
-import { shippingFor } from "@/lib/config";
+import { activeCouriers, courierCost } from "@/lib/config";
 import { isValidRut } from "@/lib/rut";
 import { MinOrderNote, useMinOrderGap } from "@/components/MinOrderNote";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -17,6 +17,9 @@ export default function Checkout() {
   const { lines, subtotal, find, settings, ready } = useCart();
   const gap = useMinOrderGap();
   const [region, setRegion] = useState("Metropolitana");
+  const couriers = activeCouriers(settings);
+  const [courierId, setCourierId] = useState("");
+  const courier = couriers.find((c) => c.id === courierId);
   const { payments } = settings;
   const methods: Method[] = [...(payments.transfer ? (["transferencia"] as const) : []), ...(payments.card ? (["tarjeta"] as const) : [])];
   const [method, setMethod] = useState<Method>(methods[0] ?? "transferencia");
@@ -34,7 +37,7 @@ export default function Checkout() {
   // El descuento se muestra aquí; al crear el pedido el servidor lo vuelve a calcular.
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const afterDiscount = subtotal - discount;
-  const shipping = shippingFor(settings, region, afterDiscount);
+  const shipping = courierCost(settings, courier, region, afterDiscount);
   const total = afterDiscount + shipping;
 
   // Mientras se lee el carrito guardado no se muestra «vacío» (parpadeaba antes de cargar).
@@ -76,6 +79,8 @@ export default function Checkout() {
     const form = new FormData(e.currentTarget);
     const customer = Object.fromEntries(form.entries()) as Record<string, string>;
     if (!isValidRut(customer.rut)) return setError("RUT no válido: revisa el dígito verificador (el número o la K después del guion).");
+    if (couriers.length > 0 && !courier) return setError("Elige cómo quieres recibir tu pedido.");
+    customer.courier = courier?.id ?? "";
     customer.coupon = coupon?.code ?? "";
     customer.paymentMethod = method;
 
@@ -117,6 +122,34 @@ export default function Checkout() {
           <legend className="mb-2 font-semibold">Dirección de despacho</legend>
           <AddressPicker onRegion={setRegion} />
         </fieldset>
+
+        {couriers.length > 0 && (
+          <fieldset data-testid="couriers">
+            <legend className="mb-1 font-semibold">Método de envío</legend>
+            <p className="mb-3 text-xs text-muted">Precios para {region === "Metropolitana" ? "la Región Metropolitana" : `la región de ${region}`}.</p>
+            <div className="grid gap-2">
+              {couriers.map((c) => {
+                const cost = courierCost(settings, c, region, afterDiscount);
+                const on = c.id === courierId;
+                return (
+                  <label key={c.id} className={`flex cursor-pointer items-center gap-3 rounded-card border-2 p-3 text-sm transition ${on ? "border-accent bg-accent/5" : "hover:border-accent"}`}>
+                    <input type="radio" name="courierPick" value={c.id} checked={on} onChange={() => setCourierId(c.id)} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{c.name}</span>
+                      {c.note && <span className="block text-xs text-muted">{c.note}</span>}
+                    </span>
+                    <span className="shrink-0 font-semibold tabular-nums">{cost === 0 ? "Gratis" : formatCLP(cost)}</span>
+                  </label>
+                );
+              })}
+            </div>
+            {courier?.pickup && (
+              <label className="mt-3 block text-sm">¿En qué sucursal retiras?
+                <input name="branch" required maxLength={120} placeholder="Ej.: Starken, sucursal Providencia" className="field" />
+              </label>
+            )}
+          </fieldset>
+        )}
 
         <fieldset>
           <legend className="mb-3 font-semibold">Medio de pago</legend>
@@ -207,7 +240,7 @@ export default function Checkout() {
         <dl className="mt-4 space-y-2 border-t-2 pt-4 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatCLP(subtotal)}</dd></div>
           {discount > 0 && <div className="flex justify-between text-accent"><dt>Descuento ({coupon?.code})</dt><dd>-{formatCLP(discount)}</dd></div>}
-          <div className="flex justify-between"><dt>Envío</dt><dd>{shipping === 0 ? "Gratis" : formatCLP(shipping)}</dd></div>
+          <div className="flex justify-between gap-3"><dt>Envío{courier ? ` · ${courier.name}` : ""}</dt><dd>{couriers.length > 0 && !courier ? "Elige un método" : shipping === 0 ? "Gratis" : formatCLP(shipping)}</dd></div>
           <div className="flex justify-between text-base font-semibold"><dt>Total</dt><dd data-testid="total">{formatCLP(total)}</dd></div>
         </dl>
       </aside>

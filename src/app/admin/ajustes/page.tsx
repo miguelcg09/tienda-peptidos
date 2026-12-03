@@ -1,3 +1,4 @@
+import { activeCouriers, courierSlots } from "@/lib/config";
 import { regiones } from "@/lib/comunas";
 import { getSettings } from "@/lib/settings";
 import { resetLegalAction, saveSettingsAction } from "../actions";
@@ -66,6 +67,23 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
                   <input name={`envio_${i}`} inputMode="numeric" defaultValue={s.shippingByRegion?.[r] ?? ""} placeholder={String(s.shippingCost)} className="field mt-0! w-28 py-1.5 text-right" />
                 </label>
               ))}
+            </div>
+          </details>
+          <details className="sm:col-span-2 rounded-card border-2 p-4" open={activeCouriers(s).length > 0}>
+            <summary className="text-sm font-semibold">Métodos de envío que elige el cliente (opcional)</summary>
+            <p className="mt-2 text-xs text-muted">Marca los que ofreces. El precio de cada uno es el costo de la región más el recargo que pongas aquí (usa un número negativo para cobrar menos, por ejemplo en retiro en sucursal). Si no marcas ninguno, el checkout no muestra el selector.</p>
+            <div className="mt-3 grid gap-2">
+              {courierSlots.map((d) => {
+                const c = { ...d, ...(s.couriers ?? []).find((x) => x.id === d.id) };
+                return (
+                  <div key={d.id} className="grid items-center gap-2 text-sm sm:grid-cols-[auto_10rem_minmax(0,1fr)_7rem]">
+                    <label className="flex items-center gap-2"><input type="checkbox" name={`courier_${d.id}_active`} defaultChecked={c.active} /><span className="sr-only">Ofrecer</span></label>
+                    <input name={`courier_${d.id}_name`} defaultValue={c.name} aria-label="Nombre" className="field mt-0! py-1.5" />
+                    <input name={`courier_${d.id}_note`} defaultValue={c.note} aria-label="Plazo o detalle" placeholder="Plazo o detalle" className="field mt-0! py-1.5" />
+                    <input name={`courier_${d.id}_extra`} defaultValue={c.extra} inputMode="numeric" aria-label="Recargo en CLP" className="field mt-0! py-1.5 text-right" />
+                  </div>
+                );
+              })}
             </div>
           </details>
           <label className="text-sm sm:col-span-2">Enlace de seguimiento del courier
