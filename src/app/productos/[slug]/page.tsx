@@ -115,7 +115,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="animate-fade wrap pb-24 pt-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Ruta de navegación" className="mb-5 flex flex-wrap gap-2 text-sm text-muted">
         <Link href="/" className="inline-block py-1 hover:text-accent">Inicio</Link>
         <span aria-hidden="true">/</span>

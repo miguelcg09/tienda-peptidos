@@ -13,7 +13,7 @@ function clientId(req: Request) {
 // true si este visitante ya superó `max` intentos de `scope` en la ventana de `windowMs`.
 // `who` permite contar por otra clave que la IP (por ejemplo, por nombre de usuario).
 export function tooManyRequests(req: Request, scope: string, max: number, windowMs: number, who?: string) {
-  if (process.env.RATE_LIMIT_OFF) return false; // solo para las pruebas automáticas
+  if (process.env.RATE_LIMIT_OFF && process.env.VERCEL_ENV !== "production") return false; // solo para las pruebas automáticas
   const now = Date.now();
   if (hits.size > 5000) for (const [k, v] of hits) if (v.reset < now) hits.delete(k);
   const key = `${scope}:${who ?? clientId(req)}`;

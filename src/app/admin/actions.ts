@@ -37,8 +37,12 @@ async function resolveImage(form: FormData, slug: string, current?: string) {
       throw new Error("Para subir fotos activa Blob en Vercel (Storage > Create Database > Blob) o pega un enlace.");
     }
     const { put } = await import("@vercel/blob");
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-    const blob = await put(`productos/${slug}-${Date.now()}.${ext}`, file, { access: "public" });
+    // Solo imágenes, hasta 5 MB; la extensión sale del tipo real del archivo, no de su nombre.
+    const types: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif", "image/gif": "gif" };
+    const ext = types[file.type];
+    if (!ext) throw new Error("La foto debe ser JPG, PNG, WEBP, AVIF o GIF.");
+    if (file.size > 5 * 1024 * 1024) throw new Error("La foto pesa más de 5 MB. Redúcela e inténtalo de nuevo.");
+    const blob = await put(`productos/${slug}-${Date.now()}.${ext}`, file, { access: "public", contentType: file.type });
     return blob.url;
   }
   if (form.get("quitarImagen") === "on") return undefined;
