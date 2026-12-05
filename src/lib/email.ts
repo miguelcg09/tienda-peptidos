@@ -94,7 +94,7 @@ function itemsHtml(order: Order, th: Theme = themeOf({ palette: "" } as Settings
     .map((i) => line(`${esc(i.name)} <span style="color:${th.muted}">× ${i.qty}</span>`, formatCLP(i.unitPrice * i.qty), `border-bottom:1px solid ${th.line};`))
     .join("");
   const discount = order.discount > 0 ? line(`Descuento${order.coupon ? ` (${esc(order.coupon)})` : ""}`, `-${formatCLP(order.discount)}`, `color:${th.accent};`) : "";
-  const ship = line("Envío", order.shipping ? formatCLP(order.shipping) : "Gratis");
+  const ship = line(`Envío${order.customer.courier ? ` · ${esc(order.customer.courier)}` : ""}`, order.shipping ? formatCLP(order.shipping) : "Gratis");
   const total = `<tr><td style="padding:12px 12px 0 0;border-top:2px solid ${th.ink};font:700 16px/1.2 ${FONT};color:${th.ink}">Total</td><td style="padding:12px 0 0;border-top:2px solid ${th.ink};font:700 18px/1.2 ${FONT};color:${th.ink};text-align:right">${formatCLP(order.total)}</td></tr>`;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${items}${discount}${ship}${total}</table>`;
 }
@@ -135,8 +135,12 @@ const trackUrl = (o: Order) => `${publicUrl()}/pedido?orden=${o.id}`;
 const reviewUrl = (o: Order) => `${publicUrl()}/pedido?orden=${o.id}&email=${encodeURIComponent(o.customer.email)}#resenas`;
 
 // Bloque de dirección de despacho.
-const addressBox = (th: Theme, o: Order) =>
-  box(th, "Despacho a", `<div style="font:14px/1.5 ${FONT};color:${th.ink}"><strong>${esc(o.customer.name)}</strong><br>${esc(addressOf(o))}</div>`);
+const addressBox = (th: Theme, o: Order) => {
+  const c = o.customer;
+  const where = `${c.address}${c.reference ? ` (${c.reference})` : ""}, ${c.comuna}, ${c.region}`;
+  const how = c.courier ? `<br><span style="color:${th.muted}">${c.branch ? `Retira en: ${esc(c.branch)}` : `Envío por ${esc(c.courier)}`}</span>` : "";
+  return box(th, c.branch ? "Retiro en sucursal" : "Despacho a", `<div style="font:14px/1.5 ${FONT};color:${th.ink}"><strong>${esc(c.name)}</strong><br>${esc(where)}${how}</div>`);
+};
 
 const summaryBox = (th: Theme, o: Order) => box(th, `Tu pedido ${o.id}`, itemsHtml(o, th));
 
