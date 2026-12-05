@@ -110,7 +110,7 @@ function layout(settings: Settings, title: string, body: string, opts: { eyebrow
 ${opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(opts.preheader)}</div>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${th.bg}"><tr><td align="center" style="padding:24px 12px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:2px solid ${th.ink};border-radius:8px;border-collapse:separate;overflow:hidden">
-    <tr><td style="background:${th.ink};padding:18px 24px">
+    <tr><td style="background:${th.accent};padding:18px 24px">
       <span style="font:800 18px/1 ${FONT};letter-spacing:0.5px;color:#ffffff">${esc(settings.name)}</span>
       <span style="float:right;font:600 11px/18px ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;opacity:0.7">Grado investigación</span>
     </td></tr>
@@ -243,10 +243,10 @@ export async function sendTransferEmails(order: Order, settings: Settings) {
       settings,
       `¡Gracias por tu pedido, ${esc(firstName(c.name))}!`,
       p(th, `Tu pedido <strong>${order.id}</strong> está reservado. Solo falta la transferencia para confirmarlo.`) +
-        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:0 0 18px;background:${th.ink};border-radius:6px"><tr><td style="padding:20px 18px">
+        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:0 0 18px;background:${th.accent};border-radius:6px"><tr><td style="padding:20px 18px">
           <div style="font:700 11px/1 ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;opacity:0.7;margin:0 0 8px">Monto a transferir</div>
           <div style="font:800 34px/1.1 ${FONT};color:#ffffff">${formatCLP(order.total)}</div>
-          <div style="margin-top:10px"><span style="display:inline-block;padding:5px 10px;border-radius:999px;background:#ffffff;color:${th.ink};font:700 12px/1 ${FONT}">Reservado por 24 horas</span></div>
+          <div style="margin-top:10px"><span style="display:inline-block;padding:5px 10px;border-radius:999px;background:#ffffff;color:${th.accent};font:700 12px/1 ${FONT}">Reservado por 24 horas</span></div>
         </td></tr></table>` +
         steps(th, [
           `<strong>Transfiere ${formatCLP(order.total)}</strong> a la cuenta de abajo, con el número de pedido en el comentario.`,
