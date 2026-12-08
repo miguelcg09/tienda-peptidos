@@ -1,7 +1,5 @@
 "use client";
 
-import { UseNotice } from "./UseNotice";
-
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { categoryHref, formatCLP, pricePerMg, type Product } from "@/lib/products";
@@ -166,7 +164,6 @@ export function ProductStage({
                 {soldOut ? "Agotado" : unpriced ? "Precio por confirmar" : inCart > 0 ? `En carrito · ${inCart}` : "Agregar al carrito"}
               </button>
             </div>
-            <UseNotice className="mt-3" />
 
             {soldOut && (
               <div className="mt-4 rounded-card border bg-surface-2 p-3 text-sm">
