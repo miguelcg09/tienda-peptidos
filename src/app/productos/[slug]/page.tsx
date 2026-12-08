@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getProduct, getProducts } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 import { catLabel, faqsFrom } from "@/lib/copy";
-import { categoryHref, isSupply, mgOf } from "@/lib/products";
+import { categoryHref, formatCLP, isSupply, mgOf } from "@/lib/products";
 import { showCertificates } from "@/lib/features";
 import { ProductStage } from "@/components/ProductStage";
 import { ProductCard } from "@/components/ProductCard";
@@ -91,8 +91,35 @@ export default async function ProductPage({ params }: Props) {
     { id: "preguntas", label: "Preguntas" },
   ];
 
-  // Datos estructurados para Google (ficha de producto con precios por presentación)
+  // Preguntas propias de este producto (con sus datos) antes de las generales: así cada ficha tiene contenido único
+  const priceList = product.variants.map((v) => `${v.label} a ${formatCLP(v.price)}`).join(", ");
+  const productFaqs = [
+    { q: `¿Qué presentaciones de ${product.name} tienen?`, a: `${product.variants.length > 1 ? "Tenemos" : "Tenemos una presentación:"} ${priceList}, con IVA incluido. ${product.form}.` },
+    { q: `¿Cómo se almacena ${product.name}?`, a: `${product.storage ?? "Entre 2 y 8 °C, protegido de la luz"}. Refrigéralo al recibirlo.` },
+    ...(product.reconstitution && !isAccessory ? [{ q: `¿Cómo se reconstituye ${product.name}?`, a: product.reconstitution }] : []),
+    ...(product.research ? [{ q: `¿En qué se investiga ${product.name}?`, a: `${product.research} Solo para uso en investigación de laboratorio; no apto para consumo humano ni animal.` }] : []),
+  ];
+  const allFaqs = [...productFaqs, ...faqsFrom(settings.textos)];
+
+  // Datos estructurados para Google (ficha de producto con precios por presentación, migas y preguntas)
   const siteUrl = publicUrl();
+  const graphLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Inicio", item: `${siteUrl}/` },
+          { "@type": "ListItem", position: 2, name: catName, item: `${siteUrl}${categoryHref(product.category)}` },
+          { "@type": "ListItem", position: 3, name: product.name, item: `${siteUrl}/productos/${product.slug}` },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: allFaqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
+    ],
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -116,6 +143,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <div className="animate-fade wrap pb-24 pt-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graphLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Ruta de navegación" className="mb-5 flex flex-wrap gap-2 text-sm text-muted">
         <Link href="/" className="inline-block py-1 hover:text-accent">Inicio</Link>
         <span aria-hidden="true">/</span>
@@ -181,7 +209,7 @@ export default async function ProductPage({ params }: Props) {
             <Paragraphs text={product.reconstitution ?? defaultReconstitution} />
           )}
           {!isAccessory && concRows.length > 0 && (
-            <div className="mt-6 overflow-x-auto">
+            <div className="mt-6 w-0 min-w-full overflow-x-auto">
               <table className="w-full min-w-[22rem] border-2 text-sm">
                 <caption className="mb-2 text-left font-semibold">Concentración según el agua bacteriostática agregada</caption>
                 <thead className="bg-surface-2 text-left">
@@ -243,7 +271,7 @@ export default async function ProductPage({ params }: Props) {
 
         <Section id="preguntas" n={6 + off} title="Preguntas frecuentes">
           <div className="grid gap-3">
-            {faqsFrom(settings.textos).map((f) => (
+            {allFaqs.map((f) => (
               <details key={f.q} className="group rounded-card border bg-surface p-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
                   {f.q}

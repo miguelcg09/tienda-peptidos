@@ -56,7 +56,7 @@ export const COPY_GROUPS: Group[] = [
   {
     id: "categorias",
     title: "Categorías",
-    note: "Nombre visible de cada categoría en las etiquetas de las fichas, los filtros y el catálogo. La dirección de la página (/productos?categoria=...) no cambia.",
+    note: "Nombre visible de cada categoría en las etiquetas de las fichas, los filtros y el catálogo. La dirección de la página (/categoria/...) no cambia.",
     items: Object.fromEntries(categories.map((c) => [`categoria.${c}`, { label: categoryMeta[c].blurb, def: categoryMeta[c].name }])),
   },
   {
