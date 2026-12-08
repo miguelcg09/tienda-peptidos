@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { showCertificates } from "@/lib/features";
+import { guides } from "@/lib/guides";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Guías",
-  description: "Cómo comprar y cómo almacenar y manipular viales liofilizados.",
+  description: "Guías de laboratorio sobre péptidos: reconstitución, almacenamiento, agua bacteriostática, cómo leer un COA, BPC-157 vs TB-500 y cómo comprar.",
   alternates: { canonical: "/guias" },
 };
 
@@ -15,27 +15,29 @@ const steps = [
   ["Recibe con seguimiento", "Despachamos con seguimiento a todo Chile y te avisamos por correo con el número cuando sale tu pedido."],
 ];
 
-const coa = [
-  ["Nombre y número de lote", "Deben coincidir con la etiqueta del vial que recibiste. Es la forma de saber que el certificado corresponde a tu lote y no a otro."],
-  ["Pureza por HPLC", "Porcentaje del área del pico principal en el cromatograma. Buscamos ≥ 98%."],
-  ["Identidad por espectrometría de masas", "La masa medida debe coincidir con la masa teórica del péptido."],
-  ["Fecha y laboratorio", "Un certificado reciente y con el nombre de quien lo emitió es más confiable que uno sin fecha ni origen."],
-];
-
-const storage = [
-  ["Vial liofilizado sellado", "Guárdalo refrigerado (2–8 °C) y protegido de la luz. Para periodos largos, congelado a −20 °C."],
-  ["Después de reconstituir", "Refrigerado entre 2 y 8 °C y protegido de la luz. Evita congelar y descongelar repetidas veces: separa en alícuotas."],
-  ["Manipulación", "Usa material estéril, agua bacteriostática o el diluyente adecuado, y no agites: gira suavemente para disolver."],
-];
-
 export default function Guias() {
   return (
     <div className="animate-fade mx-auto max-w-3xl px-4 py-14">
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Guías</p>
       <h1 className="t-page mt-2">Antes de comprar y al recibir</h1>
-      <p className="mt-4 text-muted">Información práctica de compra, verificación y manipulación de laboratorio. Todos los productos son solo para investigación.</p>
+      <p className="mt-4 text-muted">Información práctica de manipulación, verificación y compra. Todos los productos son solo para investigación.</p>
 
-      <section id="como-comprar" className="mt-12 scroll-mt-28">
+      <section id="guias" aria-labelledby="guias-h" className="mt-12 scroll-mt-28">
+        <h2 id="guias-h" className="t-h2">Guías de laboratorio</h2>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          {guides.map((g) => (
+            <li key={g.slug}>
+              <Link href={`/guias/${g.slug}`} className="group flex h-full flex-col rounded-card border bg-surface p-4 transition-colors hover:border-accent">
+                <span className="font-mono text-xs uppercase tracking-[0.2em] text-accent">{g.kicker} · {g.minutes} min</span>
+                <span className="mt-2 font-display text-lg font-semibold leading-snug group-hover:text-accent">{g.title}</span>
+                <span className="mt-2 text-sm text-muted">{g.description}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="como-comprar" className="mt-14 scroll-mt-28">
         <h2 className="t-h2">Cómo comprar</h2>
         <ol className="mt-5 space-y-3">
           {steps.map(([t, d], i) => (
@@ -48,28 +50,6 @@ export default function Guias() {
         <p className="mt-4 text-sm">
           <Link href="/productos" className="text-accent hover:underline">Ver productos →</Link> · <Link href="/envios" className="text-accent hover:underline">Envíos y devoluciones →</Link>
         </p>
-      </section>
-
-      {showCertificates() && (
-      <section id="leer-un-coa" className="mt-14 scroll-mt-28">
-        <h2 className="t-h2">Cómo leer un certificado de análisis</h2>
-        <dl className="mt-5 grid gap-3">
-          {coa.map(([t, d]) => (
-            <div key={t} className="rounded-card border bg-surface p-4"><dt className="font-semibold">{t}</dt><dd className="mt-1 text-sm text-muted">{d}</dd></div>
-          ))}
-        </dl>
-        <p className="mt-4 text-sm"><Link href="/certificados" className="inline-block py-1 text-accent hover:underline">Buscar el certificado de mi lote →</Link></p>
-      </section>
-      )}
-
-      <section id="almacenamiento" className="mt-14 scroll-mt-28">
-        <h2 className="t-h2">Almacenamiento y manipulación</h2>
-        <dl className="mt-5 grid gap-3">
-          {storage.map(([t, d]) => (
-            <div key={t} className="rounded-card border bg-surface p-4"><dt className="font-semibold">{t}</dt><dd className="mt-1 text-sm text-muted">{d}</dd></div>
-          ))}
-        </dl>
-        <p className="mt-4 text-sm"><Link href="/calculadora" className="inline-block py-1 text-accent hover:underline">Calculadora de reconstitución →</Link></p>
       </section>
 
       <p className="mt-14 rounded-card border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-800 dark:text-amber-200">
