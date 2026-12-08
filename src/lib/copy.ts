@@ -12,8 +12,18 @@ export const COPY_GROUPS: Group[] = [
     id: "barra",
     title: "Barra superior",
     items: {
-      "barra.aviso": { label: "Aviso", def: "Solo para uso en investigación · Mayores de 18 años" },
+      "barra.aviso": { label: "Aviso", def: "Solo para investigación · No apto para consumo humano ni animal · +18" },
+      "barra.avisoMovil": { label: "Aviso en celular (corto)", def: "No apto para consumo humano · +18" },
       "barra.envio": { label: "Envío gratis", def: "Envío gratis sobre {monto}", hint: "{monto} = monto de envío gratis de Ajustes" },
+    },
+  },
+  {
+    id: "avisos",
+    title: "Avisos de uso",
+    note: "Recuadro que aparece junto al botón de compra, en el catálogo, el carrito y la confirmación del pedido.",
+    items: {
+      "aviso.titulo": { label: "Título del aviso", def: "No apto para consumo humano ni animal." },
+      "aviso.texto": { label: "Texto del aviso", def: "Material de investigación de laboratorio, sin registro sanitario. No es medicamento ni suplemento. Venta solo a mayores de 18 años.", long: true },
     },
   },
   {

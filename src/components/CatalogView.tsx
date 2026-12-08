@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UseNotice } from "./UseNotice";
 import { Suspense } from "react";
 import { categories, categoryHref, categoryMeta, sortProducts, toCatalogSort, type Category } from "@/lib/products";
 import { SortSelect } from "@/components/SortSelect";
@@ -48,6 +49,7 @@ export async function CatalogView({ categoria, q = "", orden }: { categoria?: Ca
       )}
       <h1 className="t-page">{categoria ? catLabel(textos, categoria) : "Productos"}</h1>
       {categoria && <p className="mt-3 max-w-2xl text-muted">{categoryMeta[categoria].desc}</p>}
+      <UseNotice className="mt-5 max-w-2xl" />
       <form method="get" role="search" className="mt-6 flex max-w-md gap-2">
         <input name="q" maxLength={80} defaultValue={q} placeholder="Buscar por nombre o CAS" aria-label="Buscar productos" className="field mt-0 flex-1" />
         <button className="btn-primary text-sm">Buscar</button>
