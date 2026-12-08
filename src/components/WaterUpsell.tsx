@@ -24,7 +24,7 @@ export function WaterUpsell({ where }: { where: "ficha" | "carrito" }) {
         <div className="grid h-14 w-11 shrink-0 place-items-center rounded-btn bg-surface p-1">
           <ProductImage product={water.product} variant={water.variant} className="h-full w-full" />
         </div>
-        <div className="min-w-0 flex-1 text-sm">
+        <div className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">
           <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.14em] text-accent">Indispensable</p>
           <p className="font-semibold leading-snug">
             <Link href={`/productos/${water.product.slug}`} className="hover:underline">{water.product.name} {water.variant.label}</Link>

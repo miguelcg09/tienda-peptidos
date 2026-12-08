@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { showCertificates } from "@/lib/features";
 import { getProducts } from "@/lib/catalog";
 import { publicUrl } from "@/lib/site";
+import { categories, categoryHref } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/productos`, changeFrequency: "weekly", priority: 0.9 },
+    ...categories.filter((c) => products.some((p) => p.category === c)).map((c) => ({ url: `${base}${categoryHref(c)}`, changeFrequency: "weekly" as const, priority: 0.85 })),
     ...products.map((p) => ({ url: `${base}/productos/${p.slug}`, changeFrequency: "weekly" as const, priority: 0.8 })),
     ...(showCertificates() ? [{ url: `${base}/certificados`, changeFrequency: "weekly" as const, priority: 0.7 }] : []),
     { url: `${base}/calculadora`, changeFrequency: "yearly", priority: 0.6 },

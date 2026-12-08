@@ -34,7 +34,7 @@ export type Product = {
   sort: number;
 };
 
-// Categorías por objetivo de estudio: son las etiquetas navegables de cada ficha (/productos?categoria=<id>).
+// Categorías por objetivo de estudio: son las etiquetas navegables de cada ficha (/categoria/<id>).
 // El id es fijo (se guarda en la base y va en la URL); el nombre visible se cambia en /admin/textos > Categorías
 // (claves "categoria.<id>" en copy.ts), así se puede renombrar sin tocar código ni productos.
 export const categories = ["regeneracion", "metabolico", "eje-gh", "cognicion", "insumos"] as const;
@@ -68,7 +68,7 @@ export function toCategory(value: string | null | undefined): Category | undefin
   return legacyCategories[v];
 }
 
-export const categoryHref = (c: Category) => `/productos?categoria=${c}`;
+export const categoryHref = (c: Category) => `/categoria/${c}`;
 export const isSupply = (p: { category: string }) => toCategory(p.category) === "insumos";
 
 const RECON = "Deja el vial a temperatura ambiente 10 minutos. Inyecta el agua bacteriostática lentamente por la pared del vial, sin apuntar al polvo. No agites: gira suavemente hasta disolver. Una vez reconstituido, refrigera entre 2 y 8 °C y protege de la luz.";
