@@ -1,5 +1,7 @@
 "use client";
 
+import { UseNotice } from "@/components/UseNotice";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -140,6 +142,8 @@ function Exito() {
           )}
         </div>
       </div>
+
+      {!failed && <UseNotice className="mt-4" />}
 
       {awaitingTransfer && (
         <section className="mt-6 overflow-hidden rounded-card border-2 border-accent bg-surface" data-testid="transferencia" aria-labelledby="transferencia-titulo">

@@ -1,5 +1,7 @@
 "use client";
 
+import { UseNotice } from "@/components/UseNotice";
+
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { formatCLP } from "@/lib/products";
@@ -67,6 +69,7 @@ export default function Carrito() {
           {varies && <p className="text-xs text-muted">El envío exacto se calcula con tu región en el siguiente paso.</p>}
         </dl>
         <MinOrderNote className="mt-4" />
+        <UseNotice className="mt-4" />
         {gap ? (
           <button type="button" disabled className="btn-primary mt-6 w-full">Continuar al pago</button>
         ) : (

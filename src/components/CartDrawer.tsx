@@ -1,5 +1,7 @@
 "use client";
 
+import { UseNotice } from "./UseNotice";
+
 import Link from "next/link";
 import { useRef } from "react";
 import { useDialog } from "@/lib/useDialog";
@@ -74,6 +76,7 @@ export function CartDrawer() {
                 <span>{formatCLP(subtotal)}</span>
               </div>
               <MinOrderNote className="mt-4" />
+              <UseNotice className="mt-4" />
               {gap ? (
                 <button type="button" disabled className="btn-primary mt-4 w-full">Ir a pagar</button>
               ) : (
