@@ -209,7 +209,7 @@ export default async function ProductPage({ params }: Props) {
             <Paragraphs text={product.reconstitution ?? defaultReconstitution} />
           )}
           {!isAccessory && concRows.length > 0 && (
-            <div className="mt-6 w-0 min-w-full overflow-x-auto">
+            <div className="mt-6 w-0 min-w-full overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de concentraciones">
               <table className="w-full min-w-[22rem] border-2 text-sm">
                 <caption className="mb-2 text-left font-semibold">Concentración según el agua bacteriostática agregada</caption>
                 <thead className="bg-surface-2 text-left">
@@ -228,7 +228,11 @@ export default async function ProductPage({ params }: Props) {
               </table>
             </div>
           )}
-          {!isAccessory && <p className="mt-4 text-sm"><Link href="/calculadora" className="inline-block py-1 text-accent hover:underline">Calcular la concentración y el volumen →</Link></p>}
+          <p className="mt-4 flex flex-wrap gap-x-5 text-sm">
+            {!isAccessory && <Link href="/calculadora" className="inline-block py-1 text-accent hover:underline">Calcular la concentración y el volumen →</Link>}
+            <Link href={isAccessory ? "/guias/agua-bacteriostatica" : "/guias/como-reconstituir-un-vial"} className="inline-block py-1 text-accent hover:underline">{isAccessory ? "Guía: agua bacteriostática →" : "Guía: cómo reconstituir →"}</Link>
+            <Link href="/guias/almacenamiento-de-peptidos" className="inline-block py-1 text-accent hover:underline">Guía: almacenamiento →</Link>
+          </p>
           <p className="mt-4 text-xs text-muted">Información técnica de manipulación. No constituye indicación de uso ni de dosis.</p>
         </Section>
 

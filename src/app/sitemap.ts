@@ -3,6 +3,7 @@ import { showCertificates } from "@/lib/features";
 import { getProducts } from "@/lib/catalog";
 import { publicUrl } from "@/lib/site";
 import { categories, categoryHref } from "@/lib/products";
+import { guides } from "@/lib/guides";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...products.map((p) => ({ url: `${base}/productos/${p.slug}`, changeFrequency: "weekly" as const, priority: 0.8 })),
     ...(showCertificates() ? [{ url: `${base}/certificados`, changeFrequency: "weekly" as const, priority: 0.7 }] : []),
     { url: `${base}/calculadora`, changeFrequency: "yearly", priority: 0.6 },
-    { url: `${base}/guias`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/guias`, changeFrequency: "monthly", priority: 0.7 },
+    ...guides.map((g) => ({ url: `${base}/guias/${g.slug}`, lastModified: g.updated, changeFrequency: "monthly" as const, priority: 0.65 })),
     { url: `${base}/terminos`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/envios`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/privacidad`, changeFrequency: "yearly", priority: 0.2 },
