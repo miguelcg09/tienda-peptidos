@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { categoryHref, formatCLP, pricePerMg, type Product } from "@/lib/products";
+import { categoryHref, categoryMeta, formatCLP, pricePerMg, type Product } from "@/lib/products";
 import type { Settings } from "@/lib/config";
 import { useCart } from "./CartProvider";
 import { CatName, useT } from "./T";
@@ -73,11 +73,11 @@ export function ProductStage({
   return (
     <>
       {/* Portada: marco blanco con el tono claro del color del producto, texto a la izquierda y vial a la derecha */}
-      <section className={`relative overflow-hidden rounded-card border-2 ${allOut ? "border-dashed bg-surface-2" : "bg-surface"}`}>
+      <section style={{ "--cat": categoryMeta[product.category].color } as CSSProperties} className={`relative overflow-hidden rounded-card border-2 border-b-4 border-b-[var(--cat)] ${allOut ? "border-dashed bg-surface-2" : "bg-surface"}`}>
         <div>
         <div className="relative grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_10rem] md:gap-8 md:px-12 md:py-9 lg:grid-cols-[1.1fr_1fr]">
           <div className="flex min-w-0 flex-col justify-center">
-            <p className="font-mono text-[0.78rem] font-medium uppercase tracking-[0.12em] text-muted"><Link href={categoryHref(product.category)} className="inline-flex items-center gap-2 hover:text-accent hover:underline"><CategoryIcon c={product.category} size={18} className="text-accent" /><CatName c={product.category} /></Link></p>
+            <p className="font-mono text-[0.78rem] font-medium uppercase tracking-[0.12em] text-muted"><Link href={categoryHref(product.category)} className="inline-flex items-center gap-2 hover:text-accent hover:underline"><span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--cat)_30%,white)] text-fg"><CategoryIcon c={product.category} size={16} /></span><CatName c={product.category} /></Link></p>
             <h1 className="t-label mt-4 break-words text-[clamp(2.2rem,10vw,3rem)] tracking-[-0.05em] md:text-[clamp(2.75rem,5.4vw,4.75rem)]">{product.name}</h1>
             <p className="mt-5 max-w-md text-lg text-muted">{product.short}</p>
             <ul className="mt-6 flex flex-wrap gap-2 text-xs font-medium">

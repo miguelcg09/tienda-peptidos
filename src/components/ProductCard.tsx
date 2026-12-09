@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { categoryHref, formatCLP, pricePerMg, type Product } from "@/lib/products";
+import { categoryHref, categoryMeta, formatCLP, pricePerMg, type Product } from "@/lib/products";
 import { tint } from "@/lib/colors";
 import { ProductImage } from "./ProductImage";
 import { QuickAdd } from "./QuickAdd";
@@ -15,7 +15,7 @@ const cta = "btn-ghost !min-h-11 w-full !justify-between !px-4 !text-sm hover:!b
 
 // Tarjeta de pieza como ficha técnica: stock sobre la foto, categoría sobre el nombre, presentaciones en regleta,
 // precio en caja verde clara y un botón.
-export function ProductCard({ product, index, headingLevel = 3 }: { product: Product; index?: number; headingLevel?: 2 | 3 }) {
+export function ProductCard({ product, index, headingLevel = 3}: { product: Product; index?: number; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const multi = product.variants.length > 1;
   // Presentación elegida en la tarjeta: parte en la más barata con stock (o la más barata si todo está agotado)
@@ -29,7 +29,7 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
   const lowStock = sel && sel.stock !== null && sel.stock > 0 && sel.stock <= 5 ? sel.stock : null;
   const status = soldOut ? { dot: "bg-[#9ca3af]", text: <T k="ficha.agotado" /> } : lowStock !== null ? { dot: "bg-[#f59e0b]", text: <T k="ficha.ultimas" vars={{ n: lowStock }} /> } : { dot: "bg-[#4ade80]", text: <T k="ficha.enStock" /> };
   return (
-    <article data-reveal={index ?? 0} className={`reveal-inner group/card flex h-full min-w-0 flex-col overflow-hidden rounded-card border-2 transition-colors ${allOut ? "border-dashed bg-surface-2 [&_img]:opacity-40 [&_img]:grayscale [&_svg]:opacity-40 [&_svg]:grayscale" : "bg-surface hover:border-fg/40"}`} style={{ "--card-tint": tint(product.color) } as CSSProperties}>
+    <article data-reveal={index ?? 0} className={`reveal-inner group/card flex h-full min-w-0 flex-col overflow-hidden rounded-card border-2 transition-colors ${allOut ? "border-dashed bg-surface-2 [&_img]:opacity-40 [&_img]:grayscale [&_svg]:opacity-40 [&_svg]:grayscale" : "bg-surface hover:border-fg/40"}`} style={{ "--card-tint": tint(product.color), "--cat": categoryMeta[product.category].color } as CSSProperties}>
       {/* La imagen también es un enlace para quien usa mouse o toque; el enlace del nombre es el que leen los lectores de pantalla y el teclado */}
       <Link
         href={`/productos/${product.slug}`}
@@ -51,16 +51,17 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
           <ProductImage product={product} variant={sel} className="h-full w-auto max-w-[70%] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:-translate-y-2 group-hover/card:-rotate-6 group-hover/card:scale-105" />
         </span>
       </Link>
-      <div className="flex flex-1 flex-col gap-3 border-t-2 px-4 pb-4 pt-4">
+      {/* La línea entre la foto y el texto lleva el color de la categoría */}
+      <div className="flex flex-1 flex-col gap-3 border-t-[3px] border-t-[var(--cat)] px-4 pb-4 pt-4">
         {/* Nombre grande y apretado, con una línea corta en texto normal debajo para que se lea como titular y bajada */}
         <div className="flex flex-col gap-1.5">
           {/* Etiqueta de categoría: lleva al catálogo filtrado por esa categoría */}
           <p className="flex min-w-0 items-center">
             <Link
               href={categoryHref(product.category)}
-              className="inline-flex min-h-7 min-w-0 items-center gap-2 rounded-full border border-accent/30 px-2.5 font-mono text-[0.8rem] font-bold uppercase tracking-[0.1em] text-accent transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
+              className={`inline-flex min-h-7 min-w-0 items-center gap-2 rounded-full border px-2.5 border-accent/30 font-mono text-[0.8rem] font-bold uppercase tracking-[0.1em] text-accent transition-colors hover:border-accent hover:bg-accent hover:text-on-accent`}
             >
-              <CategoryIcon c={product.category} size={16} className="shrink-0" />
+              <span aria-hidden="true" className="-ml-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--cat)_30%,white)] text-fg"><CategoryIcon c={product.category} size={13} /></span>
               <span className="min-w-0 truncate"><CatName c={product.category} /></span>
             </Link>
             <span className="sr-only">, {status.text}</span>
