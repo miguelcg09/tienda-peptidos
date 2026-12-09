@@ -120,6 +120,26 @@ export default async function ProductPage({ params }: Props) {
       },
     ],
   };
+  // Envío y devoluciones para Google (fichas de comerciante): costo base de Ajustes, gratis desde el monto de envío gratis,
+  // despacho en 0-1 día hábil y tránsito de 1 a 5 días; devoluciones de producto sellado en 10 días por correo (ver /envios).
+  const shippingDetails = (price: number) => ({
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: price >= settings.freeShippingFrom ? 0 : settings.shippingCost, currency: "CLP" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "CL" },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+      transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 5, unitCode: "DAY" },
+    },
+  });
+  const returnPolicy = {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "CL",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 10,
+    returnMethod: "https://schema.org/ReturnByMail",
+    merchantReturnLink: `${siteUrl}/envios`,
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -129,7 +149,8 @@ export default async function ProductPage({ params }: Props) {
     ...(product.imageUrl ? { image: product.imageUrl } : {}),
     brand: { "@type": "Brand", name: settings.name },
     ...(product.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(product.rating.avg.toFixed(1)), reviewCount: product.rating.count } } : {}),
-    offers: product.variants.map((v) => ({
+    // Presentaciones con precio 0 ("Precio por confirmar") no se informan a Google para que no aparezcan a $0
+    offers: product.variants.filter((v) => v.price > 0).map((v) => ({
       "@type": "Offer",
       name: `${product.name} ${v.label}`,
       sku: v.id,
@@ -137,6 +158,8 @@ export default async function ProductPage({ params }: Props) {
       priceCurrency: "CLP",
       availability: v.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
       url: `${siteUrl}/productos/${product.slug}`,
+      shippingDetails: shippingDetails(v.price),
+      hasMerchantReturnPolicy: returnPolicy,
     })),
   };
 
