@@ -41,7 +41,7 @@ export function renderLegal(text: string, s: LegalValues, siteUrl: string) {
 export const legalUpdatedDefault = "6 de octubre de 2026";
 
 export const terminosDefault = `## Uso exclusivo para investigación
-Los productos de {{tienda}} se venden únicamente para investigación in vitro y uso de laboratorio. No son medicamentos ni suplementos, no cuentan con registro sanitario y no están destinados al consumo humano o animal ni a fines diagnósticos o terapéuticos.
+Los productos de {{tienda}} se venden únicamente para investigación in vitro y uso de laboratorio. No son medicamentos ni suplementos, no cuentan con registro sanitario y no están destinados al consumo humano ni a fines diagnósticos o terapéuticos.
 
 Al comprar declaras ser mayor de 18 años, adquirir los productos con fines de investigación y contar con los conocimientos necesarios para manipularlos. Nos reservamos el derecho de rechazar pedidos cuando existan indicios de un uso distinto.
 
