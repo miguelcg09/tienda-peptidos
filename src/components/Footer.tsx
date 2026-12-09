@@ -47,7 +47,7 @@ export function Footer({ settings }: { settings: StoreSettings }) {
         </div>
       </div>
       <div className="relative border-t-2 px-4 py-6 text-center text-xs text-muted">
-        <p className="mx-auto max-w-3xl font-mono text-xs font-semibold uppercase tracking-[0.12em] text-fg">Solo para investigación · No apto para consumo humano ni animal · Mayores de 18 años</p>
+        <p className="mx-auto max-w-3xl font-mono text-xs font-semibold uppercase tracking-[0.12em] text-fg">Solo para investigación · No apto para consumo humano · Mayores de 18 años</p>
         <p className="mx-auto mt-2 max-w-3xl">{settings.disclaimer}</p>
         <p className="mt-2">
           © {new Date().getFullYear()} {settings.name}

@@ -12,7 +12,7 @@ export const COPY_GROUPS: Group[] = [
     id: "barra",
     title: "Barra superior",
     items: {
-      "barra.aviso": { label: "Aviso", def: "Solo para investigación · No apto para consumo humano ni animal · +18" },
+      "barra.aviso": { label: "Aviso", def: "Solo para investigación · No apto para consumo humano · +18" },
       "barra.avisoMovil": { label: "Aviso en celular (corto)", def: "No apto para consumo humano · +18" },
       "barra.envio": { label: "Envío gratis", def: "Envío gratis sobre {monto}", hint: "{monto} = monto de envío gratis de Ajustes" },
     },
@@ -22,7 +22,7 @@ export const COPY_GROUPS: Group[] = [
     title: "Avisos de uso",
     note: "Recuadro que aparece junto al botón de compra, en el catálogo, el carrito y la confirmación del pedido.",
     items: {
-      "aviso.titulo": { label: "Título del aviso", def: "No apto para consumo humano ni animal." },
+      "aviso.titulo": { label: "Título del aviso", def: "No apto para consumo humano." },
       "aviso.texto": { label: "Texto del aviso", def: "Material de investigación de laboratorio, sin registro sanitario. No es medicamento ni suplemento. Venta solo a mayores de 18 años.", long: true },
     },
   },
@@ -36,7 +36,7 @@ export const COPY_GROUPS: Group[] = [
       "portada.bajadaDestacada": { label: "Parte destacada de la bajada", def: "sigues tu pedido." },
       "portada.texto": { label: "Texto", def: "Despachamos con seguimiento a todo Chile. No necesitas crear una cuenta.", long: true },
       "portada.boton": { label: "Botón", def: "Ver catálogo" },
-      "portada.aviso": { label: "Aviso legal", def: "Solo para uso en investigación · Mayores de 18 años · No aptos para consumo humano ni animal", long: true },
+      "portada.aviso": { label: "Aviso legal", def: "Solo para uso en investigación · Mayores de 18 años · No aptos para consumo humano", long: true },
       "portada.verFicha": { label: "Enlace a la ficha", def: "Ver ficha técnica" },
     },
   },

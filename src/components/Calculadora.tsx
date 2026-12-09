@@ -68,7 +68,7 @@ export function Calculadora() {
       </div>
 
       <p className="text-xs text-muted md:col-span-2">
-        Cálculo de laboratorio: concentración = mg del vial ÷ mL de diluyente; volumen = cantidad ÷ concentración. No constituye indicación de uso ni de dosis en personas ni animales.
+        Cálculo de laboratorio: concentración = mg del vial ÷ mL de diluyente; volumen = cantidad ÷ concentración. No constituye indicación de uso ni de dosis en personas.
         Todos los productos son solo para investigación.
       </p>
     </div>

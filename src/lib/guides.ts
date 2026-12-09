@@ -118,7 +118,7 @@ export const guides: Guide[] = [
         "Ambos figuran en la lista de sustancias prohibidas de la Agencia Mundial Antidopaje.",
         "Se venden exclusivamente como material de investigación de laboratorio.",
       ] },
-      { note: "Esta comparación describe las moléculas y la literatura preclínica. No describe usos, dosis ni efectos en personas o animales." },
+      { note: "Esta comparación describe las moléculas y la literatura preclínica. No describe usos, dosis ni efectos en personas." },
     ],
     faqs: [
       { q: "¿BPC-157 y TB-500 son lo mismo?", a: "No. BPC-157 es un péptido de 15 aminoácidos derivado de una proteína gástrica. TB-500 está relacionado con la timosina beta-4 y puede ser la proteína completa de 43 aminoácidos o un fragmento de 7." },

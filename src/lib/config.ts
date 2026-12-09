@@ -70,7 +70,7 @@ export const defaultSettings: Settings = {
   shippingNote: "Despachamos el mismo día hábil si compras antes de las 16:00 · Envío con seguimiento a todo Chile",
   palette: "vitrina",
   disclaimer:
-    "Todos los productos se venden exclusivamente para investigación in vitro y uso de laboratorio. No aptos para consumo humano o animal, ni para uso diagnóstico o terapéutico.",
+    "Todos los productos se venden exclusivamente para investigación in vitro y uso de laboratorio. No aptos para consumo humano ni para uso diagnóstico o terapéutico.",
   legalName: "",
   legalRut: "",
   legalAddress: "",
