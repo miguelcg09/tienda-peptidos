@@ -8,6 +8,7 @@ import { ProductImage } from "./ProductImage";
 import { QuickAdd } from "./QuickAdd";
 import { Stars } from "./Stars";
 import { CatName, T } from "./T";
+import { CategoryIcon } from "./Icon";
 
 // Acción de la tarjeta: botón lleno del ancho de la tarjeta, igual para "Agregar" y "Elegir presentación"
 const cta = "btn-ghost !min-h-11 w-full !justify-between !px-4 !text-sm hover:!border-accent hover:!bg-accent hover:!text-on-accent";
@@ -59,7 +60,7 @@ export function ProductCard({ product, index, headingLevel = 3 }: { product: Pro
               href={categoryHref(product.category)}
               className="inline-flex min-h-7 min-w-0 items-center gap-2 rounded-full border border-accent/30 px-2.5 font-mono text-[0.8rem] font-bold uppercase tracking-[0.1em] text-accent transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
             >
-              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: product.color }} />
+              <CategoryIcon c={product.category} size={16} className="shrink-0" />
               <span className="min-w-0 truncate"><CatName c={product.category} /></span>
             </Link>
             <span className="sr-only">, {status.text}</span>

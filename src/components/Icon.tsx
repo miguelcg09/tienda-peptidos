@@ -46,6 +46,42 @@ const paths = {
   ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+  // Categorías (menú Colección, fichas y página de producto). Íconos simples, sin moléculas.
+  // Regeneración: brote que crece desde la base
+  "cat-regeneracion": (
+    <>
+      <path d="M12 21v-9" />
+      <path d="M12 12c0-3.6 2.4-6 6.5-6 0 3.8-2.5 6-6.5 6Z" />
+      <path d="M12 15c0-2.9-2-4.8-5.5-4.8 0 3 2.1 4.8 5.5 4.8Z" />
+      <path d="M7 21h10" />
+    </>
+  ),
+  // Composición corporal: medidor con aguja
+  "cat-metabolico": (
+    <>
+      <path d="M3.5 16a8.5 8.5 0 0 1 17 0" />
+      <path d="M12 16l4-5" />
+      <circle cx="12" cy="16" r="1.4" />
+      <path d="M6.2 11.3l1 .9M12 7.5V9M17.8 11.3l-1 .9" />
+    </>
+  ),
+  // Vitalidad: pulso
+  "cat-eje-gh": <path d="M3 12.5h4l2.2-5.5 4.2 11 2.4-5.5H21" />,
+  // Enfoque: diana
+  "cat-cognicion": (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="12" cy="12" r="0.9" fill="currentColor" />
+    </>
+  ),
+  // Insumos: gota de diluyente
+  "cat-insumos": (
+    <>
+      <path d="M12 3.5c3 3.8 5.5 7 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.5 9 7.3 12 3.5Z" />
+      <path d="M9.6 14.6a2.5 2.5 0 0 0 2.2 2.2" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof paths;
@@ -68,4 +104,9 @@ export function Icon({ name, size = 24, className }: { name: IconName; size?: nu
       {paths[name]}
     </svg>
   );
+}
+
+// Ícono de una categoría (ids fijos de src/lib/products.ts)
+export function CategoryIcon({ c, size = 20, className }: { c: "regeneracion" | "metabolico" | "eje-gh" | "cognicion" | "insumos"; size?: number; className?: string }) {
+  return <Icon name={`cat-${c}`} size={size} className={className} />;
 }
