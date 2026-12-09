@@ -6,6 +6,7 @@ import { categoryHref, formatCLP, pricePerMg, type Product } from "@/lib/product
 import type { Settings } from "@/lib/config";
 import { useCart } from "./CartProvider";
 import { CatName, useT } from "./T";
+import { CategoryIcon } from "./Icon";
 import { WaterUpsell } from "./WaterUpsell";
 import { ProductImage } from "./ProductImage";
 import { Newsletter } from "./Newsletter";
@@ -76,7 +77,7 @@ export function ProductStage({
         <div>
         <div className="relative grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_10rem] md:gap-8 md:px-12 md:py-9 lg:grid-cols-[1.1fr_1fr]">
           <div className="flex min-w-0 flex-col justify-center">
-            <p className="eyebrow"><Link href={categoryHref(product.category)} className="hover:underline"><CatName c={product.category} /></Link></p>
+            <p className="font-mono text-[0.78rem] font-medium uppercase tracking-[0.12em] text-muted"><Link href={categoryHref(product.category)} className="inline-flex items-center gap-2 hover:text-accent hover:underline"><CategoryIcon c={product.category} size={18} className="text-accent" /><CatName c={product.category} /></Link></p>
             <h1 className="t-label mt-4 break-words text-[clamp(2.2rem,10vw,3rem)] tracking-[-0.05em] md:text-[clamp(2.75rem,5.4vw,4.75rem)]">{product.name}</h1>
             <p className="mt-5 max-w-md text-lg text-muted">{product.short}</p>
             <ul className="mt-6 flex flex-wrap gap-2 text-xs font-medium">

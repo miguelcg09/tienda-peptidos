@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { whatsappLink } from "@/lib/whatsapp";
 import { useCart } from "./CartProvider";
+import { CollectionMenu } from "./CollectionMenu";
 import { Icon } from "./Icon";
 import { ProductSearch } from "./ProductSearch";
 
@@ -61,7 +62,7 @@ export function NavBar({ compact = false, navLabel = "Principal" }: { compact?: 
         aria-label={navLabel}
         className={`${menu ? "flex" : "hidden"} order-3 w-full flex-col divide-y-2 divide-current/25 border-t-2 border-current/25 text-base font-medium lg:order-2 lg:ml-6 lg:flex lg:w-auto lg:flex-row lg:gap-x-7 lg:divide-y-0 lg:border-t-0 lg:text-sm xl:gap-x-9`}
       >
-        <Link href="/#coleccion" onClick={close} className={link}>Colección</Link>
+        <CollectionMenu onNavigate={close} />
         <Link href="/#despacho" onClick={close} className={link}>Despacho</Link>
         <Link href="/guias" onClick={close} className={link}>Guías</Link>
         <a href={contact} onClick={close} className={link} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
