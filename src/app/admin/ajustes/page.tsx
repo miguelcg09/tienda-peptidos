@@ -1,5 +1,6 @@
 import { activeCouriers, courierSlots } from "@/lib/config";
-import { regiones } from "@/lib/comunas";
+import { BLUEX_EXTREMO, bluexDefault } from "@/lib/bluex";
+import { getRegion, regiones } from "@/lib/comunas";
 import { getSettings } from "@/lib/settings";
 import { resetLegalAction, saveSettingsAction } from "../actions";
 import { palettes } from "@/lib/palettes";
@@ -12,6 +13,8 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
   await requirePage();
   const { guardado } = await searchParams;
   const s = await getSettings();
+  const bx = { ...bluexDefault, ...s.bluex };
+  const rm = getRegion("Metropolitana")?.comunas ?? [];
 
   return (
     <div className="max-w-3xl">
@@ -57,6 +60,33 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
           <label className="text-sm">Descuento por reseña (%)<input name="reviewRewardPct" type="number" min={0} max={50} defaultValue={s.reviewRewardPct} className="field" />
             <span className="mt-1 block text-xs text-muted">Al publicar una reseña, el cliente recibe por correo un cupón de un solo uso por este %, válido 90 días. 0 = sin premio.</span>
           </label>
+          <details className="sm:col-span-2 rounded-card border-2 p-4" open={bx.active} data-testid="bluex-ajustes">
+            <summary className="text-sm font-semibold">Calculadora Blue Express (tarifa Pyme XS, hasta 0,5 kg)</summary>
+            <p className="mt-2 text-xs text-muted">Al activarla, el checkout calcula el envío según la región y comuna del cliente, saliendo desde Santiago, y ofrece solo «Blue Express a domicilio» y «Retiro en Punto Blue Express». Reemplaza el costo por región y los métodos de abajo. El envío gratis sigue aplicando. Valores con IVA, del tarifario de Blue Express.</p>
+            <label className="mt-3 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="bluex_active" defaultChecked={bx.active} /> Usar la calculadora Blue Express</label>
+            <div className="mt-3 overflow-x-auto">
+              <table className="text-sm">
+                <thead><tr className="text-left text-xs text-muted"><th className="pr-3 font-normal"><span className="sr-only">Modalidad</span></th><th className="pr-3 font-normal">Santiago → Santiago</th><th className="pr-3 font-normal">Santiago → Centro</th><th className="font-normal">Santiago → Extremo</th></tr></thead>
+                <tbody>
+                  {(["home", "point"] as const).map((k) => (
+                    <tr key={k}>
+                      <th scope="row" className="pr-3 text-left font-normal">{k === "home" ? "A domicilio" : "Punto Blue Express"}</th>
+                      {[0, 1, 2].map((i) => (
+                        <td key={i} className="py-1 pr-3"><input name={`bluex_${k}_${i}`} inputMode="numeric" defaultValue={bx[k][i]} aria-label={`${k === "home" ? "A domicilio" : "Punto"}, zona ${["Santiago", "Centro", "Extremo"][i]}`} className="field mt-0! w-28 py-1.5 text-right" /></td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-xs text-muted">Zona Extremo: {BLUEX_EXTREMO.join(", ")}. Zona Centro: de Atacama a Los Lagos. Blue Express aclara que la zona Santiago no incluye todas las comunas de la R.M.: marca las que tu cotizador dé como fuera de Santiago y se cobrarán con la tarifa Centro.</p>
+            <fieldset className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
+              <legend className="sr-only">Comunas de la R.M. fuera de la zona Santiago</legend>
+              {rm.map((c) => (
+                <label key={c} className="flex items-center gap-1.5"><input type="checkbox" name="bluex_outside" value={c} defaultChecked={bx.outside.includes(c)} />{c}</label>
+              ))}
+            </fieldset>
+          </details>
           <details className="sm:col-span-2 rounded-card border-2 p-4" open={Object.keys(s.shippingByRegion ?? {}).length > 0}>
             <summary className="text-sm font-semibold">Costo de envío por región (opcional)</summary>
             <p className="mt-2 text-xs text-muted">Copia aquí la tarifa de Blue Express para un paquete chico desde tu bodega. La región que dejes vacía usa el costo de envío general. El envío gratis sigue aplicando sobre el monto de arriba.</p>

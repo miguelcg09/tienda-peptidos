@@ -66,8 +66,8 @@ export default function Carrito() {
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatCLP(subtotal)}</dd></div>
           <div className="flex justify-between"><dt>Envío</dt><dd>{shipping === 0 ? "Gratis" : varies ? `Desde ${formatCLP(range.min)}` : formatCLP(shipping)}</dd></div>
           <div className="flex justify-between border-t-2 pt-2 text-base font-semibold"><dt>{varies ? "Total estimado" : "Total"}</dt><dd>{formatCLP(subtotal + (varies ? range.min : shipping))}</dd></div>
-          {varies && <p className="text-xs text-muted">El envío exacto se calcula con tu región en el siguiente paso.</p>}
         </dl>
+        {varies && <p className="mt-2 text-xs text-muted">El envío exacto se calcula con tu región y comuna en el siguiente paso.</p>}
         <MinOrderNote className="mt-4" />
         <UseNotice className="mt-4" />
         {gap ? (

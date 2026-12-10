@@ -9,13 +9,15 @@ import { decrementStock, deleteProduct, getProduct, releaseStock, setProductVisi
 import { deleteOrder, getOrder, markPaid, markShipped, setOrderNote } from "@/lib/orders";
 import { getSettings, saveSettings } from "@/lib/settings";
 import { cleanOrderPrefix, courierSlots, defaultSettings } from "@/lib/config";
+import { bluexDefault } from "@/lib/bluex";
 import { sendBackInStockEmails, sendOrderEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
 import { deleteCoupon, describeCoupon, getCoupon, normalizeCode, saveCoupon, setCouponActive } from "@/lib/coupons";
 import { clearStockWatchers, deleteSubscriber, listSubscribers, stockWatchers } from "@/lib/subscribers";
 import { claimReviewReward, deleteReview, listAllReviews, setReviewStatus, type ReviewStatus } from "@/lib/reviews";
 import type { Settings } from "@/lib/config";
 import { getPalette } from "@/lib/palettes";
-import { regiones } from "@/lib/comunas";
+import { getRegion, regiones } from "@/lib/comunas";
+const rmComunas = getRegion("Metropolitana")?.comunas ?? [];
 import { COPY, cleanTextos } from "@/lib/copy";
 import { logAudit } from "@/lib/audit";
 import { diffProduct, diffSettings, maskEmail, summarizeChanges } from "@/lib/audit-diff";
@@ -226,6 +228,12 @@ export async function saveSettingsAction(form: FormData) {
       extra: Math.max(-100000, Math.min(100000, Number(str(form, `courier_${d.id}_extra`).replace(/[^\d-]/g, "")) || 0)),
       active: form.get(`courier_${d.id}_active`) === "on",
     })),
+    bluex: {
+      active: form.get("bluex_active") === "on",
+      home: [0, 1, 2].map((i) => Math.min(200000, Number(str(form, `bluex_home_${i}`).replace(/[^\d]/g, "")) || bluexDefault.home[i])) as [number, number, number],
+      point: [0, 1, 2].map((i) => Math.min(200000, Number(str(form, `bluex_point_${i}`).replace(/[^\d]/g, "")) || bluexDefault.point[i])) as [number, number, number],
+      outside: form.getAll("bluex_outside").map(String).filter((c) => rmComunas.includes(c)),
+    },
     trackingUrl: /^https:\/\//.test(str(form, "trackingUrl")) ? str(form, "trackingUrl").slice(0, 300) : "",
     palette: getPalette(str(form, "palette")).id,
     disclaimer: str(form, "disclaimer"),
