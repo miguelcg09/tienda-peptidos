@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/settings";
 import { catLabel, faqsFrom } from "@/lib/copy";
 import { categoryHref, formatCLP, isSupply, mgOf } from "@/lib/products";
 import { showCertificates } from "@/lib/features";
+import { fichaPdf } from "@/lib/fichas";
 import { ProductStage } from "@/components/ProductStage";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
@@ -255,6 +256,7 @@ export default async function ProductPage({ params }: Props) {
             {!isAccessory && <Link href="/calculadora" className="inline-block py-1 text-accent hover:underline">Calcular la concentración y el volumen →</Link>}
             <Link href={isAccessory ? "/guias/agua-bacteriostatica" : "/guias/como-reconstituir-un-vial"} className="inline-block py-1 text-accent hover:underline">{isAccessory ? "Guía: agua bacteriostática →" : "Guía: cómo reconstituir →"}</Link>
             <Link href="/guias/almacenamiento-de-peptidos" className="inline-block py-1 text-accent hover:underline">Guía: almacenamiento →</Link>
+            {fichaPdf(product.slug) && <a href={fichaPdf(product.slug)!} download className="inline-block py-1 text-accent hover:underline">Ficha técnica (PDF) →</a>}
           </p>
           <p className="mt-4 text-xs text-muted">Información técnica de manipulación. No constituye indicación de uso ni de dosis.</p>
         </Section>
