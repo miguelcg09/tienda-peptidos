@@ -35,6 +35,8 @@ export type Order = {
   subtotal: number;
   discount: number; // descuento del cupón (CLP)
   coupon: string | null;
+  referral: string | null; // código del vendedor que refirió la venta
+  commission: number; // comisión del vendedor en CLP (calculada al crear el pedido)
   shipping: number;
   total: number;
   paymentMethod: PaymentMethod;
@@ -55,6 +57,8 @@ type OrderRow = {
   subtotal: number;
   discount: number | null;
   coupon: string | null;
+  referral?: string | null;
+  commission?: number | null;
   shipping: number;
   total: number;
   payment_method: string | null;
@@ -79,6 +83,8 @@ function toOrder(r: OrderRow): Order {
     subtotal: Number(r.subtotal),
     discount: Number(r.discount ?? 0),
     coupon: r.coupon ?? null,
+    referral: r.referral ?? null,
+    commission: Number(r.commission ?? 0),
     paymentMethod: r.payment_method === "transferencia" ? "transferencia" : "tarjeta",
     stockHeld: Boolean(r.stock_held),
     shipping: Number(r.shipping),
@@ -104,9 +110,9 @@ export async function createOrder(
   input: Omit<Order, "status" | "paymentRef" | "createdAt" | "paidAt" | "tracking" | "shippedAt" | "note" | "stockHeld">,
 ) {
   const [row] = await query<OrderRow>(
-    `INSERT INTO orders (id, customer, items, subtotal, discount, coupon, shipping, total, payment_method)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-    [input.id, JSON.stringify(input.customer), JSON.stringify(input.items), input.subtotal, input.discount, input.coupon, input.shipping, input.total, input.paymentMethod],
+    `INSERT INTO orders (id, customer, items, subtotal, discount, coupon, shipping, total, payment_method, referral, commission)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+    [input.id, JSON.stringify(input.customer), JSON.stringify(input.items), input.subtotal, input.discount, input.coupon, input.shipping, input.total, input.paymentMethod, input.referral, input.commission],
   );
   return toOrder(row);
 }
