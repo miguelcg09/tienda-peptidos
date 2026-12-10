@@ -172,23 +172,33 @@ function VialDrawing({ ml }: { ml: number }) {
   );
 }
 
-// Escala graduada horizontal (1, 3 o 5 mL) con la marca del volumen a medir.
+// Escala graduada horizontal con la marca del volumen a medir. La de 1 mL tiene 100 marcas (cada una = 0,01 mL),
+// como la jeringa graduada de 1 mL; las de 3 y 5 mL, una marca cada 0,1 mL.
 function Scale({ value, max }: { value: number; max: number }) {
-  const ticks = max === 1 ? 10 : max * 2;
+  const ticks = max === 1 ? 100 : max * 10;
+  const major = max === 1 ? 10 : 5;
   const pct = Number.isFinite(value) && value > 0 ? Math.min(1, value / max) : 0;
+  const mark = max === 1 && Number.isFinite(value) ? Math.round(value * 100 * 10) / 10 : NaN;
   return (
     <div className="mt-4" data-testid="escala">
-      <div className="relative h-9 rounded-btn border-2 bg-surface">
+      {max === 1 && Number.isFinite(mark) && mark > 0 && (
+        <p className="mb-2 text-sm">En una jeringa de 1 mL (100 marcas), llena hasta la <strong className="font-display text-lg" data-testid="marca">marca {fmt(mark, 1)}</strong></p>
+      )}
+      <div className="relative h-10 rounded-btn border-2 bg-surface">
         <div className="absolute inset-y-0 left-0 rounded-l-[inherit] bg-[var(--signal,#2bb3d9)]/50" style={{ width: `${pct * 100}%` }} />
         {Array.from({ length: ticks - 1 }, (_, i) => (
-          <span key={i} className="absolute bottom-0 h-3 w-px bg-current opacity-50" style={{ left: `${((i + 1) / ticks) * 100}%` }} />
+          <span key={i} className={`absolute bottom-0 w-px bg-current ${(i + 1) % major === 0 ? "h-4 opacity-70" : "h-2 opacity-35"}`} style={{ left: `${((i + 1) / ticks) * 100}%` }} />
         ))}
         {pct > 0 && <span className="absolute -top-1 bottom-[-4px] w-0.5 bg-accent" style={{ left: `calc(${pct * 100}% - 1px)` }} />}
       </div>
       <div className="mt-1 flex justify-between font-mono text-[11px] text-muted">
-        <span>0</span><span>{fmt(max / 2)}</span><span>{max} mL</span>
+        {max === 1
+          ? ["0", "20", "40", "60", "80", "100"].map((t) => <span key={t}>{t}</span>)
+          : <><span>0</span><span>{fmt(max / 2)}</span><span>{max} mL</span></>}
       </div>
-      <p className="mt-1 text-xs text-muted">Escala de una jeringa o pipeta graduada de {max} mL: llena hasta la marca.</p>
+      <p className="mt-1 text-xs text-muted">
+        {max === 1 ? "Cada marca = 0,01 mL · 100 marcas = 1 mL." : `Más de 1 mL: usa una jeringa o pipeta de ${max} mL, cada marca = 0,1 mL.`}
+      </p>
     </div>
   );
 }
