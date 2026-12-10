@@ -6,7 +6,8 @@ import { categoryHref, categoryMeta, formatCLP, pricePerMg, type Product } from 
 import type { Settings } from "@/lib/config";
 import { useCart } from "./CartProvider";
 import { CatName, useT } from "./T";
-import { CategoryIcon } from "./Icon";
+import { CategoryIcon, Icon } from "./Icon";
+import { fichaPdf } from "@/lib/fichas";
 import { WaterUpsell } from "./WaterUpsell";
 import { ProductImage } from "./ProductImage";
 import { Newsletter } from "./Newsletter";
@@ -165,6 +166,13 @@ export function ProductStage({
                 {soldOut ? "Agotado" : unpriced ? "Precio por confirmar" : inCart > 0 ? `En carrito · ${inCart}` : "Agregar al carrito"}
               </button>
             </div>
+
+            {fichaPdf(product.slug) && (
+              <a href={fichaPdf(product.slug)!} download className="btn-ghost mt-3 w-full gap-2 text-sm" data-testid="ficha-pdf">
+                <Icon name="download" size={18} />
+                Ficha técnica (PDF)
+              </a>
+            )}
 
             {soldOut && (
               <div className="mt-4 rounded-card border bg-surface-2 p-3 text-sm">

@@ -1,5 +1,5 @@
 // Íconos de línea del sitio: 24 px, trazo de 1,75, color heredado. Solo los que cumplen una función
-// (buscar, abrir el menú, carrito y los cuatro datos de compra); ninguno es decorativo.
+// (buscar, abrir el menú, carrito, descargar y los cuatro datos de compra); ninguno es decorativo.
 const paths = {
   search: (
     <>
@@ -8,6 +8,8 @@ const paths = {
     </>
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  // Descargar un archivo
+  download: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   cart: (
     <>
