@@ -16,10 +16,11 @@ type Coords = { lat: number; lng: number; source: "sugerencia" | "manual" | "gps
 // Dirección de despacho: región y comuna se eligen de la lista oficial; la dirección se escribe
 // con sugerencias mientras se teclea, pero no dependen de ellas: al terminar de escribir se ubica
 // sola en el mapa y el cliente puede arrastrar el marcador hasta su puerta. También hay GPS.
-export function AddressPicker({ onRegion }: { onRegion?: (region: string) => void } = {}) {
+export function AddressPicker({ onRegion, onComuna: onComunaChange }: { onRegion?: (region: string) => void; onComuna?: (comuna: string) => void } = {}) {
   const [region, setRegionState] = useState("Metropolitana");
   const setRegion = (r: string) => { setRegionState(r); onRegion?.(r); };
   const [comuna, setComuna] = useState("");
+  useEffect(() => { onComunaChange?.(comuna); }, [comuna, onComunaChange]);
   const [address, setAddress] = useState("");
   const [coords, setCoords] = useState<Coords | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);

@@ -57,6 +57,7 @@ export const SETTING_LABELS: Record<string, string> = {
   minOrder: "Compra mínima",
   shippingByRegion: "Envío por región",
   couriers: "Métodos de envío",
+  bluex: "Calculadora Blue Express",
   trackingUrl: "Enlace de seguimiento",
   reviewRewardPct: "Descuento por reseña (%)",
   shippingNote: "Línea de despacho",

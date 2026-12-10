@@ -1,5 +1,6 @@
 // Valores por defecto de la tienda. Los reales se editan en /admin/ajustes y se guardan en la base de datos.
 import type { Textos } from "./copy";
+import { bluexDefault, bluexPrice, type BluexSettings } from "./bluex";
 import { enviosDefault, legalUpdatedDefault, privacidadDefault, terminosDefault } from "./legal";
 
 export type Settings = {
@@ -13,6 +14,7 @@ export type Settings = {
   minOrder: number; // compra mínima en CLP (subtotal de productos); 0 = sin mínimo
   shippingByRegion: Record<string, number>; // costo de envío por región (CLP); la región que falte usa shippingCost
   couriers: Courier[]; // opciones de despacho que elige el cliente (ninguna activa = sin selector)
+  bluex: BluexSettings; // calculadora Blue Express por zona (si está activa reemplaza región y couriers)
   trackingUrl: string; // enlace de seguimiento del courier con {n} donde va el número (vacío = sin botón)
   shippingNote: string; // línea de despacho en la ficha (plazos, couriers)
   palette: string; // id de la paleta de colores (ver src/lib/palettes.ts)
@@ -64,6 +66,7 @@ export const defaultSettings: Settings = {
   freeShippingFrom: 80000,
   shippingByRegion: {},
   couriers: courierSlots,
+  bluex: bluexDefault,
   trackingUrl: "",
   minOrder: 0,
   reviewRewardPct: 5,
@@ -101,19 +104,32 @@ export function shippingFor(s: Pick<Settings, "shippingCost" | "freeShippingFrom
 }
 
 // Opciones de despacho activas (en el orden fijo de courierSlots, con lo guardado en ajustes encima).
-export function activeCouriers(s: Pick<Settings, "couriers">): Courier[] {
+// Con la calculadora Blue Express activa, solo se ofrecen sus dos modalidades.
+export const BLUEX_HOME: Courier = { id: "bluex-casa", name: "Blue Express a domicilio", note: "Llega a tu dirección · 1 a 5 días hábiles", extra: 0, pickup: false, active: true };
+export const BLUEX_POINT: Courier = { id: "bluex-punto", name: "Retiro en Punto Blue Express", note: "Retiras en un Punto Blue Express o estación Copec", extra: 0, pickup: true, active: true };
+export function activeCouriers(s: Pick<Settings, "couriers" | "bluex">): Courier[] {
+  if (s.bluex?.active) return [BLUEX_HOME, BLUEX_POINT];
   return courierSlots.map((d) => ({ ...d, ...(s.couriers ?? []).find((c) => c.id === d.id) })).filter((c) => c.active && c.name.trim());
 }
 
-// Costo de una opción de despacho: el de la región más su recargo; gratis sobre el umbral.
-export function courierCost(s: Pick<Settings, "shippingCost" | "freeShippingFrom" | "shippingByRegion">, c: Courier | undefined, region: string | undefined, amount: number) {
+type CostSettings = Pick<Settings, "shippingCost" | "freeShippingFrom" | "shippingByRegion" | "bluex">;
+// Costo de una opción de despacho: Blue Express por zona (región y comuna), o el de la región más su recargo; gratis sobre el umbral.
+export function courierCost(s: CostSettings, c: Courier | undefined, region: string | undefined, amount: number, comuna?: string) {
+  if (s.bluex?.active) {
+    if (amount <= 0 || amount >= s.freeShippingFrom) return 0;
+    return bluexPrice({ ...bluexDefault, ...s.bluex }, c?.id === BLUEX_POINT.id, region, comuna);
+  }
   const base = shippingFor(s, region, amount);
   if (!c || amount <= 0 || amount >= s.freeShippingFrom) return base;
   return Math.max(0, base + c.extra);
 }
 
 // Rango de costos de envío (para mostrar "desde $X" antes de elegir región).
-export function shippingRange(s: Pick<Settings, "shippingCost" | "shippingByRegion">, regions: string[]) {
+export function shippingRange(s: Pick<Settings, "shippingCost" | "shippingByRegion" | "bluex">, regions: string[]) {
+  if (s.bluex?.active) {
+    const all = [...s.bluex.home, ...s.bluex.point];
+    return { min: Math.min(...all), max: Math.max(...all) };
+  }
   const all = regions.map((r) => (typeof s.shippingByRegion?.[r] === "number" ? s.shippingByRegion[r] : s.shippingCost));
   return { min: Math.min(...all), max: Math.max(...all) };
 }

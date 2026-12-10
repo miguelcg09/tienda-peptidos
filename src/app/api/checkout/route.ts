@@ -97,7 +97,7 @@ export async function POST(req: Request) {
     coupon = r.coupon.code;
   }
   const afterDiscount = subtotal - discount;
-  const shipping = courierCost(settings, courier, reg?.name, afterDiscount);
+  const shipping = courierCost(settings, courier, reg?.name, afterDiscount, comuna);
 
   const lat = Number(c.lat);
   const lng = Number(c.lng);

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { formatCLP } from "@/lib/products";
 import { activeCouriers, courierCost } from "@/lib/config";
+import { bluexZone, zoneLabel } from "@/lib/bluex";
 import { isValidRut } from "@/lib/rut";
 import { MinOrderNote, useMinOrderGap } from "@/components/MinOrderNote";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -17,6 +18,7 @@ export default function Checkout() {
   const { lines, subtotal, find, settings, ready } = useCart();
   const gap = useMinOrderGap();
   const [region, setRegion] = useState("Metropolitana");
+  const [comuna, setComuna] = useState("");
   const couriers = activeCouriers(settings);
   const [courierId, setCourierId] = useState("");
   const courier = couriers.find((c) => c.id === courierId);
@@ -37,7 +39,7 @@ export default function Checkout() {
   // El descuento se muestra aquí; al crear el pedido el servidor lo vuelve a calcular.
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const afterDiscount = subtotal - discount;
-  const shipping = courierCost(settings, courier, region, afterDiscount);
+  const shipping = courierCost(settings, courier, region, afterDiscount, comuna);
   const total = afterDiscount + shipping;
 
   // Mientras se lee el carrito guardado no se muestra «vacío» (parpadeaba antes de cargar).
@@ -120,16 +122,18 @@ export default function Checkout() {
         </fieldset>
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-2 font-semibold">Dirección de despacho</legend>
-          <AddressPicker onRegion={setRegion} />
+          <AddressPicker onRegion={setRegion} onComuna={setComuna} />
         </fieldset>
 
         {couriers.length > 0 && (
           <fieldset data-testid="couriers">
             <legend className="mb-1 font-semibold">Método de envío</legend>
-            <p className="mb-3 text-xs text-muted">Precios para {region === "Metropolitana" ? "la Región Metropolitana" : `la región de ${region}`}.</p>
+            <p className="mb-3 text-xs text-muted">{settings.bluex?.active
+              ? <>Precio Blue Express desde Santiago a {comuna ? `${comuna}, ` : ""}{region === "Metropolitana" ? "Región Metropolitana" : region} ({zoneLabel[bluexZone(settings.bluex, region, comuna)]}).</>
+              : <>Precios para {region === "Metropolitana" ? "la Región Metropolitana" : `la región de ${region}`}.</>}</p>
             <div className="grid gap-2">
               {couriers.map((c) => {
-                const cost = courierCost(settings, c, region, afterDiscount);
+                const cost = courierCost(settings, c, region, afterDiscount, comuna);
                 const on = c.id === courierId;
                 return (
                   <label key={c.id} className={`flex cursor-pointer items-center gap-3 rounded-card border-2 p-3 text-sm transition ${on ? "border-accent bg-accent/5" : "hover:border-accent"}`}>
@@ -144,8 +148,9 @@ export default function Checkout() {
               })}
             </div>
             {courier?.pickup && (
-              <label className="mt-3 block text-sm">¿En qué sucursal retiras?
-                <input name="branch" required maxLength={120} placeholder="Ej.: Starken, sucursal Providencia" className="field" />
+              <label className="mt-3 block text-sm">{settings.bluex?.active ? "¿En qué Punto Blue Express o Copec retiras?" : "¿En qué sucursal retiras?"}
+                <input name="branch" required maxLength={120} placeholder={settings.bluex?.active ? "Ej.: Copec Av. Providencia 1234" : "Ej.: Starken, sucursal Providencia"} className="field" />
+                {settings.bluex?.active && <span className="mt-1 block text-xs text-muted">Búscalo en el <a href="https://www.blue.cl/lockers-puntos/encuentra-tu-punto" target="_blank" rel="noreferrer" className="underline">mapa de puntos de Blue Express</a>.</span>}
               </label>
             )}
           </fieldset>
