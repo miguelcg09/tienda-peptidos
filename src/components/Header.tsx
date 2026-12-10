@@ -61,11 +61,12 @@ export function NavBar({ compact = false, navLabel = "Principal" }: { compact?: 
         ref={nav}
         id={menuId}
         aria-label={navLabel}
-        className={`${menu ? "flex" : "hidden"} order-3 w-full flex-col divide-y-2 divide-current/25 border-t-2 border-current/25 text-base font-medium lg:order-2 lg:ml-6 lg:flex lg:w-auto lg:flex-row lg:gap-x-7 lg:divide-y-0 lg:border-t-0 lg:text-sm xl:gap-x-9`}
+        className={`${menu ? "flex" : "hidden"} order-3 w-full flex-col divide-y-2 divide-current/25 border-t-2 border-current/25 text-base font-medium lg:order-2 lg:ml-4 lg:flex lg:w-auto lg:flex-row lg:gap-x-5 lg:divide-y-0 lg:border-t-0 lg:text-sm xl:gap-x-9`}
       >
         <CollectionMenu onNavigate={close} />
         <Link href="/#despacho" onClick={close} className={link}>Despacho</Link>
         <Link href="/guias" onClick={close} className={link}>Guías</Link>
+        <Link href="/calculadora" onClick={close} className={link}>Calculadora</Link>
         <a href={contact} onClick={close} className={link} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
           Contacto{external && <span className="sr-only"> (se abre en otra pestaña)</span>}
         </a>
