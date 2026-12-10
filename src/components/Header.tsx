@@ -7,6 +7,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { useCart } from "./CartProvider";
 import { CollectionMenu } from "./CollectionMenu";
 import { Icon } from "./Icon";
+import { Logo } from "./Logo";
 import { ProductSearch } from "./ProductSearch";
 
 const control = "inline-flex min-h-11 items-center justify-center gap-2 rounded-btn border border-current/35 text-sm font-semibold transition-colors hover:border-current hover:bg-current/10";
@@ -51,9 +52,9 @@ export function NavBar({ compact = false, navLabel = "Principal" }: { compact?: 
 
   return (
     <div className={`relative mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:gap-x-6 md:px-12 lg:flex-nowrap ${compact ? "py-3" : "py-5"}`}>
-      <Link href="/" className="order-1 inline-flex shrink-0 items-center gap-2 font-display text-[1.05rem] font-semibold tracking-[-0.04em] transition-opacity hover:opacity-80 sm:text-xl md:text-[1.3rem]">
-        <span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-[3px] sm:h-6 sm:w-6 bg-accent"><span className="h-1.5 w-1.5 rounded-[1px] bg-[var(--logo-dot,var(--bg))] sm:h-2 sm:w-2" /></span>
-        {settings.name}
+      <Link href="/" className="order-1 inline-flex shrink-0 items-center transition-opacity hover:opacity-80">
+        <Logo responsive className="h-8 w-auto sm:h-9 md:h-10" />
+        <span className="sr-only">{settings.name}</span>
       </Link>
 
       <nav

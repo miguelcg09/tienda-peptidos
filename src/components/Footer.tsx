@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { StoreSettings } from "@/lib/config";
 import { whatsappLink } from "@/lib/whatsapp";
+import { Logo } from "./Logo";
 import { Newsletter } from "./Newsletter";
 
 const instagramUrl = (v: string) => (v.startsWith("http") ? v : `https://instagram.com/${v.replace(/^@/, "")}`);
@@ -11,7 +12,8 @@ export function Footer({ settings }: { settings: StoreSettings }) {
     <footer className="relative overflow-hidden border-t-2 bg-bg">
       <div className="wrap relative grid gap-10 py-14 md:grid-cols-[1.2fr_1fr_1fr_1.4fr]">
         <div>
-          <p className="font-display text-2xl font-semibold tracking-[-0.04em]">{settings.name}</p>
+          <Logo className="h-12 w-auto" />
+          <p className="sr-only">{settings.name}</p>
           <p className="mt-2 text-sm text-muted">{settings.tagline}</p>
           <div className="mt-4 flex gap-2">
             {settings.instagram && (

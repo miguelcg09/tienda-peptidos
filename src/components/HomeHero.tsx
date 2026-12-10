@@ -61,7 +61,7 @@ export function HomeHero({ items }: { items: HeroItem[] }) {
   const pick = (k: number) => { setSel(k); setManual(true); };
 
   return (
-    <section id="portada" data-field aria-labelledby="titulo-portada" className="border-b-2 bg-ink text-ink-fg [--logo-dot:var(--ink)]" data-testid="portada">
+    <section id="portada" data-field aria-labelledby="titulo-portada" className="border-b-2 bg-ink text-ink-fg" data-testid="portada">
       <header className="border-b-2">
         <NavBar />
       </header>
