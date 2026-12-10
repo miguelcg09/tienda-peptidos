@@ -52,7 +52,6 @@ export function Footer({ settings }: { settings: StoreSettings }) {
         <p className="mx-auto mt-2 max-w-3xl">{settings.disclaimer}</p>
         <p className="mt-2">
           © {new Date().getFullYear()} {settings.name}
-          {settings.legalName && <> · {settings.legalName}{settings.legalRut && <> · RUT {settings.legalRut}</>}{settings.legalAddress && <> · {settings.legalAddress}</>}</>}
         </p>
       </div>
     </footer>
