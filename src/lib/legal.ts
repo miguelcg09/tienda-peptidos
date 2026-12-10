@@ -30,7 +30,7 @@ export function renderLegal(text: string, s: LegalValues, siteUrl: string) {
     "{{rut}}": s.legalRut || "[RUT por completar]",
     "{{domicilio}}": s.legalAddress || "[domicilio por completar]",
     "{{correo}}": s.email,
-    "{{whatsapp}}": s.whatsapp,
+    "{{whatsapp}}": "del botón verde del sitio", // el número no se publica; el botón abre el chat
     "{{envio}}": clp(s.shippingCost),
     "{{envio_gratis}}": clp(s.freeShippingFrom),
     "{{sitio}}": siteUrl.replace(/^https?:\/\//, ""),
