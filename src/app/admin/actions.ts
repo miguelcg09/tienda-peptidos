@@ -12,6 +12,7 @@ import { cleanOrderPrefix, courierSlots, defaultSettings } from "@/lib/config";
 import { bluexDefault } from "@/lib/bluex";
 import { sendBackInStockEmails, sendOrderEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
 import { deleteCoupon, describeCoupon, getCoupon, normalizeCode, saveCoupon, setCouponActive } from "@/lib/coupons";
+import { deleteSeller, getSeller, saveSeller, sellerCode, setSellerActive } from "@/lib/sellers";
 import { clearStockWatchers, deleteSubscriber, listSubscribers, stockWatchers } from "@/lib/subscribers";
 import { claimReviewReward, deleteReview, listAllReviews, setReviewStatus, type ReviewStatus } from "@/lib/reviews";
 import type { Settings } from "@/lib/config";
@@ -396,4 +397,38 @@ export async function removeReview(id: number) {
   await logAudit(actor, "resena.borrar", { entity: "resena", entityId: String(id), summary: `Borró la reseña de ${r?.name ?? `#${id}`} (${r?.productSlug ?? "producto"})`, details: r ? { rating: r.rating, body: r.body } : undefined });
   refreshStore();
   revalidatePath("/admin/resenas");
+}
+
+export async function saveSellerAction(form: FormData) {
+  const actor = await requireAdmin();
+  const code = sellerCode(str(form, "code")).slice(0, 30);
+  const name = str(form, "name").slice(0, 80);
+  const pct = num(form, "pct");
+  if (!code) throw new Error("Escribe un código (letras y números)");
+  if (!name) throw new Error("Escribe el nombre del vendedor");
+  if (!(pct >= 0 && pct <= 50)) throw new Error("La comisión debe estar entre 0 y 50 %");
+  const existing = await getSeller(code);
+  await saveSeller({ code, name, pct: Math.round(pct), active: existing?.active ?? true });
+  await logAudit(actor, "vendedor.guardar", {
+    entity: "vendedor",
+    entityId: code,
+    summary: `${existing ? "Editó" : "Creó"} el vendedor ${code} (${name}), comisión ${Math.round(pct)} %`,
+    details: { antes: existing, despues: { code, name, pct: Math.round(pct) } },
+  });
+  revalidatePath("/admin/vendedores");
+  redirect("/admin/vendedores?guardado=1");
+}
+
+export async function toggleSeller(code: string, active: boolean) {
+  const actor = await requireAdmin();
+  await setSellerActive(code, active);
+  await logAudit(actor, "vendedor.estado", { entity: "vendedor", entityId: code, summary: `${active ? "Activó" : "Desactivó"} el vendedor ${code}` });
+  revalidatePath("/admin/vendedores");
+}
+
+export async function removeSeller(code: string) {
+  const actor = await requireAdmin();
+  await deleteSeller(code);
+  await logAudit(actor, "vendedor.borrar", { entity: "vendedor", entityId: code, summary: `Borró el vendedor ${code}` });
+  revalidatePath("/admin/vendedores");
 }

@@ -7,6 +7,7 @@ import { createOrder, markFailed, markPaid, newOrderId, setStockHeld, type Order
 import { sendOrderEmails, sendTransferEmails } from "@/lib/email";
 import { applyCoupon, redeemCoupon, releaseCoupon } from "@/lib/coupons";
 import { activeCouriers, cleanOrderPrefix, courierCost, hasBankData } from "@/lib/config";
+import { activeSeller, commissionFor } from "@/lib/sellers";
 import { getRegion } from "@/lib/comunas";
 import { formatCLP } from "@/lib/products";
 import { isEmail, isPhone, isRecord, text } from "@/lib/validate";
@@ -97,6 +98,12 @@ export async function POST(req: Request) {
     coupon = r.coupon.code;
   }
   const afterDiscount = subtotal - discount;
+
+  // Código de vendedor (opcional): debe existir y estar activo; la comisión se fija ahora sobre los productos.
+  const refInput = text(c.referral ?? "", 40);
+  if (refInput === null) return bad("Ese código de vendedor no existe. Revísalo o déjalo vacío.");
+  const seller = refInput ? await activeSeller(refInput) : null;
+  if (refInput && !seller) return bad("Ese código de vendedor no existe. Revísalo o déjalo vacío.");
   const shipping = courierCost(settings, courier, reg?.name, afterDiscount, comuna);
 
   const lat = Number(c.lat);
@@ -135,6 +142,8 @@ export async function POST(req: Request) {
       subtotal,
       discount,
       coupon,
+      referral: seller?.code ?? null,
+      commission: seller ? commissionFor(seller.pct, afterDiscount) : 0,
       shipping,
       total: afterDiscount + shipping,
       paymentMethod: method,

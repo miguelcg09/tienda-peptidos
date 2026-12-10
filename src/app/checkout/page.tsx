@@ -6,6 +6,7 @@ import { useCart } from "@/components/CartProvider";
 import { formatCLP } from "@/lib/products";
 import { activeCouriers, courierCost } from "@/lib/config";
 import { bluexZone, zoneLabel } from "@/lib/bluex";
+import { readRef } from "@/components/RefCapture";
 import { isValidRut } from "@/lib/rut";
 import { MinOrderNote, useMinOrderGap } from "@/components/MinOrderNote";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -31,6 +32,8 @@ export default function Checkout() {
   const [couponInput, setCouponInput] = useState("");
   const [couponMsg, setCouponMsg] = useState("");
   const [couponBusy, setCouponBusy] = useState(false);
+  const [referral, setReferral] = useState("");
+  useEffect(() => { setReferral((r) => r || readRef()); }, []);
   const errorRef = useRef<HTMLParagraphElement>(null);
 
   // Al aparecer un error, el foco va al mensaje: así se lee y se ve aunque el botón de pago esté fuera de pantalla.
@@ -84,6 +87,7 @@ export default function Checkout() {
     if (couriers.length > 0 && !courier) return setError("Elige cómo quieres recibir tu pedido.");
     customer.courier = courier?.id ?? "";
     customer.coupon = coupon?.code ?? "";
+    customer.referral = referral.trim();
     customer.paymentMethod = method;
 
     setLoading(true);
@@ -240,6 +244,16 @@ export default function Checkout() {
             </button>
           </div>
           {couponMsg && <p role="status" className={`mt-2 text-xs ${coupon ? "text-accent" : "text-red-800 dark:text-red-200"}`} data-testid="cupon-msg">{couponMsg}</p>}
+          <label className="mt-4 block text-xs text-muted">¿Te atendió un vendedor? Código de referido (opcional)
+            <input
+              value={referral}
+              onChange={(e) => setReferral(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))}
+              maxLength={40}
+              placeholder="CÓDIGO DEL VENDEDOR"
+              data-testid="referido"
+              className="field mt-1 uppercase"
+            />
+          </label>
         </div>
 
         <dl className="mt-4 space-y-2 border-t-2 pt-4 text-sm">

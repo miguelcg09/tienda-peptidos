@@ -77,6 +77,7 @@ export default async function Pedidos() {
                       <li className="flex justify-between"><span>Envío</span><span>{o.shipping ? formatCLP(o.shipping) : "Gratis"}</span></li>
                       <li className="flex justify-between font-semibold text-fg"><span>Total</span><span>{formatCLP(o.total)}</span></li>
                     </ul>
+                    {o.referral && <p className="mt-2 text-xs text-muted" data-testid="pedido-vendedor">Vendedor: <strong className="font-mono text-fg">{o.referral}</strong> · comisión {formatCLP(o.commission)}</p>}
                   </div>
 
                   {o.status === "pendiente" && o.paymentMethod === "transferencia" && (
