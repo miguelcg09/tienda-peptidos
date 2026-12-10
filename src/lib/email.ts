@@ -104,7 +104,8 @@ const p = (th: Theme, html: string, extra = "") => `<p style="margin:0 0 14px;fo
 // Marco común: franja con la marca, título grande, contenido y pie con contacto y aviso de uso.
 function layout(settings: Settings, title: string, body: string, opts: { eyebrow?: string; preheader?: string } = {}) {
   const th = themeOf(settings);
-  const contact = [settings.email, whatsappDigits(settings.whatsapp) ? settings.whatsapp : ""].filter(Boolean).map(esc).join(" · ");
+  const waHref = whatsappLink(settings.whatsapp, "Hola, tengo una consulta.");
+  const contact = [esc(settings.email), waHref ? `<a href="${esc(waHref)}" style="color:${th.ink}">WhatsApp</a>` : ""].filter(Boolean).join(" · ");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${title}</title></head>
 <body style="margin:0;padding:0;background:${th.bg}">
 ${opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(opts.preheader)}</div>` : ""}
@@ -245,7 +246,7 @@ export async function sendTransferEmails(order: Order, settings: Settings) {
   const customerMail: Mail = {
     to: c.email,
     subject: `Pedido ${order.id} recibido · cómo pagar por transferencia · ${settings.name}`,
-    text: `Hola ${c.name},\n\nRecibimos tu pedido ${order.id}. Para confirmarlo, transfiere ${formatCLP(order.total)} a:\n\n${bankText}\n\nEnvía el comprobante respondiendo a este correo (${contact})${hasWa ? ` o por WhatsApp al ${settings.whatsapp}` : ""}. Reservamos tu pedido por 24 horas y lo despachamos apenas confirmemos el abono.\n\nDetalle:\n${itemsText(order)}\nEnvío: ${order.shipping ? formatCLP(order.shipping) : "Gratis"}\nTotal: ${formatCLP(order.total)}\n\nDespacho a: ${addressOf(order)}\nEstado del pedido: ${trackUrl(order)}\n\n${settings.name} · ${settings.email}`,
+    text: `Hola ${c.name},\n\nRecibimos tu pedido ${order.id}. Para confirmarlo, transfiere ${formatCLP(order.total)} a:\n\n${bankText}\n\nEnvía el comprobante respondiendo a este correo (${contact})${hasWa && wa ? ` o por WhatsApp: ${wa}` : ""}. Reservamos tu pedido por 24 horas y lo despachamos apenas confirmemos el abono.\n\nDetalle:\n${itemsText(order)}\nEnvío: ${order.shipping ? formatCLP(order.shipping) : "Gratis"}\nTotal: ${formatCLP(order.total)}\n\nDespacho a: ${addressOf(order)}\nEstado del pedido: ${trackUrl(order)}\n\n${settings.name} · ${settings.email}`,
     html: layout(
       settings,
       `¡Gracias por tu pedido, ${esc(firstName(c.name))}!`,

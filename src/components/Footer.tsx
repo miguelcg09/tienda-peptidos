@@ -39,7 +39,6 @@ export function Footer({ settings }: { settings: StoreSettings }) {
             <li><Link href="/envios" className="inline-block py-1 hover:underline underline-offset-4">Envíos y devoluciones</Link></li>
             <li><Link href="/privacidad" className="inline-block py-1 hover:underline underline-offset-4">Privacidad</Link></li>
             <li className="pt-2 text-muted">{settings.email}</li>
-            <li className="text-muted">{settings.whatsapp}</li>
           </ul>
         </div>
         <div className="text-sm">

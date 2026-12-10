@@ -217,7 +217,7 @@ export default async function Home() {
                 </p>
                 {(wa || realEmail) && (
                   <p>
-                    ¿Dudas antes de pagar? Escríbenos por {wa ? <>WhatsApp al <a href={wa} className="text-ink-fg u-link">{settings.whatsapp}</a></> : null}
+                    ¿Dudas antes de pagar? Escríbenos por {wa ? <><a href={wa} target="_blank" rel="noreferrer" className="text-ink-fg u-link">WhatsApp</a></> : null}
                     {wa && realEmail ? " o a " : null}
                     {realEmail ? <a href={`mailto:${realEmail}`} className="text-ink-fg u-link">{realEmail}</a> : null}.
                   </p>
