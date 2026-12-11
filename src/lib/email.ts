@@ -14,12 +14,12 @@ type Mail = { to: string; subject: string; html: string; text: string };
 
 // Un fallo al enviar un correo (caída de internet o del proveedor) nunca debe tumbar el pedido: el pedido ya
 // quedó guardado, así que el error se anota en el registro y se sigue.
-async function send(mail: Mail, settings: Settings) {
+async function send(mail: Mail, settings: Settings): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM ?? `${settings.name} <onboarding@resend.dev>`;
   if (!apiKey) {
     console.log(`[correo no enviado: falta RESEND_API_KEY]\nPara: ${mail.to}\nAsunto: ${mail.subject}\n\n${mail.text}`);
-    return;
+    return false;
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -29,8 +29,10 @@ async function send(mail: Mail, settings: Settings) {
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) console.error(`Resend respondió ${res.status}: ${await res.text()}`);
+    return res.ok;
   } catch (err) {
     console.error(`No se pudo enviar el correo a ${mail.to}:`, err);
+    return false;
   }
 }
 
@@ -355,6 +357,35 @@ export async function sendReviewReward(to: string, code: string, pct: number, ex
           p(th, "Escríbelo en el checkout de tu próxima compra.") +
           `<div style="margin:4px 0 20px">${button(th, url, "Ver productos")}</div>`,
         { eyebrow: "Tu cupón", preheader: `${pct}% de descuento para tu próxima compra: ${code}` },
+      ),
+    },
+    settings,
+  );
+}
+
+// Recordatorio manual desde el panel: el pedido sigue pendiente de transferencia. Devuelve si el correo salió.
+export async function sendTransferReminder(order: Order, settings: Settings) {
+  const c = order.customer;
+  const th = themeOf(settings);
+  const bank = bankLines(settings);
+  const bankText = [...bank, ["Comentario", `Pedido ${order.id}`]].map(([k, v]) => `${k}: ${v}`).join("\n");
+  const contact = settings.bankEmail || settings.email;
+  const wa = whatsappLink(settings.whatsapp, `Hola, envío el comprobante del pedido ${order.id} por ${formatCLP(order.total)}.`);
+  const mailto = `mailto:${contact}?subject=${encodeURIComponent(`Comprobante pedido ${order.id}`)}`;
+  return send(
+    {
+      to: c.email,
+      subject: `Tu pedido ${order.id} espera la transferencia · ${settings.name}`,
+      text: `Hola ${c.name},\n\nTe recordamos que tu pedido ${order.id} sigue reservado, pero aún no vemos la transferencia de ${formatCLP(order.total)}.\n\n${bankText}\n\nSi ya transferiste, envíanos el comprobante respondiendo este correo${wa ? ` o por WhatsApp: ${wa}` : ""}. Si ya no lo quieres, no tienes que hacer nada: liberaremos la reserva.\n\nDetalle:\n${itemsText(order)}\nTotal: ${formatCLP(order.total)}\nEstado del pedido: ${trackUrl(order)}\n\n${settings.name} · ${settings.email}`,
+      html: layout(
+        settings,
+        `${esc(firstName(c.name))}, tu pedido te espera`,
+        p(th, `Tu pedido <strong>${order.id}</strong> sigue reservado, pero aún no vemos la transferencia de <strong>${formatCLP(order.total)}</strong>.`) +
+          box(th, "Datos para transferir", rows(th, [...bank, ["Comentario", `Pedido ${order.id}`]], true), { tint: true }) +
+          p(th, "Si ya transferiste, envíanos el comprobante y lo confirmamos. Si ya no lo quieres, no tienes que hacer nada: liberaremos la reserva.") +
+          `<div style="margin:0 0 22px">${wa ? button(th, wa, "Enviar comprobante por WhatsApp") : ""}${button(th, mailto, "Enviar por correo", wa ? "ghost" : "primary")}</div>` +
+          summaryBox(th, order),
+        { eyebrow: "Recordatorio de pago", preheader: `Tu pedido ${order.id} sigue reservado: falta la transferencia de ${formatCLP(order.total)}.` },
       ),
     },
     settings,

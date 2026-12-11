@@ -10,6 +10,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "pedido.confirmar_pago": "Confirmó un pago por transferencia",
   "pedido.despachar": "Despachó un pedido",
   "pedido.nota": "Cambió la nota de un pedido",
+  "pedido.recordatorio": "Envió un recordatorio de pago",
   "pedido.anular": "Anuló o eliminó un pedido",
   "ajustes.guardar": "Cambió los ajustes",
   "textos.guardar": "Cambió textos del sitio",

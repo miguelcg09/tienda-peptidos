@@ -10,7 +10,7 @@ import { deleteOrder, getOrder, markPaid, markShipped, setOrderNote } from "@/li
 import { getSettings, saveSettings } from "@/lib/settings";
 import { cleanOrderPrefix, courierSlots, defaultSettings } from "@/lib/config";
 import { bluexDefault } from "@/lib/bluex";
-import { sendBackInStockEmails, sendOrderEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
+import { sendTransferReminder, sendBackInStockEmails, sendOrderEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
 import { deleteCoupon, describeCoupon, getCoupon, normalizeCode, saveCoupon, setCouponActive } from "@/lib/coupons";
 import { deleteSeller, getSeller, saveSeller, sellerCode, setSellerActive } from "@/lib/sellers";
 import { clearStockWatchers, deleteSubscriber, listSubscribers, stockWatchers } from "@/lib/subscribers";
@@ -431,4 +431,13 @@ export async function removeSeller(code: string) {
   await deleteSeller(code);
   await logAudit(actor, "vendedor.borrar", { entity: "vendedor", entityId: code, summary: `Borró el vendedor ${code}` });
   revalidatePath("/admin/vendedores");
+}
+
+export async function remindTransfer(id: string) {
+  const actor = await requireAdmin();
+  const order = await getOrder(id);
+  if (!order || order.status !== "pendiente" || order.paymentMethod !== "transferencia") redirect("/admin/pedidos");
+  const ok = await sendTransferReminder(order, await getSettings());
+  if (ok) await logAudit(actor, "pedido.recordatorio", { entity: "pedido", entityId: id, summary: `Envió un recordatorio de transferencia del pedido ${id}` });
+  redirect(`/admin/pedidos?recordatorio=${ok ? "ok" : "error"}&orden=${encodeURIComponent(id)}`);
 }
