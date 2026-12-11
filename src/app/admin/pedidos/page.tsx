@@ -1,6 +1,6 @@
 import { listOrders } from "@/lib/orders";
 import { formatCLP } from "@/lib/products";
-import { confirmTransfer, removeOrder, saveOrderNote, shipOrder } from "../actions";
+import { confirmTransfer, remindTransfer, removeOrder, saveOrderNote, shipOrder } from "../actions";
 import { ConfirmButton } from "../ConfirmButton";
 import { requirePage } from "@/lib/admin";
 
@@ -13,8 +13,17 @@ const tone: Record<string, string> = {
   fallido: "bg-red-500/15 text-red-600 dark:text-red-300",
 };
 
-export default async function Pedidos() {
+// Enlace de WhatsApp al teléfono del cliente (números chilenos de 9 dígitos sin código de país → +56).
+function customerWa(phone: string, text: string) {
+  let d = phone.replace(/\D/g, "");
+  if (d.length === 9) d = `56${d}`;
+  if (d.length === 8) d = `569${d}`;
+  return d.length >= 10 ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : null;
+}
+
+export default async function Pedidos({ searchParams }: { searchParams: Promise<{ recordatorio?: string; orden?: string }> }) {
   await requirePage();
+  const { recordatorio, orden } = await searchParams;
   const orders = await listOrders(200);
   const fmtDate = (iso: string) => new Date(iso).toLocaleString("es-CL", { timeZone: "America/Santiago" });
 
@@ -22,6 +31,8 @@ export default async function Pedidos() {
     <div>
       <h1 className="font-display text-3xl font-bold">Pedidos</h1>
       <p className="mt-1 text-sm text-muted">{orders.length} pedidos, del más reciente al más antiguo.</p>
+      {recordatorio === "ok" && <p role="status" className="mt-4 rounded-lg bg-accent/10 p-3 text-sm text-accent">Recordatorio enviado por correo{orden ? ` (pedido ${orden})` : ""}.</p>}
+      {recordatorio === "error" && <p role="status" className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">No se pudo enviar el correo. Revisa que RESEND_API_KEY esté en Vercel, o escríbele por WhatsApp.</p>}
       {orders.length === 0 ? (
         <p className="mt-10 text-muted">Todavía no hay pedidos.</p>
       ) : (
@@ -89,6 +100,18 @@ export default async function Pedidos() {
                       <button className="btn-primary text-sm">Confirmar pago recibido</button>
                     </form>
                   )}
+                  {o.status === "pendiente" && o.paymentMethod === "transferencia" && (() => {
+                    const wa = customerWa(o.customer.phone, `Hola ${o.customer.name.split(" ")[0]}, te escribimos de la tienda por tu pedido ${o.id} de ${formatCLP(o.total)}. Aún no vemos la transferencia: ¿pudiste hacerla? Si ya la hiciste, mándanos el comprobante por aquí. ¡Gracias!`);
+                    return (
+                      <div className="flex flex-wrap items-center gap-2 md:col-span-2" data-testid="recordar">
+                        <p className="grow text-xs text-muted">¿No ha transferido? Recuérdaselo:</p>
+                        <form action={remindTransfer.bind(null, o.id)}>
+                          <button className="inline-flex min-h-10 items-center rounded-btn border px-3 text-sm hover:border-accent">Enviar recordatorio por correo</button>
+                        </form>
+                        {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-btn bg-[#25D366] px-3 text-sm font-semibold text-[#06301a]">Escribirle por WhatsApp</a>}
+                      </div>
+                    );
+                  })()}
 
                   {o.status === "pagado" && (
                     <form action={shipOrder} className="flex flex-wrap items-end gap-2 rounded-xl border p-3 md:col-span-2">
