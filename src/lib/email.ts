@@ -114,8 +114,8 @@ ${opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacit
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${th.bg}"><tr><td align="center" style="padding:24px 12px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:2px solid ${th.ink};border-radius:8px;border-collapse:separate;overflow:hidden">
     <tr><td style="background:${th.accent};padding:18px 24px">
-      <span style="font:800 18px/1 ${FONT};letter-spacing:0.5px;color:#ffffff">${esc(settings.name)}</span>
-      <span style="float:right;font:600 11px/18px ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;opacity:0.7">Grado investigación</span>
+      <img src="${publicUrl()}/email/peplabs-logo.png" width="176" height="34" alt="${esc(settings.name)}" style="display:inline-block;border:0;outline:none;vertical-align:middle;height:34px;width:176px">
+      <span style="float:right;font:600 11px/34px ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;opacity:0.7">Grado investigación</span>
     </td></tr>
     <tr><td style="padding:28px 24px 8px">
       ${opts.eyebrow ? `<div style="font:700 11px/1 ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:${th.accent};margin:0 0 10px">${esc(opts.eyebrow)}</div>` : ""}
