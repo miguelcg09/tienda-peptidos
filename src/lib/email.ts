@@ -57,16 +57,24 @@ function themeOf(settings: Settings): Theme {
   return { ink: t.fg, muted: t.muted, accent: t.accent, onAccent: t.onAccent, bg: t.bg, soft: t.surface2, line: "#e3e3de" };
 }
 
+// El modo oscuro de Gmail (iPhone/Android) invierte colores: un fondo con background-image no se invierte,
+// y este par de capas con mix-blend-mode mantiene blanco el texto blanco (solo aplica dentro de Gmail).
+const keepBg = (c: string) => `background-color:${c};background-image:linear-gradient(${c},${c})`;
+const keepWhite = (html: string) => `<span class="gmail-blend-screen"><span class="gmail-blend-difference">${html}</span></span>`;
+
 function button(th: Theme, href: string, label: string, kind: "primary" | "ghost" = "primary") {
   const style = kind === "primary"
-    ? `background:${th.accent};color:${th.onAccent};border:2px solid ${th.accent}`
-    : `background:#ffffff;color:${th.ink};border:2px solid ${th.ink}`;
-  return `<a href="${esc(href)}" style="${style};display:inline-block;padding:12px 20px;border-radius:4px;font:600 15px/1.2 ${FONT};text-decoration:none;margin:4px 8px 4px 0">${esc(label)}</a>`;
+    ? `background-color:${th.accent};color:${th.onAccent};border:2px solid ${th.accent}`
+    : `background-color:#ffffff;color:${th.ink};border:2px solid ${th.ink}`;
+  const bg = kind === "primary" ? th.accent : "#ffffff";
+  // Celda con bgcolor: si un cliente de correo quita el fondo del enlace, el botón sigue con su color.
+  const primary = kind === "primary";
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table;border-collapse:separate;margin:4px 8px 4px 0;vertical-align:middle"><tr><td bgcolor="${bg}" style="${primary ? keepBg(bg) : `background-color:${bg}`};border-radius:4px"><a href="${esc(href)}" style="${style}${primary ? `;${keepBg(bg)}` : ""};display:inline-block;padding:12px 20px;border-radius:4px;font:600 15px/1.2 ${FONT};text-decoration:none">${primary ? keepWhite(esc(label)) : esc(label)}</a></td></tr></table>`;
 }
 
 // Caja con título pequeño en mayúsculas (bloques del correo).
 function box(th: Theme, label: string, inner: string, opts: { tint?: boolean } = {}) {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:0 0 16px;border:2px solid ${opts.tint ? th.accent : th.line};border-radius:6px;background:${opts.tint ? th.soft : "#ffffff"}">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:0 0 16px;border:2px solid ${opts.tint ? th.accent : th.line};border-radius:6px;background-color:${opts.tint ? th.soft : "#ffffff"}">
     <tr><td style="padding:16px 18px">
       <div style="font:700 11px/1 ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:${th.muted};margin:0 0 10px">${esc(label)}</div>
       ${inner}
@@ -84,7 +92,7 @@ function rows(th: Theme, pairs: [string, string][], mono = false) {
 function steps(th: Theme, list: string[]) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px">${list
     .map((html, i) => `<tr>
-      <td width="34" style="vertical-align:top;padding:0 0 12px"><div style="width:26px;height:26px;border-radius:13px;background:${th.accent};color:${th.onAccent};font:700 13px/26px ${FONT};text-align:center">${i + 1}</div></td>
+      <td width="34" style="vertical-align:top;padding:0 0 12px"><div style="width:26px;height:26px;border-radius:13px;${keepBg(th.accent)};color:${th.onAccent};font:700 13px/26px ${FONT};text-align:center">${keepWhite(String(i + 1))}</div></td>
       <td style="vertical-align:top;padding:3px 0 12px;font:14px/1.5 ${FONT};color:${th.ink}">${html}</td></tr>`)
     .join("")}</table>`;
 }
@@ -108,21 +116,21 @@ function layout(settings: Settings, title: string, body: string, opts: { eyebrow
   const th = themeOf(settings);
   const waHref = whatsappLink(settings.whatsapp, "Hola, tengo una consulta.");
   const contact = [esc(settings.email), waHref ? `<a href="${esc(waHref)}" style="color:${th.ink}">WhatsApp</a>` : ""].filter(Boolean).join(" · ");
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${title}</title></head>
-<body style="margin:0;padding:0;background:${th.bg}">
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>${title}</title>
+<style>u + .body .gmail-blend-screen{background:#000;mix-blend-mode:screen}u + .body .gmail-blend-difference{background:#000;mix-blend-mode:difference}</style></head>
+<body class="body" style="margin:0;padding:0;background-color:${th.bg}">
 ${opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(opts.preheader)}</div>` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${th.bg}"><tr><td align="center" style="padding:24px 12px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:2px solid ${th.ink};border-radius:8px;border-collapse:separate;overflow:hidden">
-    <tr><td style="background:${th.accent};padding:18px 24px">
-      <img src="${publicUrl()}/email/peplabs-logo.png" width="176" height="34" alt="${esc(settings.name)}" style="display:inline-block;border:0;outline:none;vertical-align:middle;height:34px;width:176px">
-      <span style="float:right;font:600 11px/34px ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;opacity:0.7">Grado investigación</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${th.bg}" style="background-color:${th.bg}"><tr><td align="center" style="padding:24px 12px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:600px;background-color:#ffffff;border:2px solid ${th.ink};border-radius:8px;border-collapse:separate;overflow:hidden">
+    <tr><td bgcolor="#1c2f6e" style="background-color:#1c2f6e;padding:0;font-size:0;line-height:0">
+      <img src="${publicUrl()}/email/peplabs-cabecera.png" width="596" alt="${esc(settings.name)} · Grado investigación" style="display:block;border:0;outline:none;width:100%;max-width:596px;height:auto">
     </td></tr>
     <tr><td style="padding:28px 24px 8px">
       ${opts.eyebrow ? `<div style="font:700 11px/1 ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:${th.accent};margin:0 0 10px">${esc(opts.eyebrow)}</div>` : ""}
       <h1 style="margin:0 0 18px;font:800 24px/1.25 ${FONT};color:${th.ink}">${title}</h1>
       ${body}
     </td></tr>
-    <tr><td style="padding:18px 24px 22px;border-top:2px solid ${th.line};background:${th.soft}">
+    <tr><td bgcolor="${th.soft}" style="padding:18px 24px 22px;border-top:2px solid ${th.line};background-color:${th.soft}">
       <p style="margin:0 0 8px;font:13px/1.5 ${FONT};color:${th.ink}"><strong>¿Dudas?</strong> Responde este correo${contact ? ` · ${contact}` : ""}</p>
       <p style="margin:0;font:11px/1.5 ${FONT};color:${th.muted}">${esc(settings.disclaimer)}</p>
     </td></tr>
@@ -253,10 +261,10 @@ export async function sendTransferEmails(order: Order, settings: Settings) {
       settings,
       `¡Gracias por tu pedido, ${esc(firstName(c.name))}!`,
       p(th, `Tu pedido <strong>${order.id}</strong> está reservado. Solo falta la transferencia para confirmarlo.`) +
-        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:0 0 18px;background:${th.accent};border-radius:6px"><tr><td style="padding:20px 18px">
-          <div style="font:700 11px/1 ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;opacity:0.7;margin:0 0 8px">Monto a transferir</div>
-          <div style="font:800 34px/1.1 ${FONT};color:#ffffff">${formatCLP(order.total)}</div>
-          <div style="margin-top:10px"><span style="display:inline-block;padding:5px 10px;border-radius:999px;background:#ffffff;color:${th.accent};font:700 12px/1 ${FONT}">Reservado por 24 horas</span></div>
+        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:0 0 18px;${keepBg(th.accent)};border-radius:6px"><tr><td bgcolor="${th.accent}" style="padding:20px 18px;${keepBg(th.accent)};border-radius:6px">
+          <div style="font:700 11px/1 ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;margin:0 0 8px">${keepWhite("Monto a transferir")}</div>
+          <div style="font:800 34px/1.1 ${FONT};color:#ffffff">${keepWhite(formatCLP(order.total))}</div>
+          <div style="margin-top:10px"><span style="display:inline-block;padding:5px 10px;border-radius:999px;background-color:#ffffff;color:${th.accent};font:700 12px/1 ${FONT}">Reservado por 24 horas</span></div>
         </td></tr></table>` +
         steps(th, [
           `<strong>Transfiere ${formatCLP(order.total)}</strong> a la cuenta de abajo, con el número de pedido en el comentario.`,
@@ -349,7 +357,7 @@ export async function sendReviewReward(to: string, code: string, pct: number, ex
         settings,
         `Gracias por tu reseña`,
         p(th, `Publicamos tu reseña de <strong>${esc(productName)}</strong>. Como agradecimiento, este cupón es para ti:`) +
-          `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:0 0 18px;border:2px dashed ${th.accent};border-radius:6px;background:${th.soft}"><tr><td align="center" style="padding:22px 18px">
+          `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:0 0 18px;border:2px dashed ${th.accent};border-radius:6px;background-color:${th.soft}"><tr><td align="center" style="padding:22px 18px">
             <div style="font:800 34px/1 ${FONT};color:${th.accent}">${pct}% OFF</div>
             <div style="margin:12px 0 8px;font:700 22px/1 ${MONO};letter-spacing:3px;color:${th.ink}">${esc(code)}</div>
             <div style="font:13px/1.4 ${FONT};color:${th.muted}">Un solo uso · válido hasta el ${esc(expires)}</div>
