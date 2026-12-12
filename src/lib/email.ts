@@ -210,7 +210,7 @@ export async function sendShippedEmail(order: Order, settings: Settings) {
         `Tu pedido va en camino, ${esc(firstName(c.name))}`,
         p(th, `Despachamos tu pedido <strong>${order.id}</strong>. Con este número puedes seguirlo en la web del courier:`) +
           box(th, "Número de seguimiento", `<div style="font:700 24px/1.2 ${MONO};letter-spacing:1px;color:${th.ink}">${esc(tracking)}</div>`, { tint: true }) +
-          `<div style="margin:0 0 20px">${courier ? button(th, courier, "Seguir mi envío") : ""}${button(th, trackUrl(order), "Ver mi pedido", courier ? "ghost" : "primary")}</div>` +
+          `<div style="margin:0 0 20px">${courier ? button(th, courier, /blue\.cl/i.test(courier) ? "Seguir mi envío en Blue Express" : "Seguir mi envío") : ""}${button(th, trackUrl(order), "Ver mi pedido", courier ? "ghost" : "primary")}</div>` +
           box(th, "Al recibirlo", `<div style="font:14px/1.5 ${FONT};color:${th.ink}">Recomendamos guardar los viales en el refrigerador apenas los recibas.</div>`) +
           addressBox(th, order) +
           summaryBox(th, order) +

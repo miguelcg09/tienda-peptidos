@@ -135,8 +135,13 @@ export function shippingRange(s: Pick<Settings, "shippingCost" | "shippingByRegi
 }
 
 // Enlace de seguimiento del courier con el número de seguimiento puesto ({n} en el ajuste).
+// Página pública de seguimiento de Blue Express (la misma que usa su plugin oficial de WooCommerce).
+export const BLUEX_TRACKING = "https://www.blue.cl/seguimiento/?n_seguimiento={n}";
+
 export function trackingLink(template: string, tracking: string | null | undefined) {
-  if (!template.trim() || !tracking) return null;
+  if (!tracking) return null;
+  // Sin enlace en Ajustes, o un enlace de blue.cl sin {n}: se usa Blue Express con el número puesto.
+  if (!template.trim() || (/blue\.cl/i.test(template) && !template.includes("{n}"))) template = BLUEX_TRACKING;
   const url = template.includes("{n}") ? template.replaceAll("{n}", encodeURIComponent(tracking)) : template;
   return /^https:\/\//.test(url) ? url : null;
 }
