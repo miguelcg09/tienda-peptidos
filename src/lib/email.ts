@@ -2,6 +2,7 @@ import "server-only";
 import { trackingLink, type Settings } from "./config";
 import { formatCLP } from "./products";
 import type { Order } from "./orders";
+import { SHIP_STAGES, type ShipStage } from "./ship-stages";
 import type { Review } from "./reviews";
 import { publicUrl } from "@/lib/site";
 import { getPalette } from "./palettes";
@@ -114,8 +115,8 @@ ${opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacit
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${th.bg}"><tr><td align="center" style="padding:24px 12px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:2px solid ${th.ink};border-radius:8px;border-collapse:separate;overflow:hidden">
     <tr><td style="background:${th.accent};padding:18px 24px">
-      <span style="font:800 18px/1 ${FONT};letter-spacing:0.5px;color:#ffffff">${esc(settings.name)}</span>
-      <span style="float:right;font:600 11px/18px ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;opacity:0.7">Grado investigación</span>
+      <img src="${publicUrl()}/email/peplabs-logo.png" width="176" height="34" alt="${esc(settings.name)}" style="display:inline-block;border:0;outline:none;vertical-align:middle;height:34px;width:176px">
+      <span style="float:right;font:600 11px/34px ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;opacity:0.7">Grado investigación</span>
     </td></tr>
     <tr><td style="padding:28px 24px 8px">
       ${opts.eyebrow ? `<div style="font:700 11px/1 ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:${th.accent};margin:0 0 10px">${esc(opts.eyebrow)}</div>` : ""}
@@ -386,6 +387,35 @@ export async function sendTransferReminder(order: Order, settings: Settings) {
           `<div style="margin:0 0 22px">${wa ? button(th, wa, "Enviar comprobante por WhatsApp") : ""}${button(th, mailto, "Enviar por correo", wa ? "ghost" : "primary")}</div>` +
           summaryBox(th, order),
         { eyebrow: "Recordatorio de pago", preheader: `Tu pedido ${order.id} sigue reservado: falta la transferencia de ${formatCLP(order.total)}.` },
+      ),
+    },
+    settings,
+  );
+}
+
+// Aviso de una etapa del envío marcada en el panel (en tránsito, en reparto, entregado).
+export async function sendShipStageEmail(order: Order, stage: ShipStage, settings: Settings) {
+  const c = order.customer;
+  const th = themeOf(settings);
+  const info = SHIP_STAGES.find((s) => s.id === stage)!;
+  const courier = trackingLink(settings.trackingUrl, order.tracking);
+  const done = stage === "entregado";
+  return send(
+    {
+      to: c.email,
+      subject: `${info.label}: tu pedido ${order.id} · ${settings.name}`,
+      text: `Hola ${c.name},\n\n${info.customer}\n\nPedido: ${order.id}\nNúmero de seguimiento: ${order.tracking ?? "-"}${courier ? `\nSigue tu envío: ${courier}` : ""}\nEstado del pedido: ${trackUrl(order)}${done ? `\n\nRecomendamos refrigerar los viales al recibirlos. Cuéntanos cómo te fue: ${reviewUrl(order)}` : ""}\n\n${settings.name} · ${settings.email}`,
+      html: layout(
+        settings,
+        `${esc(info.label)}, ${esc(firstName(c.name))}`,
+        p(th, `${esc(info.customer)} Pedido <strong>${order.id}</strong>.`) +
+          box(th, "Número de seguimiento", `<div style="font:700 20px/1.2 ${MONO};letter-spacing:1px;color:${th.ink}">${esc(order.tracking ?? "-")}</div>`, { tint: true }) +
+          `<div style="margin:0 0 20px">${courier ? button(th, courier, "Seguir mi envío") : ""}${button(th, trackUrl(order), "Ver mi pedido", courier ? "ghost" : "primary")}</div>` +
+          (done
+            ? box(th, "Al recibirlo", `<div style="font:14px/1.5 ${FONT};color:${th.ink}">Recomendamos guardar los viales en el refrigerador.</div>`) +
+              p(th, `¿Cómo te fue? <a href="${reviewUrl(order)}" style="color:${th.accent};font-weight:600">Deja tu reseña</a>${settings.reviewRewardPct > 0 ? ` y te regalamos un ${settings.reviewRewardPct}% para tu próxima compra` : ""}.`)
+            : addressBox(th, order)),
+        { eyebrow: info.label, preheader: `${info.customer} Pedido ${order.id}.` },
       ),
     },
     settings,

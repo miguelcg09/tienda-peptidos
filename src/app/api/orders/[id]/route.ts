@@ -50,6 +50,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           paidAt: order.paidAt,
           shippedAt: order.shippedAt,
           tracking: order.tracking,
+          shipEvents: order.shipEvents,
           name: order.customer.name.split(" ")[0],
           destination: `${order.customer.comuna}, ${order.customer.region}`,
           ...(reviewable ? { reviewable } : {}),

@@ -1,6 +1,7 @@
 import { listOrders } from "@/lib/orders";
 import { formatCLP } from "@/lib/products";
-import { confirmTransfer, remindTransfer, removeOrder, saveOrderNote, shipOrder } from "../actions";
+import { confirmTransfer, remindTransfer, removeOrder, saveOrderNote, shipOrder, shipStageAction } from "../actions";
+import { SHIP_STAGES } from "@/lib/ship-stages";
 import { ConfirmButton } from "../ConfirmButton";
 import { requirePage } from "@/lib/admin";
 
@@ -112,6 +113,30 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                       </div>
                     );
                   })()}
+
+                  {o.status === "despachado" && (
+                    <div className="rounded-xl border p-3 md:col-span-2" data-testid="etapas">
+                      <p className="text-xs text-muted">Etapa del envío (míralo en el seguimiento del courier y márcalo aquí; el cliente lo ve en «Seguir mi pedido»):</p>
+                      <ol className="mt-2 flex flex-wrap gap-2">
+                        {SHIP_STAGES.map((st) => {
+                          const ev = o.shipEvents.find((e) => e.stage === st.id);
+                          return (
+                            <li key={st.id}>
+                              <form action={shipStageAction} className="flex items-center gap-2 rounded-lg border px-2 py-1">
+                                <input type="hidden" name="id" value={o.id} />
+                                <input type="hidden" name="stage" value={st.id} />
+                                <button className={`inline-flex min-h-9 items-center rounded-full px-3 text-sm ${ev ? "bg-accent text-on-accent" : "border hover:border-accent"}`} aria-pressed={Boolean(ev)}>
+                                  {ev ? "✓ " : ""}{st.label}
+                                </button>
+                                <label className="flex items-center gap-1 text-xs text-muted"><input type="checkbox" name="avisar" defaultChecked={!ev} />avisar</label>
+                                {ev && <span className="text-xs text-muted">{fmtDate(ev.at)}</span>}
+                              </form>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
+                  )}
 
                   {o.status === "pagado" && (
                     <form action={shipOrder} className="flex flex-wrap items-end gap-2 rounded-xl border p-3 md:col-span-2">

@@ -6,11 +6,11 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { categories, formatCLP, slugify, toCategory, type Product, type Variant } from "@/lib/products";
 import { decrementStock, deleteProduct, getProduct, releaseStock, setProductVisible, setVariants, upsertProduct } from "@/lib/catalog";
-import { deleteOrder, getOrder, markPaid, markShipped, setOrderNote } from "@/lib/orders";
+import { deleteOrder, getOrder, markPaid, markShipped, setOrderNote, setShipStage, SHIP_STAGES, type ShipStage } from "@/lib/orders";
 import { getSettings, saveSettings } from "@/lib/settings";
 import { cleanOrderPrefix, courierSlots, defaultSettings } from "@/lib/config";
 import { bluexDefault } from "@/lib/bluex";
-import { sendTransferReminder, sendBackInStockEmails, sendOrderEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
+import { sendShipStageEmail, sendTransferReminder, sendBackInStockEmails, sendOrderEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
 import { deleteCoupon, describeCoupon, getCoupon, normalizeCode, saveCoupon, setCouponActive } from "@/lib/coupons";
 import { deleteSeller, getSeller, saveSeller, sellerCode, setSellerActive } from "@/lib/sellers";
 import { clearStockWatchers, deleteSubscriber, listSubscribers, stockWatchers } from "@/lib/subscribers";
@@ -440,4 +440,18 @@ export async function remindTransfer(id: string) {
   const ok = await sendTransferReminder(order, await getSettings());
   if (ok) await logAudit(actor, "pedido.recordatorio", { entity: "pedido", entityId: id, summary: `Envió un recordatorio de transferencia del pedido ${id}` });
   redirect(`/admin/pedidos?recordatorio=${ok ? "ok" : "error"}&orden=${encodeURIComponent(id)}`);
+}
+
+export async function shipStageAction(form: FormData) {
+  const actor = await requireAdmin();
+  const id = str(form, "id");
+  const stage = str(form, "stage") as ShipStage;
+  const info = SHIP_STAGES.find((s) => s.id === stage);
+  if (!info) throw new Error("Etapa no válida");
+  const order = await setShipStage(id, stage);
+  if (order) {
+    await logAudit(actor, "pedido.etapa", { entity: "pedido", entityId: id, summary: `Marcó el pedido ${id} como «${info.label}»` });
+    if (form.get("avisar") === "on") await sendShipStageEmail(order, stage, await getSettings());
+  }
+  revalidatePath("/admin/pedidos");
 }

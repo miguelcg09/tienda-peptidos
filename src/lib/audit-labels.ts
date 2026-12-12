@@ -11,6 +11,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "pedido.despachar": "Despachó un pedido",
   "pedido.nota": "Cambió la nota de un pedido",
   "pedido.recordatorio": "Envió un recordatorio de pago",
+  "pedido.etapa": "Cambió la etapa de envío de un pedido",
   "pedido.anular": "Anuló o eliminó un pedido",
   "ajustes.guardar": "Cambió los ajustes",
   "textos.guardar": "Cambió textos del sitio",

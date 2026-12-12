@@ -7,6 +7,7 @@ import { formatCLP } from "@/lib/products";
 import { ReviewForm, type Reviewable } from "@/components/ReviewForm";
 import { useCart } from "@/components/CartProvider";
 import { trackingLink } from "@/lib/config";
+import { SHIP_STAGES, type ShipEvent } from "@/lib/ship-stages";
 
 type Tracking = {
   id: string;
@@ -19,6 +20,7 @@ type Tracking = {
   paidAt?: string | null;
   shippedAt?: string | null;
   tracking?: string | null;
+  shipEvents?: ShipEvent[];
   name?: string;
   destination?: string;
   reviewable?: Reviewable[];
@@ -66,6 +68,10 @@ function Seguimiento() {
         { label: "Pedido recibido", done: true, when: fecha(data.createdAt) },
         { label: "Pago confirmado", done: data.status === "pagado" || data.status === "despachado", when: fecha(data.paidAt) },
         { label: "Despachado", done: data.status === "despachado", when: fecha(data.shippedAt) },
+        ...SHIP_STAGES.map((st) => {
+          const ev = data.shipEvents?.find((e) => e.stage === st.id);
+          return { label: st.label, done: Boolean(ev), when: fecha(ev?.at) };
+        }),
       ]
     : [];
 
@@ -95,13 +101,13 @@ function Seguimiento() {
             <span className={`rounded-btn px-3 py-1 text-xs font-semibold ${
               data.status === "fallido" ? "bg-red-500/15 text-red-800 dark:text-red-200" : data.status === "pendiente" ? "bg-amber-400/15 text-amber-700 dark:text-amber-200" : "bg-accent/15 text-accent"
             }`}>
-              {{ pendiente: "Pago pendiente", pagado: "Pagado, preparando envío", despachado: "Despachado", fallido: "Pago no completado" }[data.status]}
+              {data.status === "despachado" && data.shipEvents?.length ? SHIP_STAGES.find((st) => st.id === data.shipEvents![data.shipEvents!.length - 1].stage)?.label : { pendiente: "Pago pendiente", pagado: "Pagado, preparando envío", despachado: "Despachado", fallido: "Pago no completado" }[data.status]}
             </span>
           </div>
           {data.verified && data.name && <p className="mt-1 text-sm text-muted">Hola {data.name}. Destino: {data.destination}.</p>}
 
           {data.status !== "fallido" && (
-            <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+            <ol className="mt-6 grid gap-3 sm:grid-cols-3" data-testid="linea-tiempo">
               {steps.map((s, i) => (
                 <li key={s.label} className={`rounded-card border p-4 ${s.done ? "border-accent/40 bg-accent/5" : "opacity-60"}`}>
                   <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${s.done ? "bg-accent text-on-accent" : "border"}`}>{s.done ? "✓" : i + 1}</span>

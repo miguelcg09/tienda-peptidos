@@ -5,6 +5,9 @@ import { query } from "./db";
 export type OrderStatus = "pendiente" | "pagado" | "despachado" | "fallido";
 export type PaymentMethod = "tarjeta" | "transferencia";
 
+import { SHIP_STAGES, type ShipEvent, type ShipStage } from "./ship-stages";
+export { SHIP_STAGES, type ShipEvent, type ShipStage };
+
 export type OrderItem = {
   variantId: string;
   name: string; // "BPC-157 10 mg"
@@ -47,6 +50,7 @@ export type Order = {
   tracking: string | null;
   shippedAt: string | null;
   note: string | null;
+  shipEvents: ShipEvent[]; // etapas marcadas después de despachar, en orden
 };
 
 type OrderRow = {
@@ -69,6 +73,7 @@ type OrderRow = {
   tracking: string | null;
   shipped_at: string | Date | null;
   note: string | null;
+  ship_events?: ShipEvent[] | string | null;
 };
 
 const asJson = <T,>(v: T | string): T => (typeof v === "string" ? (JSON.parse(v) as T) : v);
@@ -95,6 +100,7 @@ function toOrder(r: OrderRow): Order {
     tracking: r.tracking ?? null,
     shippedAt: asIso(r.shipped_at ?? null),
     note: r.note ?? null,
+    shipEvents: r.ship_events ? asJson(r.ship_events) : [],
   };
 }
 
@@ -107,7 +113,7 @@ export function newOrderId(prefix = "GPCL") {
 }
 
 export async function createOrder(
-  input: Omit<Order, "status" | "paymentRef" | "createdAt" | "paidAt" | "tracking" | "shippedAt" | "note" | "stockHeld">,
+  input: Omit<Order, "status" | "paymentRef" | "createdAt" | "paidAt" | "tracking" | "shippedAt" | "note" | "stockHeld" | "shipEvents">,
 ) {
   const [row] = await query<OrderRow>(
     `INSERT INTO orders (id, customer, items, subtotal, discount, coupon, shipping, total, payment_method, referral, commission)
@@ -149,6 +155,18 @@ export async function markShipped(id: string, tracking: string) {
      WHERE id = $1 AND status = 'pagado' RETURNING *`,
     [id, tracking],
   );
+  return row ? toOrder(row) : null;
+}
+
+// Marca una etapa del envío (solo pedidos despachados). Marcar una etapa deja como hechas las anteriores que falten
+// y borra las posteriores, así se puede corregir un clic equivocado.
+export async function setShipStage(id: string, stage: ShipStage) {
+  const order = await getOrder(id);
+  if (!order || order.status !== "despachado") return null;
+  const upTo = SHIP_STAGES.findIndex((s) => s.id === stage);
+  const now = new Date().toISOString();
+  const events: ShipEvent[] = SHIP_STAGES.slice(0, upTo + 1).map((s) => order.shipEvents.find((e) => e.stage === s.id) ?? { stage: s.id, at: now });
+  const [row] = await query<OrderRow>(`UPDATE orders SET ship_events = $2 WHERE id = $1 AND status = 'despachado' RETURNING *`, [id, JSON.stringify(events)]);
   return row ? toOrder(row) : null;
 }
 
