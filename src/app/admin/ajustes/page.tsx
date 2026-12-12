@@ -117,8 +117,8 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
             </div>
           </details>
           <label className="text-sm sm:col-span-2">Enlace de seguimiento del courier
-            <input name="trackingUrl" defaultValue={s.trackingUrl} placeholder="https://… {n} …" className="field" />
-            <span className="mt-1 block text-xs text-muted">Pega el enlace de seguimiento de Blue Express y reemplaza el número por {"{n}"}. Con esto el correo de despacho y “Seguir mi pedido” muestran el botón “Seguir mi envío”. Vacío = sin botón.</span>
+            <input name="trackingUrl" defaultValue={s.trackingUrl} placeholder="Vacío = Blue Express" className="field" />
+            <span className="mt-1 block text-xs text-muted">Déjalo vacío para usar Blue Express: el correo de despacho y “Seguir mi pedido” llevan el botón a blue.cl con el número de seguimiento ya puesto. Para otro courier, pega su enlace y reemplaza el número por {"{n}"}.</span>
           </label>
           <label className="text-sm sm:col-span-2">Línea de despacho en la ficha de producto (plazos, empresas de transporte)
             <input name="shippingNote" defaultValue={s.shippingNote} className="field" />
