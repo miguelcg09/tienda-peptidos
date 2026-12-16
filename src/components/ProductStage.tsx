@@ -167,8 +167,8 @@ export function ProductStage({
               </button>
             </div>
 
-            {fichaPdf(product.slug) && (
-              <a href={fichaPdf(product.slug)!} download className="btn-ghost mt-3 w-full gap-2 text-sm" data-testid="ficha-pdf">
+            {fichaPdf(product.slug, product.cas) && (
+              <a href={fichaPdf(product.slug, product.cas)!} download className="btn-ghost mt-3 w-full gap-2 text-sm" data-testid="ficha-pdf">
                 <Icon name="download" size={18} />
                 Ficha técnica (PDF)
               </a>
