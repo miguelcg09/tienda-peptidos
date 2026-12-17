@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getOrder } from "@/lib/orders";
+import { refreshFromIonix } from "@/lib/ionix-status";
 import { getProduct, productSlugsForVariants } from "@/lib/catalog";
 import { reviewedSlugs } from "@/lib/reviews";
 import { tooManyRequests } from "@/lib/rate-limit";
@@ -15,8 +16,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   // Un número de pedido real es corto y sin caracteres de control.
   const clean = id.trim().toUpperCase();
   if (clean.length > 40 || /[\u0000-\u001f]/.test(clean)) return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 });
-  const order = await getOrder(clean);
-  if (!order) return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 });
+  const found = await getOrder(clean);
+  if (!found) return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 });
+  // Si el pago fue con Ionix y su aviso aún no llega, se le pregunta directamente.
+  const order = await refreshFromIonix(found);
 
   const email = new URL(req.url).searchParams.get("email")?.trim().toLowerCase();
   const verified = Boolean(email) && email === order.customer.email.toLowerCase();
