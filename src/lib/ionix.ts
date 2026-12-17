@@ -4,13 +4,13 @@ import { ionixSign, ionixVerify } from "./ionix-signature";
 // Ionix Payments (Webpay/Transbank y transferencia Fintoc), kit de integración v1.
 // Documentación: https://sandbox-zeleri.dev.ionix.cl/docs-integration (revisada el 2026-12-17).
 // Credenciales que entrega soporte@ionixpayments.com: IONIX_TOKEN (JWT del comercio) e IONIX_SECRET (secreto de integridad).
-// IONIX_SANDBOX=false usa producción; cualquier otro valor, el ambiente de pruebas.
+// IONIX_SANDBOX=false usa producción; cualquier otro valor, el ambiente de pruebas (URL base que Ionix envió con las credenciales sandbox, 2026-12-17).
 
 // IONIX_API_URL solo sirve para pruebas locales con un Ionix falso; en el sitio real se ignora.
 const base = () => {
   const test = process.env.IONIX_API_URL?.trim();
   if (test && process.env.VERCEL_ENV !== "production") return test.replace(/\/$/, "");
-  return process.env.IONIX_SANDBOX === "false" ? "https://api.service.zeleri.com" : "https://sandbox-zeleri.dev.ionix.cl/integration-kit";
+  return process.env.IONIX_SANDBOX === "false" ? "https://api.service.zeleri.com" : "https://sandbox-ionixpayments.dev.ionix.cl/integration-kit";
 };
 
 function credentials() {
