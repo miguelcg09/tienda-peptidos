@@ -3,6 +3,7 @@
 import { UseNotice } from "@/components/UseNotice";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { formatCLP } from "@/lib/products";
 import { ProductImage } from "@/components/ProductImage";
@@ -16,6 +17,9 @@ export default function Carrito() {
   const gap = useMinOrderGap();
   const range = shippingRange(settings, regiones);
   const varies = shipping > 0 && range.min !== range.max;
+  // La pasarela devuelve aquí al cliente cuando el pago no se completó (?pago=rechazado).
+  const [rejected, setRejected] = useState(false);
+  useEffect(() => setRejected(new URLSearchParams(window.location.search).get("pago") === "rechazado"), []);
 
   if (!ready) return <div className="mx-auto max-w-3xl px-4 py-24 text-center text-muted" role="status">Cargando tu carrito…</div>;
   if (lines.length === 0) {
@@ -33,6 +37,11 @@ export default function Carrito() {
     <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0">
         <h1 className="t-page">Carrito</h1>
+        {rejected && (
+          <p role="alert" className="mt-4 rounded-card border-2 border-fg px-4 py-3 text-sm">
+            El pago no se completó y no se hizo ningún cargo. Tu carrito sigue aquí: puedes intentarlo de nuevo o elegir transferencia.
+          </p>
+        )}
         <ul className="mt-6 divide-y-2 rounded-card border">
           {lines.map((line) => {
             const found = find(line.variantId);

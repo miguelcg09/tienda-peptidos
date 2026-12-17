@@ -1,5 +1,6 @@
 import "server-only";
 import { publicUrl } from "@/lib/site";
+import { createIonixCheckout } from "@/lib/ionix";
 
 // Capa de pagos intercambiable. Para cambiar de procesador se agrega un
 // proveedor nuevo que implemente PaymentProvider y se elige con PAYMENT_PROVIDER.
@@ -67,19 +68,39 @@ const dlocalGoProvider: PaymentProvider = {
   },
 };
 
+// Ionix Payments: el cliente paga en la página de Ionix con Webpay (tarjeta) o Fintoc (transferencia).
+// La confirmación llega al webhook /api/webhooks/ionix, que se configura en el portal de Ionix.
+const ionixProvider: PaymentProvider = {
+  async createPayment(req) {
+    const order = await createIonixCheckout({
+      orderId: req.orderId,
+      amount: req.amount,
+      title: `Pedido ${req.orderId}`,
+      description: req.description,
+      customer: { name: req.customer.name, email: req.customer.email },
+      successUrl: `${siteUrl()}/checkout/exito?orden=${req.orderId}`,
+      failureUrl: `${siteUrl()}/carrito?pago=rechazado`,
+    });
+    return { redirectUrl: order.url };
+  },
+};
+
 const providers: Record<string, PaymentProvider> = {
   mock: mockProvider,
   dlocalgo: dlocalGoProvider,
+  ionix: ionixProvider,
 };
 
-// Pasarela de tarjetas configurada: "dlocalgo" (real), "mock" (pruebas) o ninguna (solo transferencia).
-export function cardProviderName(): "mock" | "dlocalgo" | null {
+type ProviderName = "mock" | "dlocalgo" | "ionix";
+
+// Pasarela configurada: "ionix" o "dlocalgo" (reales), "mock" (pruebas) o ninguna (solo transferencia manual).
+export function cardProviderName(): ProviderName | null {
   const name = (process.env.PAYMENT_PROVIDER ?? "").trim();
   if (!name || name === "none") return null;
   // El modo de pruebas deja los pedidos "pagados" sin cobrar: en el sitio real se ignora aunque la variable quede puesta.
   if (name === "mock" && process.env.VERCEL_ENV === "production") return null;
   if (!providers[name]) throw new Error(`Proveedor de pago desconocido: ${name}`);
-  return name as "mock" | "dlocalgo";
+  return name as ProviderName;
 }
 
 export function getPaymentProvider(): PaymentProvider {
