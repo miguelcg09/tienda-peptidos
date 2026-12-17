@@ -98,12 +98,14 @@ function toOrder(r: OrderRow): Order {
   };
 }
 
-// El número de pedido es lo único que protege la consulta pública de un pedido (junto con el correo), así que la
-// parte al azar sale de un generador seguro y no de Math.random, y es lo bastante larga para no poder adivinarse.
+// Número de pedido corto y fácil de dictar: prefijo + 6 caracteres al azar de un generador seguro, sin los que se
+// confunden (0/O, 1/I/L). 31^6 ≈ 890 millones de combinaciones: la consulta pública (con límite de intentos) solo
+// muestra el resumen sin datos personales, y el seguimiento completo exige además el correo.
+const ID_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 export function newOrderId(prefix = "GPCL") {
-  const stamp = Date.now().toString(36).toUpperCase();
-  const rand = randomInt(36 ** 5).toString(36).toUpperCase().padStart(5, "0");
-  return `${prefix}-${stamp}${rand}`;
+  let rand = "";
+  for (let i = 0; i < 6; i++) rand += ID_CHARS[randomInt(ID_CHARS.length)];
+  return `${prefix}-${rand}`;
 }
 
 export async function createOrder(
@@ -115,6 +117,18 @@ export async function createOrder(
     [input.id, JSON.stringify(input.customer), JSON.stringify(input.items), input.subtotal, input.discount, input.coupon, input.shipping, input.total, input.paymentMethod, input.referral, input.commission],
   );
   return toOrder(row);
+}
+
+// Crea el pedido con un número nuevo; si por azar el número ya existe (clave duplicada), prueba con otro.
+export async function createOrderUnique(prefix: string, input: Omit<Parameters<typeof createOrder>[0], "id">) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await createOrder({ ...input, id: newOrderId(prefix) });
+    } catch (err) {
+      if (attempt < 4 && (err as { code?: string })?.code === "23505") continue;
+      throw err;
+    }
+  }
 }
 
 export async function setStockHeld(id: string, held: boolean) {
@@ -136,6 +150,12 @@ export async function markPaid(id: string, paymentRef: string | null) {
     [id, paymentRef],
   );
   return row ? toOrder(row) : null;
+}
+
+// Guarda la referencia de la pasarela apenas se crea el cobro (por ejemplo "ionix-12345"), para poder consultar
+// su estado aunque el aviso de la pasarela no llegue. Solo en pedidos aún pendientes.
+export async function setPaymentRef(id: string, paymentRef: string) {
+  await query(`UPDATE orders SET payment_ref = $2 WHERE id = $1 AND status = 'pendiente'`, [id, paymentRef]);
 }
 
 export async function markFailed(id: string, paymentRef: string | null) {

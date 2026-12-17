@@ -9,10 +9,13 @@ export type CheckoutRequest = {
   orderId: string;
   amount: number; // CLP
   description: string;
+  storeName?: string;
+  items?: { name: string; qty: number }[];
   customer: { name: string; email: string; rut: string };
 };
 
-export type CheckoutResult = { redirectUrl: string };
+// ref: identificador del cobro en la pasarela, para consultar su estado si el aviso no llega.
+export type CheckoutResult = { redirectUrl: string; ref?: string };
 
 interface PaymentProvider {
   createPayment(req: CheckoutRequest): Promise<CheckoutResult>;
@@ -75,13 +78,13 @@ const ionixProvider: PaymentProvider = {
     const order = await createIonixCheckout({
       orderId: req.orderId,
       amount: req.amount,
-      title: `Pedido ${req.orderId}`,
-      description: req.description,
+      title: req.storeName ? `${req.storeName} · Pedido ${req.orderId}` : `Pedido ${req.orderId}`,
+      description: req.items?.length ? req.items.map((i) => `${i.name} × ${i.qty}`).join(" · ") : req.description,
       customer: { name: req.customer.name, email: req.customer.email },
       successUrl: `${siteUrl()}/checkout/exito?orden=${req.orderId}`,
       failureUrl: `${siteUrl()}/carrito?pago=rechazado`,
     });
-    return { redirectUrl: order.url };
+    return { redirectUrl: order.url, ref: `ionix-${order.order_id}` };
   },
 };
 

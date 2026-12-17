@@ -3,7 +3,7 @@ import { findVariant, decrementStock, releaseStock, reserveStock } from "@/lib/c
 import { getSettings } from "@/lib/settings";
 import { cardProviderName, getPaymentProvider } from "@/lib/payments";
 import { isValidRut } from "@/lib/rut";
-import { createOrder, markFailed, markPaid, newOrderId, setStockHeld, type OrderItem } from "@/lib/orders";
+import { createOrderUnique, markFailed, markPaid, setPaymentRef, setStockHeld, type OrderItem } from "@/lib/orders";
 import { sendOrderEmails, sendTransferEmails } from "@/lib/email";
 import { applyCoupon, redeemCoupon, releaseCoupon } from "@/lib/coupons";
 import { activeCouriers, cleanOrderPrefix, courierCost, hasBankData } from "@/lib/config";
@@ -123,8 +123,7 @@ export async function POST(req: Request) {
 
   let order;
   try {
-    order = await createOrder({
-      id: newOrderId(cleanOrderPrefix(settings.orderPrefix)),
+    order = await createOrderUnique(cleanOrderPrefix(settings.orderPrefix), {
       customer: {
         name,
         email,
@@ -162,12 +161,15 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { redirectUrl } = await getPaymentProvider().createPayment({
+    const { redirectUrl, ref } = await getPaymentProvider().createPayment({
       orderId: order.id,
       amount: order.total,
       description: `Pedido ${order.id} · ${settings.name}`,
+      storeName: settings.name,
+      items: order.items.map((i) => ({ name: i.name, qty: i.qty })),
       customer: { name: order.customer.name, email: order.customer.email, rut: order.customer.rut },
     });
+    if (ref) await setPaymentRef(order.id, ref);
 
     // En modo de prueba no hay pasarela que avise: se confirma el pago aquí mismo.
     if (cardProviderName() === "mock") {

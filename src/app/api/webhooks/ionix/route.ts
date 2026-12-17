@@ -1,66 +1,54 @@
 import { NextResponse } from "next/server";
-import { getOrder, markFailed, markPaid } from "@/lib/orders";
-import { sendOrderEmails } from "@/lib/email";
-import { getSettings } from "@/lib/settings";
-import { decrementStock } from "@/lib/catalog";
+import { getOrder } from "@/lib/orders";
 import { tooManyRequests } from "@/lib/rate-limit";
 import { getIonixOrder, verifyIonixWebhook } from "@/lib/ionix";
+import { applyIonixStatus } from "@/lib/ionix-status";
 
 // Aviso de Ionix Payments cuando cambia el estado de una orden (type order.status: PENDING, PAID, CANCELED;
 // order.refund: REFUNDED). Llega como JSON con "signature" en el cuerpo. Se reintenta hasta 5 veces si no
-// respondemos 200, así que todo aquí es idempotente (markPaid solo actúa sobre pedidos pendientes o fallidos).
-// Si la firma no valida (o no viene), no se confía en el aviso: se consulta la orden en la API de Ionix.
+// respondemos 200, así que todo aquí es idempotente. Si la firma no valida (o no viene), no se confía en el aviso:
+// se consulta la orden en la API de Ionix. Los datos pueden venir en la raíz o dentro de "data".
 
-type Notice = { type?: string; status?: string; order_id?: string | number; commerce_order?: string; amount?: number; currency?: { code?: string }; signature?: string };
+type Notice = { type?: string; status?: string; order_id?: string | number; id?: string | number; commerce_order?: string; amount?: number; currency?: { code?: string } | string; signature?: string };
+
+const code = (c: Notice["currency"]) => (typeof c === "string" ? c : c?.code);
 
 export async function POST(req: Request) {
   if (tooManyRequests(req, "webhook-ionix", 120, 60_000)) return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });
-  let notice: Notice;
+  let body: Notice & { data?: Notice };
   try {
-    notice = (await req.json()) as Notice;
+    body = (await req.json()) as Notice & { data?: Notice };
   } catch {
+    console.warn("Aviso de Ionix con cuerpo no JSON");
     return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
   }
-  if (!notice.order_id || !notice.commerce_order) return NextResponse.json({ ok: true, ignored: "sin pedido" });
+  const notice: Notice = body.data && typeof body.data === "object" ? { ...body.data, type: body.type ?? body.data.type } : body;
+  const ionixId = notice.order_id ?? notice.id;
+  console.log(`Aviso de Ionix: type=${notice.type} status=${notice.status} orden=${ionixId} pedido=${notice.commerce_order} firma=${body.signature ? "sí" : "no"}`);
+  if (!ionixId) return NextResponse.json({ ok: true, ignored: "sin orden" });
 
-  let status = String(notice.status ?? "").toUpperCase();
-  let amount = notice.amount;
-  let currency = notice.currency?.code;
+  let state = { status: notice.status, amount: notice.amount, currency: code(notice.currency) };
+  let commerceOrder = notice.commerce_order;
   try {
-    if (!verifyIonixWebhook(notice as Record<string, unknown>)) {
-      const real = await getIonixOrder(notice.order_id);
-      if (real.commerce_order && real.commerce_order !== notice.commerce_order) {
+    if (!verifyIonixWebhook(body as Record<string, unknown>)) {
+      const real = await getIonixOrder(ionixId);
+      if (commerceOrder && real.commerce_order && real.commerce_order !== commerceOrder) {
         return NextResponse.json({ error: "La orden no corresponde al pedido" }, { status: 409 });
       }
-      status = String(real.status ?? "").toUpperCase();
-      amount = real.amount;
-      currency = real.currency?.code;
+      commerceOrder = real.commerce_order ?? commerceOrder;
+      state = { status: real.status, amount: real.amount, currency: real.currency?.code };
     }
   } catch (err) {
     console.error("No se pudo verificar el aviso de Ionix:", err);
     return NextResponse.json({ error: "No se pudo verificar el aviso" }, { status: 502 }); // Ionix reintenta
   }
 
-  const order = await getOrder(notice.commerce_order);
+  const order = commerceOrder ? await getOrder(commerceOrder) : null;
   if (!order) return NextResponse.json({ ok: true, ignored: "pedido no encontrado" });
-  const ref = `ionix-${notice.order_id}`;
-
-  if (notice.type === "order.status" && status === "PAID") {
-    const amountOk = amount != null && Math.round(Number(amount)) === order.total;
-    const currencyOk = !currency || currency.toUpperCase() === "CLP";
-    if (!amountOk || !currencyOk) {
-      console.error(`Ionix ${notice.order_id} no coincide con el pedido ${order.id}: ${amount} ${currency} vs ${order.total} CLP`);
-      return NextResponse.json({ ok: true, ignored: "monto o moneda distintos" });
-    }
-    const paid = await markPaid(order.id, ref);
-    if (paid) {
-      await decrementStock(paid.items);
-      await sendOrderEmails(paid, await getSettings());
-    }
-  } else if (notice.type === "order.status" && status === "CANCELED") {
-    await markFailed(order.id, ref); // solo afecta pedidos aún pendientes; el cliente puede volver a intentar
-  } else if (status === "REFUNDED") {
-    console.warn(`Ionix avisó reembolso de la orden ${notice.order_id} (pedido ${order.id}); revísalo en el panel.`);
+  if (notice.type && notice.type !== "order.status" && String(state.status).toUpperCase() !== "REFUNDED") {
+    return NextResponse.json({ ok: true, ignored: notice.type });
   }
-  return NextResponse.json({ ok: true, status });
+  const result = await applyIonixStatus(order, ionixId, state);
+  console.log(`Aviso de Ionix aplicado al pedido ${order.id}: ${result}`);
+  return NextResponse.json({ ok: true, status: String(state.status ?? "").toUpperCase() });
 }
