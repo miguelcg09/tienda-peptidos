@@ -43,9 +43,12 @@ const icons: Record<Category, ReactNode> = {
 
 // "Encuentra por categoría": un acceso por línea de investigación con su ícono grande,
 // en el mismo color de categoría que usan las tarjetas de producto.
-// Las que aún no tienen productos se muestran como "Próximamente", sin enlace.
+// Solo se muestran las categorías que tienen productos publicados.
 export function HomeCategories({ products, textos }: { products: Product[]; textos?: Textos }) {
   const count = (c: Category) => products.filter((p) => p.category === c).length;
+  const shown = categories.filter((c) => count(c) > 0);
+  if (!shown.length) return null;
+  const cols = ["", "lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4", "lg:grid-cols-5"][shown.length];
   return (
     <section id="categorias" aria-labelledby="titulo-categorias" className="scroll-mt-4">
       <div className="mx-auto max-w-[1280px] px-4 pt-20 md:px-12 md:pt-24">
@@ -58,8 +61,8 @@ export function HomeCategories({ products, textos }: { products: Product[]; text
           </div>
           <Link href="/productos" className="inline-flex min-h-11 items-center text-sm font-medium u-link">Ver todos los productos</Link>
         </div>
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5" data-testid="categorias-portada">
-          {categories.map((c, i) => {
+        <ul className={`mt-10 grid grid-cols-2 gap-3 sm:gap-4 ${cols}`} data-testid="categorias-portada">
+          {shown.map((c, i) => {
             const n = count(c);
             const name = catLabel(textos, c);
             const inner = (
@@ -70,18 +73,14 @@ export function HomeCategories({ products, textos }: { products: Product[]; text
                   </svg>
                 </span>
                 <span className="text-lg font-semibold leading-tight tracking-tight">{name}</span>
-                <span className="text-sm text-muted">{n ? `${n} ${n === 1 ? "producto" : "productos"}` : "Próximamente"}</span>
-                {n > 0 && <span aria-hidden="true" className="mt-auto pt-1 text-sm font-semibold text-accent">Ver →</span>}
+                <span className="text-sm text-muted">{n} {n === 1 ? "producto" : "productos"}</span>
+                <span aria-hidden="true" className="mt-auto pt-1 text-sm font-semibold text-accent">Ver →</span>
               </>
             );
             const box = "group flex h-full flex-col items-center gap-3 rounded-card border-2 border-b-4 border-b-[var(--cat)] bg-surface px-3 pb-5 pt-6 text-center sm:px-5 sm:pt-7";
             return (
-              <li key={c} data-reveal={i} style={{ "--cat": categoryMeta[c].color } as CSSProperties} className={i === categories.length - 1 ? "col-span-2 lg:col-span-1" : ""}>
-                {n > 0 ? (
-                  <Link href={`/categoria/${c}`} className={`${box} transition-colors hover:border-fg/40`}>{inner}</Link>
-                ) : (
-                  <div className={`${box} border-dashed bg-surface-2`}>{inner}</div>
-                )}
+              <li key={c} data-reveal={i} style={{ "--cat": categoryMeta[c].color } as CSSProperties} className={shown.length % 2 === 1 && i === shown.length - 1 ? "col-span-2 lg:col-span-1" : ""}>
+                <Link href={`/categoria/${c}`} className={`${box} transition-colors hover:border-fg/40`}>{inner}</Link>
               </li>
             );
           })}
