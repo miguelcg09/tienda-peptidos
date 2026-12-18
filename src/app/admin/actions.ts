@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { categories, formatCLP, slugify, toCategory, type Product, type Variant } from "@/lib/products";
-import { decrementStock, deleteProduct, getProduct, releaseStock, setProductVisible, setVariants, upsertProduct } from "@/lib/catalog";
+import { decrementStock, deleteProduct, getProduct, moveVariant, releaseStock, setProductVisible, setVariants, upsertProduct } from "@/lib/catalog";
 import { deleteOrder, getOrder, markPaid, markShipped, setOrderNote } from "@/lib/orders";
 import { getSettings, saveSettings } from "@/lib/settings";
 import { cleanOrderPrefix, courierSlots, defaultSettings } from "@/lib/config";
@@ -51,6 +51,33 @@ async function resolveImage(form: FormData, slug: string, current?: string) {
   }
   if (form.get("quitarImagen") === "on") return undefined;
   return str(form, "imageUrl") || current;
+}
+
+// Separa una presentación en un producto propio: copia todos los datos de la ficha (descripción, foto, CAS, etc.)
+// con el nombre nuevo y le traspasa esa presentación tal cual (precio, stock y foto). El producto original queda
+// con las demás presentaciones.
+export async function splitVariant(form: FormData) {
+  const actor = await requireAdmin();
+  const slug = str(form, "slug");
+  const variantId = str(form, "variantId");
+  const name = str(form, "newName");
+  const product = await getProduct(slug, { includeHidden: true });
+  const variant = product?.variants.find((v) => v.id === variantId);
+  if (!product || !variant || product.variants.length < 2 || !name) redirect(`/admin/productos/${encodeURIComponent(slug)}?separar=error`);
+  const newSlug = slugify(name);
+  if (!newSlug || (await getProduct(newSlug, { includeHidden: true }))) {
+    redirect(`/admin/productos/${encodeURIComponent(slug)}?separar=existe&slug=${encodeURIComponent(newSlug)}`);
+  }
+  const { variants: _v, ...base } = product;
+  await upsertProduct({ ...base, slug: newSlug, name, featured: false, imageUrl: variant.imageUrl ?? base.imageUrl, sort: base.sort + 1 });
+  await moveVariant(variant.id, newSlug);
+  await logAudit(actor, "producto.separar", {
+    entity: "producto",
+    entityId: newSlug,
+    summary: `Separó «${variant.label}» de «${product.name}» en el producto nuevo «${name}»`,
+  });
+  refreshStore();
+  redirect(`/admin/productos/${encodeURIComponent(newSlug)}?separado=1`);
 }
 
 export async function saveProduct(form: FormData) {

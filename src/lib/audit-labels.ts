@@ -5,6 +5,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "ingreso.fallido": "Intento de ingreso fallido",
   "producto.crear": "Creó un producto",
   "producto.editar": "Editó un producto",
+  "producto.separar": "Separó una presentación en otro producto",
   "producto.visibilidad": "Mostró u ocultó un producto",
   "producto.borrar": "Borró un producto",
   "pedido.confirmar_pago": "Confirmó un pago por transferencia",

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getProduct } from "@/lib/catalog";
 import { categories, type Product } from "@/lib/products";
 import { ProductImage } from "@/components/ProductImage";
-import { saveProduct } from "../../actions";
+import { saveProduct, splitVariant } from "../../actions";
 import { requirePage } from "@/lib/admin";
 import { getSettings } from "@/lib/settings";
 import { catLabel } from "@/lib/copy";
@@ -25,11 +25,11 @@ const empty: Product = {
   sort: 99,
 };
 
-export default async function EditarProducto({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ error?: string; slug?: string }> }) {
+export default async function EditarProducto({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ error?: string; slug?: string; separar?: string; separado?: string }> }) {
   await requirePage();
   const { textos } = await getSettings();
   const { slug } = await params;
-  const { error, slug: clash } = await searchParams;
+  const { error, slug: clash, separar, separado } = await searchParams;
   const isNew = slug === "nuevo";
   const product = isNew ? empty : await getProduct(slug, { includeHidden: true });
   if (!product) notFound();
@@ -42,6 +42,17 @@ export default async function EditarProducto({ params, searchParams }: { params:
       {isNew && error === "existe" && clash && (
         <p role="alert" className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">
           No se guardó: ya existe un producto con la dirección «{clash}». Cambia el nombre, o <Link href={`/admin/productos/${clash}`} className="font-medium underline">edita el que ya existe</Link>.
+        </p>
+      )}
+
+      {separado && (
+        <p role="status" className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm">
+          Listo: este es el producto nuevo, con la misma ficha y la presentación que separaste. Revisa el nombre, la descripción y el orden, y guarda.
+        </p>
+      )}
+      {separar && (
+        <p role="alert" className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">
+          {separar === "existe" ? `No se separó: ya existe un producto con la dirección «${clash ?? ""}». Usa otro nombre.` : "No se separó: elige la presentación y escribe el nombre del producto nuevo."}
         </p>
       )}
 
@@ -140,6 +151,25 @@ export default async function EditarProducto({ params, searchParams }: { params:
           <a href="/admin/productos" className="btn-ghost">Cancelar</a>
         </div>
       </form>
+
+      {!isNew && product.variants.length > 1 && (
+        <form action={splitVariant} data-testid="separar" className="mt-10 space-y-3 rounded-2xl border-2 p-4">
+          <h2 className="font-semibold">Separar una presentación en su propio producto</h2>
+          <p className="text-xs text-muted">
+            Crea un producto nuevo con la misma ficha (descripción, foto, CAS, reconstitución…) y le pasa esa presentación con su precio y stock. Este producto se queda con las demás. Guarda antes los cambios de arriba.
+          </p>
+          <input type="hidden" name="slug" value={product.slug} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-sm">Presentación que se separa
+              <select name="variantId" required className="field">
+                {product.variants.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">Nombre del producto nuevo<input name="newName" required placeholder={`${product.name} …`} className="field" /></label>
+          </div>
+          <button className="btn-ghost text-sm">Separar en un producto nuevo</button>
+        </form>
+      )}
     </div>
   );
 }

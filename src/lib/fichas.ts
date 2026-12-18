@@ -13,4 +13,11 @@ const conFicha = new Set([
   "agua-bacteriostatica",
 ]);
 
-export const fichaPdf = (slug: string) => (conFicha.has(slug) ? `/fichas/peplabs-ficha-${slug}.pdf` : null);
+// Un producto separado de otro (p. ej. Retatrutide 20 mg con nombre propio) tiene otra dirección pero el mismo
+// número CAS: usa la ficha del producto original.
+const porCas: Record<string, string> = { "2381089-83-2": "retatrutide" };
+
+export const fichaPdf = (slug: string, cas?: string | null) => {
+  const base = conFicha.has(slug) ? slug : cas ? porCas[cas.trim()] : undefined;
+  return base ? `/fichas/peplabs-ficha-${base}.pdf` : null;
+};

@@ -196,6 +196,11 @@ export async function setVariants(slug: string, variants: Variant[]) {
   }
 }
 
+// Pasa una presentación (con su stock, precio y foto) a otro producto, conservando su id para que los carritos sigan válidos.
+export async function moveVariant(variantId: string, toSlug: string) {
+  await query("UPDATE variants SET product_slug = $2, sort = 0 WHERE id = $1", [variantId, toSlug]);
+}
+
 export async function setProductVisible(slug: string, visible: boolean) {
   await query("UPDATE products SET visible = $2 WHERE slug = $1", [slug, visible]);
 }
