@@ -8,12 +8,14 @@ import { refreshPendingIonix } from "@/lib/ionix-status";
 
 export const dynamic = "force-dynamic";
 
+// Color y emoji por estado (solo en el panel interno).
 const tone: Record<string, string> = {
-  pagado: "bg-accent/15 text-accent",
-  despachado: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  pendiente: "bg-amber-400/15 text-amber-700 dark:text-amber-300",
-  fallido: "bg-red-500/15 text-red-600 dark:text-red-300",
+  pagado: "bg-blue-600 text-white",
+  despachado: "bg-green-600 text-white",
+  pendiente: "bg-amber-100 text-amber-900",
+  fallido: "bg-red-100 text-red-800 ring-1 ring-red-300",
 };
+const emoji: Record<string, string> = { pagado: "💳", despachado: "🚚", pendiente: "⏳", fallido: "❌" };
 
 // Enlace de WhatsApp al teléfono del cliente (números chilenos de 9 dígitos sin código de país → +56).
 function customerWa(phone: string, text: string) {
@@ -62,7 +64,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
               <details className="min-w-0 grow rounded-2xl border bg-surface">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4 text-sm">
                   <span className="font-mono font-semibold">{o.id}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tone[o.status]}`}>{o.status}</span>
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[o.status]}`}><span aria-hidden="true">{emoji[o.status]}</span>{o.status}</span>
                   {o.paymentMethod === "transferencia" && <span className="text-xs text-muted">transferencia</span>}
                   <span className="text-muted">{fmtDate(o.createdAt)}</span>
                   <span className="grow">{o.customer.name}</span>
