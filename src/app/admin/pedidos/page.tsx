@@ -3,6 +3,7 @@ import { formatCLP } from "@/lib/products";
 import { confirmTransfer, remindTransfer, removeOrder, saveOrderNote, shipOrder } from "../actions";
 import { ConfirmButton } from "../ConfirmButton";
 import { requirePage } from "@/lib/admin";
+import { refreshPendingIonix } from "@/lib/ionix-status";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,9 @@ function customerWa(phone: string, text: string) {
 export default async function Pedidos({ searchParams }: { searchParams: Promise<{ recordatorio?: string; orden?: string }> }) {
   await requirePage();
   const { recordatorio, orden } = await searchParams;
-  const orders = await listOrders(200);
+  let orders = await listOrders(200);
+  // Cobros con tarjeta que quedaron pendientes: se pregunta a Ionix antes de mostrar la lista.
+  if (await refreshPendingIonix(orders)) orders = await listOrders(200);
   const fmtDate = (iso: string) => new Date(iso).toLocaleString("es-CL", { timeZone: "America/Santiago" });
 
   return (
