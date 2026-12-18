@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { categories, type Category, type Product } from "@/lib/products";
+import type { CSSProperties, ReactNode } from "react";
+import { categories, categoryMeta, type Category, type Product } from "@/lib/products";
 import { catLabel, type Textos } from "@/lib/copy";
 
 // Íconos de línea propios por categoría (sin moléculas ni hexágonos, por la regla de marca).
@@ -41,7 +41,8 @@ const icons: Record<Category, ReactNode> = {
   ),
 };
 
-// "Encuentra por categoría": un acceso por línea de investigación con su ícono grande.
+// "Encuentra por categoría": un acceso por línea de investigación con su ícono grande,
+// en el mismo color de categoría que usan las tarjetas de producto.
 // Las que aún no tienen productos se muestran como "Próximamente", sin enlace.
 export function HomeCategories({ products, textos }: { products: Product[]; textos?: Textos }) {
   const count = (c: Category) => products.filter((p) => p.category === c).length;
@@ -63,7 +64,7 @@ export function HomeCategories({ products, textos }: { products: Product[]; text
             const name = catLabel(textos, c);
             const inner = (
               <>
-                <span aria-hidden="true" className="grid size-[4.75rem] place-items-center rounded-full border-2 border-signal bg-signal/12 text-accent transition-transform duration-200 group-hover:scale-105 sm:size-24 motion-reduce:transition-none">
+                <span aria-hidden="true" className="grid size-[4.75rem] place-items-center rounded-full border-2 border-[var(--cat)] bg-[color-mix(in_oklab,var(--cat)_28%,white)] text-fg transition-transform duration-200 group-hover:scale-105 sm:size-24 motion-reduce:transition-none">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="size-10 sm:size-12">
                     {icons[c]}
                   </svg>
@@ -73,9 +74,9 @@ export function HomeCategories({ products, textos }: { products: Product[]; text
                 {n > 0 && <span aria-hidden="true" className="mt-auto pt-1 text-sm font-semibold text-accent">Ver →</span>}
               </>
             );
-            const box = "group flex h-full flex-col items-center gap-3 rounded-card border-2 bg-surface px-3 pb-5 pt-6 text-center sm:px-5 sm:pt-7";
+            const box = "group flex h-full flex-col items-center gap-3 rounded-card border-2 border-b-4 border-b-[var(--cat)] bg-surface px-3 pb-5 pt-6 text-center sm:px-5 sm:pt-7";
             return (
-              <li key={c} data-reveal={i} className={i === categories.length - 1 ? "col-span-2 lg:col-span-1" : ""}>
+              <li key={c} data-reveal={i} style={{ "--cat": categoryMeta[c].color } as CSSProperties} className={i === categories.length - 1 ? "col-span-2 lg:col-span-1" : ""}>
                 {n > 0 ? (
                   <Link href={`/categoria/${c}`} className={`${box} transition-colors hover:border-fg/40`}>{inner}</Link>
                 ) : (
