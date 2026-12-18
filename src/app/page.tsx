@@ -5,6 +5,7 @@ import { CatalogTabs } from "@/components/CatalogTabs";
 import { HomeHero, type HeroItem } from "@/components/HomeHero";
 import { Ticker } from "@/components/Ticker";
 import { ProductCard } from "@/components/ProductCard";
+import { HomeCategories } from "@/components/HomeCategories";
 import { ProductImage } from "@/components/ProductImage";
 import { Stars } from "@/components/Stars";
 import { catLabel, faqsFrom, tx } from "@/lib/copy";
@@ -126,6 +127,8 @@ export default async function Home() {
           ))}
         </ul>
       </section>
+
+      <HomeCategories products={products} textos={settings.textos} />
 
       {/* La colección: todas las piezas juntas */}
       <section id="coleccion" aria-labelledby="titulo-coleccion" className="scroll-mt-4">
