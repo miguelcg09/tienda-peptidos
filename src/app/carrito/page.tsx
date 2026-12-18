@@ -25,6 +25,7 @@ export default function Carrito() {
   if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center">
+        {rejected && <RejectedNotice empty />}
         <h1 className="t-page">Tu carrito está vacío</h1>
         <Link href="/productos" className="btn-primary mt-6">
           Ver productos
@@ -37,11 +38,7 @@ export default function Carrito() {
     <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0">
         <h1 className="t-page">Carrito</h1>
-        {rejected && (
-          <p role="alert" className="mt-4 rounded-card border-2 border-fg px-4 py-3 text-sm">
-            El pago no se completó y no se hizo ningún cargo. Tu carrito sigue aquí: puedes intentarlo de nuevo o elegir transferencia.
-          </p>
-        )}
+        {rejected && <RejectedNotice />}
         <ul className="mt-6 divide-y-2 rounded-card border">
           {lines.map((line) => {
             const found = find(line.variantId);
@@ -87,6 +84,22 @@ export default function Carrito() {
           </Link>
         )}
       </aside>
+    </div>
+  );
+}
+
+// Aviso cuando la pasarela devuelve al cliente sin pago (rechazado o anulado).
+// Se muestra también con el carrito vacío: si el cliente vuelve en otro navegador o
+// el carrito se borró, igual debe saber que no se le cobró.
+function RejectedNotice({ empty = false }: { empty?: boolean }) {
+  return (
+    <div role="alert" className={`${empty ? "mx-auto mb-8 max-w-xl text-left" : "mt-4"} rounded-card border-2 border-red-600 bg-red-50 px-4 py-3 text-sm text-red-900`}>
+      <p className="font-semibold">El pago no se completó</p>
+      <p className="mt-1">
+        {empty
+          ? "No se hizo ningún cargo a tu tarjeta. Puedes volver a agregar los productos e intentarlo de nuevo, o elegir transferencia."
+          : "No se hizo ningún cargo a tu tarjeta. Tu carrito sigue aquí: puedes intentarlo de nuevo o elegir transferencia."}
+      </p>
     </div>
   );
 }
