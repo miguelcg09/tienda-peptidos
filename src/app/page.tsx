@@ -182,7 +182,7 @@ export default async function Home() {
       )}
 
       {/* Después de comprar: qué pasa tras el pago */}
-      <section id="despacho" data-field aria-labelledby="titulo-despacho" className="scroll-mt-4 border-y-2 bg-surface text-ink-fg">
+      <section id="despacho" data-field aria-labelledby="titulo-despacho" className="band-azul scroll-mt-4 border-y-2">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-4 py-24 md:px-12 md:py-28">
           <div className="flex flex-col gap-6">
             <p className="eyebrow !text-ink-muted">{t("inicio.pasos.antetitulo")}</p>

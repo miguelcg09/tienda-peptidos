@@ -80,7 +80,7 @@ export function HomeCategories({ products, textos }: { products: Product[]; text
                 {n > 0 ? (
                   <Link href={`/categoria/${c}`} className={`${box} transition-colors hover:border-fg/40`}>{inner}</Link>
                 ) : (
-                  <div className={`${box} opacity-70`}>{inner}</div>
+                  <div className={`${box} border-dashed bg-surface-2`}>{inner}</div>
                 )}
               </li>
             );
