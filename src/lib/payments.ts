@@ -82,7 +82,7 @@ const ionixProvider: PaymentProvider = {
       description: req.items?.length ? req.items.map((i) => `${i.name} × ${i.qty}`).join(" · ") : req.description,
       customer: { name: req.customer.name, email: req.customer.email },
       successUrl: `${siteUrl()}/checkout/exito?orden=${req.orderId}`,
-      failureUrl: `${siteUrl()}/carrito?pago=rechazado`,
+      failureUrl: `${siteUrl()}/carrito?pago=rechazado&orden=${req.orderId}`,
     });
     return { redirectUrl: order.url, ref: `ionix-${order.order_id}` };
   },

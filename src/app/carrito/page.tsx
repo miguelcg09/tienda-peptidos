@@ -5,6 +5,7 @@ import { UseNotice } from "@/components/UseNotice";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/CartProvider";
+import { whatsappLink } from "@/lib/whatsapp";
 import { formatCLP } from "@/lib/products";
 import { ProductImage } from "@/components/ProductImage";
 import { WaterUpsell } from "@/components/WaterUpsell";
@@ -18,14 +19,17 @@ export default function Carrito() {
   const range = shippingRange(settings, regiones);
   const varies = shipping > 0 && range.min !== range.max;
   // La pasarela devuelve aquí al cliente cuando el pago no se completó (?pago=rechazado).
-  const [rejected, setRejected] = useState(false);
-  useEffect(() => setRejected(new URLSearchParams(window.location.search).get("pago") === "rechazado"), []);
+  const [rejected, setRejected] = useState<{ order: string } | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("pago") === "rechazado") setRejected({ order: (q.get("orden") ?? "").replace(/[^A-Z0-9-]/gi, "").slice(0, 40) });
+  }, []);
 
   if (!ready) return <div className="mx-auto max-w-3xl px-4 py-24 text-center text-muted" role="status">Cargando tu carrito…</div>;
   if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center">
-        {rejected && <RejectedNotice empty />}
+        {rejected && <RejectedNotice order={rejected.order} whatsapp={settings.whatsapp} empty />}
         <h1 className="t-page">Tu carrito está vacío</h1>
         <Link href="/productos" className="btn-primary mt-6">
           Ver productos
@@ -38,7 +42,7 @@ export default function Carrito() {
     <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0">
         <h1 className="t-page">Carrito</h1>
-        {rejected && <RejectedNotice />}
+        {rejected && <RejectedNotice order={rejected.order} whatsapp={settings.whatsapp} />}
         <ul className="mt-6 divide-y-2 rounded-card border">
           {lines.map((line) => {
             const found = find(line.variantId);
@@ -91,15 +95,41 @@ export default function Carrito() {
 // Aviso cuando la pasarela devuelve al cliente sin pago (rechazado o anulado).
 // Se muestra también con el carrito vacío: si el cliente vuelve en otro navegador o
 // el carrito se borró, igual debe saber que no se le cobró.
-function RejectedNotice({ empty = false }: { empty?: boolean }) {
+function RejectedNotice({ order, whatsapp, empty = false }: { order: string; whatsapp: string; empty?: boolean }) {
+  const wa = whatsappLink(whatsapp, order ? `Hola, tuve un problema al pagar el pedido ${order}.` : "Hola, tuve un problema al pagar con tarjeta.");
+  const causes = ["Fondos o cupo insuficiente", "Datos de la tarjeta o clave del banco incorrectos", "Cancelaste el pago o pasó el tiempo límite"];
   return (
-    <div role="alert" className={`${empty ? "mx-auto mb-8 max-w-xl text-left" : "mt-4"} rounded-card border-2 border-red-600 bg-red-50 px-4 py-3 text-sm text-red-900`}>
-      <p className="font-semibold">El pago no se completó</p>
-      <p className="mt-1">
-        {empty
-          ? "No se hizo ningún cargo a tu tarjeta. Puedes volver a agregar los productos e intentarlo de nuevo, o elegir transferencia."
-          : "No se hizo ningún cargo a tu tarjeta. Tu carrito sigue aquí: puedes intentarlo de nuevo o elegir transferencia."}
-      </p>
-    </div>
+    <section role="alert" aria-labelledby="pago-titulo" className={`animate-fade overflow-hidden rounded-card border-2 border-red-200 bg-surface text-left ${empty ? "mx-auto mb-10 max-w-xl" : "mt-5"}`}>
+      <div className="flex items-center gap-4 bg-red-50 px-5 py-5 md:px-6">
+        <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-red-600 text-white">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </span>
+        <div className="min-w-0">
+          {order && <p className="font-mono text-xs uppercase tracking-[0.14em] text-red-800/70">Pedido <span className="break-all font-bold">{order}</span></p>}
+          <h2 id="pago-titulo" className="t-h2 mt-0.5 text-red-900">Tu pago no se completó</h2>
+        </div>
+      </div>
+      <div className="px-5 py-5 md:px-6">
+        <p className="flex items-start gap-2 text-[15px] font-semibold text-fg">
+          <svg aria-hidden="true" className="mt-0.5 shrink-0 text-accent" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+          No se hizo ningún cargo a tu tarjeta.
+        </p>
+        <p className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-muted">Causas frecuentes</p>
+        <ul className="mt-2 space-y-1.5 text-sm text-muted">
+          {causes.map((c) => (
+            <li key={c} className="flex items-start gap-2"><span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted/60" />{c}</li>
+          ))}
+        </ul>
+        <div className="mt-5 grid gap-2 sm:grid-cols-2">
+          <Link href={empty ? "/productos" : "/checkout"} className="btn-primary text-sm">{empty ? "Volver a la tienda" : "Intentar de nuevo"}</Link>
+          {wa ? (
+            <a href={wa} target="_blank" rel="noreferrer" className="btn-ghost text-sm">Ayuda por WhatsApp</a>
+          ) : (
+            <Link href="/checkout" className="btn-ghost text-sm">Pagar por transferencia</Link>
+          )}
+        </div>
+        <p className="mt-3 text-xs text-muted">{empty ? "Vuelve a agregar los productos y elige otra tarjeta o transferencia." : "Tu carrito sigue aquí. Puedes probar con otra tarjeta o elegir transferencia."}</p>
+      </div>
+    </section>
   );
 }
