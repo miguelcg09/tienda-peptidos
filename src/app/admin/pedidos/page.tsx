@@ -1,6 +1,7 @@
-import { listOrders } from "@/lib/orders";
+import { listOrders, orderIsSale } from "@/lib/orders";
+import { SelectAll } from "./SelectAll";
 import { formatCLP } from "@/lib/products";
-import { confirmTransfer, remindTransfer, removeOrder, saveOrderNote, shipOrder } from "../actions";
+import { confirmTransfer, remindTransfer, removeOrder, removeOrders, saveOrderNote, shipOrder } from "../actions";
 import { ConfirmButton } from "../ConfirmButton";
 import { requirePage } from "@/lib/admin";
 import { refreshPendingIonix } from "@/lib/ionix-status";
@@ -22,9 +23,9 @@ function customerWa(phone: string, text: string) {
   return d.length >= 10 ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : null;
 }
 
-export default async function Pedidos({ searchParams }: { searchParams: Promise<{ recordatorio?: string; orden?: string }> }) {
+export default async function Pedidos({ searchParams }: { searchParams: Promise<{ recordatorio?: string; orden?: string; eliminados?: string }> }) {
   await requirePage();
-  const { recordatorio, orden } = await searchParams;
+  const { recordatorio, orden, eliminados } = await searchParams;
   let orders = await listOrders(200);
   // Cobros con tarjeta que quedaron pendientes: se pregunta a Ionix antes de mostrar la lista.
   if (await refreshPendingIonix(orders)) orders = await listOrders(200);
@@ -36,14 +37,29 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
       <p className="mt-1 text-sm text-muted">{orders.length} pedidos, del más reciente al más antiguo.</p>
       {recordatorio === "ok" && <p role="status" className="mt-4 rounded-lg bg-accent/10 p-3 text-sm text-accent">Recordatorio enviado por correo{orden ? ` (pedido ${orden})` : ""}.</p>}
       {recordatorio === "error" && <p role="status" className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">No se pudo enviar el correo. Revisa que RESEND_API_KEY esté en Vercel, o escríbele por WhatsApp.</p>}
+      {eliminados && <p role="status" className="mt-4 rounded-lg bg-accent/10 p-3 text-sm text-accent">{eliminados === "1" ? "Se eliminó 1 pedido." : `Se eliminaron ${Number(eliminados) || 0} pedidos.`}</p>}
+      {orders.length > 0 && (
+        <form id="borrar-varios" action={removeOrders} className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border bg-surface px-5 py-3">
+          <SelectAll />
+          <span className="grow text-xs text-muted">Marca los pedidos a eliminar con la casilla de la izquierda.</span>
+          <ConfirmButton message="¿Eliminar los pedidos marcados? No se puede deshacer. Los pagados o despachados desaparecen de Ventas y Reportes y NO devuelven stock; las transferencias pendientes sí devuelven su stock reservado." className="inline-flex min-h-10 items-center rounded-lg border border-red-300 px-3 text-sm font-semibold text-red-700 hover:bg-red-50">
+            Eliminar marcados
+          </ConfirmButton>
+        </form>
+      )}
       {orders.length === 0 ? (
         <p className="mt-10 text-muted">Todavía no hay pedidos.</p>
       ) : (
         <div className="mt-8 space-y-3">
           {orders.map((o) => {
-            const deletable = o.paymentRef === "modo-prueba" || o.status === "pendiente" || o.status === "fallido";
+            const deletable = true;
+            const sale = orderIsSale(o);
             return (
-              <details key={o.id} className="rounded-2xl border bg-surface">
+              <div key={o.id} className="flex items-start gap-3">
+              <span className="flex h-[3.25rem] w-5 shrink-0 items-center justify-center">
+                {deletable && <input type="checkbox" name="ids" value={o.id} form="borrar-varios" aria-label={`Marcar pedido ${o.id}`} className="h-4 w-4" />}
+              </span>
+              <details className="min-w-0 grow rounded-2xl border bg-surface">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4 text-sm">
                   <span className="font-mono font-semibold">{o.id}</span>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tone[o.status]}`}>{o.status}</span>
@@ -137,7 +153,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                     {deletable && (
                       <ConfirmButton
                         formAction={removeOrder.bind(null, o.id)}
-                        message={o.status === "pendiente" && o.stockHeld ? `¿Anular el pedido ${o.id}? Se devuelve el stock reservado y el pedido se elimina.` : `¿Eliminar el pedido ${o.id}? No se puede deshacer.`}
+                        message={o.status === "pendiente" && o.stockHeld ? `¿Anular el pedido ${o.id}? Se devuelve el stock reservado y el pedido se elimina.` : sale ? `El pedido ${o.id} está ${o.status}. Si lo eliminas desaparece de Ventas y Reportes y NO devuelve stock. ¿Eliminarlo igual?` : `¿Eliminar el pedido ${o.id}? No se puede deshacer.`}
                         className="ml-auto inline-flex min-h-10 items-center px-3 text-sm text-red-700 hover:underline dark:text-red-300"
                       >
                         {o.status === "pendiente" && o.stockHeld ? "Anular pedido y liberar stock" : "Eliminar pedido"}
@@ -146,6 +162,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                   </form>
                 </div>
               </details>
+              </div>
             );
           })}
         </div>

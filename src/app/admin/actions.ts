@@ -185,22 +185,37 @@ export async function saveOrderNote(form: FormData) {
 }
 
 // Solo se pueden borrar pedidos de prueba o que nunca se pagaron.
-export async function removeOrder(id: string) {
-  const actor = await requireAdmin();
+async function removeOne(actor: Awaited<ReturnType<typeof requireAdmin>>, id: string) {
   const order = await getOrder(id);
-  if (!order) return;
-  const deletable = order.paymentRef === "modo-prueba" || order.status === "pendiente" || order.status === "fallido";
-  if (!deletable) throw new Error("Un pedido pagado no se puede borrar");
-  if (order.stockHeld && order.status === "pendiente") await releaseStock(order.items); // anular una transferencia devuelve el stock
-  await deleteOrder(id);
+  if (!order) return false;
   const released = order.stockHeld && order.status === "pendiente";
+  if (released) await releaseStock(order.items); // anular una transferencia devuelve el stock
+  await deleteOrder(id);
   await logAudit(actor, "pedido.anular", {
     entity: "pedido",
     entityId: id,
     summary: `${released ? "Anuló" : "Eliminó"} el pedido ${id} (${order.status}, ${formatCLP(order.total)})${released ? " y devolvió el stock" : ""}`,
     details: { estado: order.status, total: order.total, items: order.items },
   });
+  return true;
+}
+
+export async function removeOrder(id: string) {
+  const actor = await requireAdmin();
+  await removeOne(actor, id);
   revalidatePath("/admin/pedidos");
+}
+
+// Eliminar varios pedidos marcados en la lista (máximo 200 por vez).
+export async function removeOrders(form: FormData) {
+  const actor = await requireAdmin();
+  const ids = [...new Set(form.getAll("ids").map(String))].slice(0, 200);
+  let n = 0;
+  for (const id of ids) {
+    if (await removeOne(actor, id)) n++;
+  }
+  revalidatePath("/admin/pedidos");
+  redirect(`/admin/pedidos?eliminados=${n}`);
 }
 
 export async function saveSettingsAction(form: FormData) {

@@ -176,6 +176,12 @@ export async function setOrderNote(id: string, note: string) {
   await query(`UPDATE orders SET note = $2 WHERE id = $1`, [id, note || null]);
 }
 
+// Cualquier pedido se puede eliminar desde el panel (queda en la auditoría). Los pagados o despachados piden una
+// confirmación más fuerte porque desaparecen de ventas y reportes y no devuelven stock.
+export function orderIsSale(o: Pick<Order, "paymentRef" | "status">) {
+  return o.paymentRef !== "modo-prueba" && (o.status === "pagado" || o.status === "despachado");
+}
+
 export async function deleteOrder(id: string) {
   await query(`DELETE FROM orders WHERE id = $1`, [id]);
 }
