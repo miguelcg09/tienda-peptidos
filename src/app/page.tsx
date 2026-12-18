@@ -5,6 +5,7 @@ import { CatalogTabs } from "@/components/CatalogTabs";
 import { HomeHero, type HeroItem } from "@/components/HomeHero";
 import { Ticker } from "@/components/Ticker";
 import { ProductCard } from "@/components/ProductCard";
+import { HomeCategories } from "@/components/HomeCategories";
 import { ProductImage } from "@/components/ProductImage";
 import { Stars } from "@/components/Stars";
 import { catLabel, faqsFrom, tx } from "@/lib/copy";
@@ -127,6 +128,8 @@ export default async function Home() {
         </ul>
       </section>
 
+      <HomeCategories products={products} textos={settings.textos} />
+
       {/* La colección: todas las piezas juntas */}
       <section id="coleccion" aria-labelledby="titulo-coleccion" className="scroll-mt-4">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-14 px-4 py-24 md:px-12 md:py-28">
@@ -179,7 +182,7 @@ export default async function Home() {
       )}
 
       {/* Después de comprar: qué pasa tras el pago */}
-      <section id="despacho" data-field aria-labelledby="titulo-despacho" className="scroll-mt-4 border-y-2 bg-surface text-ink-fg">
+      <section id="despacho" data-field aria-labelledby="titulo-despacho" className="band-azul scroll-mt-4 border-y-2">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-4 py-24 md:px-12 md:py-28">
           <div className="flex flex-col gap-6">
             <p className="eyebrow !text-ink-muted">{t("inicio.pasos.antetitulo")}</p>

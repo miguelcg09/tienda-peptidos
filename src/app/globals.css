@@ -249,3 +249,14 @@ body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem
   background: #fff;
 }
 .leaflet-marker-draggable .map-pin span:active { cursor: grabbing; }
+
+/* Banda azul de la marca (sección "Qué pasa después de pagar"): fondo azul del logo, texto blanco y acción en cian. */
+.band-azul {
+  --ink: #1c2f6e; --ink-2: #243a84; --ink-line: rgb(255 255 255 / 0.2); --ink-fg: #ffffff; --ink-muted: #bcc6e4; --mark: #2bb3d9; --mark-fg: #0e0f0c;
+  --color-ink: var(--ink); --color-ink-2: var(--ink-2); --color-ink-line: var(--ink-line); --color-ink-fg: var(--ink-fg);
+  --color-ink-muted: var(--ink-muted); --color-mark: var(--mark); --color-mark-fg: var(--mark-fg);
+  background: var(--ink); color: var(--ink-fg); border-color: var(--ink);
+}
+.band-azul .btn-primary { background: var(--signal); color: #0e0f0c; }
+.band-azul .btn-primary:hover { background: color-mix(in oklab, var(--signal) 85%, #fff); }
+.band-azul :focus-visible { outline-color: #fff; }
