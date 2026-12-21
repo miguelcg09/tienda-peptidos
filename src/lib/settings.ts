@@ -14,8 +14,16 @@ export async function getSettings(): Promise<Settings> {
   // Decisión de la tienda (2026-12): los avisos dicen solo "no apto para consumo humano". Se limpia
   // el texto guardado antiguo ("humano o animal", "humano ni animal"); "modelos animales" no se toca.
   for (const k of ["disclaimer", "terminos", "envios", "privacidad"] as const) out[k] = withoutAnimal(out[k]);
+  // Cambio de marca (2026-12): lo guardado con la marca anterior se muestra como NeoPep CL. No escribe en la base:
+  // al guardar Ajustes o Textos en el panel queda grabado con el nombre nuevo.
+  for (const k of ["name", "tagline", "email", "legalName", "disclaimer", "terminos", "envios", "privacidad"] as const) out[k] = withNewBrand(out[k]);
+  out.textos = Object.fromEntries(Object.entries(out.textos ?? {}).map(([k, v]) => [k, typeof v === "string" ? withNewBrand(v) : v])) as Settings["textos"];
+  if (out.orderPrefix === "PLCL") out.orderPrefix = "NPCL";
   return out;
 }
+
+export const withNewBrand = (t: string) =>
+  typeof t !== "string" ? t : t.replace(/(?:www\.)?peplabschile\.com/gi, (m) => (m.toLowerCase().startsWith("www.") ? "www.neopepcl.com" : "neopepcl.com")).replace(/\bpep\s?labs(?:\s*(?:chile|cl))?\b/gi, "NeoPep CL");
 
 export const withoutAnimal = (t: string) => t.replace(/\bhumanos?\s+(?:o|ni|y\/o)\s+(?:para\s+uso\s+|para\s+)?animal(es)?\b/gi, (m) => m.match(/^humanos?/i)![0]);
 
