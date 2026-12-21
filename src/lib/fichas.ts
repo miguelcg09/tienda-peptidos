@@ -13,4 +13,4 @@ const conFicha = new Set([
   "agua-bacteriostatica",
 ]);
 
-export const fichaPdf = (slug: string) => (conFicha.has(slug) ? `/fichas/peplabs-ficha-${slug}.pdf` : null);
+export const fichaPdf = (slug: string) => (conFicha.has(slug) ? `/fichas/neopep-ficha-${slug}.pdf` : null);

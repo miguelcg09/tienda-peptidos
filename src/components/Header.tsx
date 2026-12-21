@@ -53,7 +53,7 @@ export function NavBar({ compact = false, navLabel = "Principal" }: { compact?: 
   return (
     <div className={`relative mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:gap-x-6 md:px-12 lg:flex-nowrap ${compact ? "py-3" : "py-5"}`}>
       <Link href="/" className="order-1 inline-flex shrink-0 items-center transition-opacity hover:opacity-80">
-        <Logo responsive className="h-8 w-auto sm:h-9 md:h-10" />
+        <Logo className="h-10 w-auto md:h-12" />
         <span className="sr-only">{settings.name}</span>
       </Link>
 

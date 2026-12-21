@@ -27,5 +27,5 @@ export async function GET(req: Request) {
     ["Fecha", "Persona", "Acción", "Detalle", "Referencia", "Cambios"],
     ...entries.map((e) => [stamp(e.at), e.actorName, actionLabel(e.action), e.summary, e.entityId, detailText(e.details)]),
   ];
-  return csvResponse(toCsv(rows), `helix-auditoria_${dayKey(new Date())}.csv`);
+  return csvResponse(toCsv(rows), `neopep-auditoria_${dayKey(new Date())}.csv`);
 }

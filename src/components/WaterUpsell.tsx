@@ -19,7 +19,7 @@ export function WaterUpsell({ where }: { where: "ficha" | "carrito" }) {
   if (where === "carrito" && (!hasPeptides || inCart)) return null;
 
   return (
-    <div className="rounded-card border-2 border-accent bg-[#e6f5fb] p-3" data-testid="agua-indispensable">
+    <div className="rounded-card border-2 border-accent bg-menta p-3" data-testid="agua-indispensable">
       <div className="flex items-center gap-3">
         <div className="grid h-14 w-11 shrink-0 place-items-center rounded-btn bg-surface p-1">
           <ProductImage product={water.product} variant={water.variant} className="h-full w-full" />

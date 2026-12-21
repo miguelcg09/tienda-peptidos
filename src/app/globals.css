@@ -16,9 +16,12 @@
   --color-lime: var(--badge);
   --color-tint: var(--tint);
   --color-on-accent: var(--on-accent);
-  --font-sans: var(--font-schibsted), system-ui, sans-serif;
-  --font-display: var(--font-schibsted), system-ui, sans-serif;
-  --font-mono: var(--font-fragment-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Inter para leer, formularios, tablas y botones; Montserrat para títulos. Los datos técnicos (mg, lote, etiquetas)
+     usan Inter con cifras tabulares: "font-mono" se conserva como nombre de rol, no como letra monoespaciada. */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-inter), system-ui, sans-serif;
+  --color-menta: var(--menta);
   --color-ok: var(--ok);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
@@ -60,38 +63,48 @@
 }
 
 :root {
-  /* Señal claro: blanco cálido, líneas finas negras y un color de acción. Solo claro, también con el sistema en oscuro. */
+  /* Identidad NeoPep CL. Todos los colores de la marca viven aquí (y en la paleta "vitrina" de src/lib/palettes.ts,
+     que el layout inyecta con los mismos valores). Solo claro, también con el sistema en oscuro. */
   color-scheme: light;
-  --bg: #f4f4f1;
-  --surface: #ffffff;
-  --surface-2: #ecece8;
-  --line: rgb(14 15 12 / 0.2);
-  --fg: #0e0f0c;
-  --muted: #5d625a;
-  --accent: #1c2f6e;
-  --accent-2: #1c2f6e;
-  --badge: #1c2f6e;
-  --tint: #0e0f0c;
+  --brand-petroleo: #0F4C5C;
+  --brand-aqua: #26C6C8;
+  --brand-menta: #D6F7EF;
+  --brand-grafito: #4B5563;
+  --brand-blanco: #FFFFFF;
+  --brand-gris: #F5F7F8;
+  --brand-negro: #111827;
+  --bg: var(--brand-blanco);
+  --surface: var(--brand-blanco);
+  --surface-2: var(--brand-gris);
+  --line: rgb(17 24 39 / 0.14);
+  --fg: var(--brand-negro);
+  --muted: var(--brand-grafito);
+  --accent: var(--brand-petroleo);
+  --accent-2: var(--brand-petroleo);
+  --badge: var(--brand-petroleo);
+  --tint: var(--brand-negro);
   --on-accent: #ffffff;
-  --glow: 28 47 110;
+  --glow: 15 76 92;
   /* Color de las barras de los gráficos del panel */
-  --series: #1c2f6e;
+  --series: var(--brand-petroleo);
   --grain: 0;
-  --btn-from: #1c2f6e;
-  --btn-to: #1c2f6e;
+  --btn-from: var(--brand-petroleo);
+  --btn-to: var(--brand-petroleo);
   --r-card: 0.25rem;
   --r-btn: 0.1875rem;
   /* Portada y bandas: el mismo fondo claro con su línea */
-  --ink: #f4f4f1;
-  --ink-2: #ffffff;
-  --ink-line: rgb(14 15 12 / 0.2);
-  --ink-fg: #0e0f0c;
-  --ink-muted: #5d625a;
-  --mark: #1c2f6e;
+  --ink: var(--brand-blanco);
+  --ink-2: var(--brand-gris);
+  --ink-line: rgb(17 24 39 / 0.14);
+  --ink-fg: var(--brand-negro);
+  --ink-muted: var(--brand-grafito);
+  --mark: var(--brand-petroleo);
   --mark-fg: #ffffff;
-  /* Cian de la etiqueta de los frascos: solo en detalles decorativos, nunca de fondo bajo texto */
-  --signal: #2bb3d9;
-  /* Punto de estado "en stock" */
+  /* Aqua: solo acentos e íconos, nunca de fondo bajo texto chico */
+  --signal: var(--brand-aqua);
+  /* Menta: bloques informativos */
+  --menta: var(--brand-menta);
+  /* Colores de estado (no son de la marca) */
   --ok: #16a34a;
   /* Alto de la barra fija con el aviso de uso: lo usan el encabezado fijo y los anclajes */
   --bar-h: 2.125rem;
@@ -109,7 +122,8 @@ body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem
 @layer base {
   *, ::before, ::after { border-color: var(--color-line); }
   /* Los títulos respiran: reparto parejo de líneas y espacio justo entre letras */
-  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.035em; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.02em; }
+  .font-mono { font-variant-numeric: tabular-nums; }
   p, li { text-wrap: pretty; }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
   /* Sobre fondos de color (portada, despacho, cierre) el anillo de foco toma el color del texto: blanco o tinta, el de más contraste */
@@ -127,11 +141,11 @@ body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem
   /* Un solo sistema para toda la tienda: el mismo ancho de contenido que el encabezado y la misma escala de títulos */
   .wrap { margin-inline: auto; width: 100%; max-width: 1280px; padding-inline: 1rem; }
   @media (min-width: 48rem) { .wrap { padding-inline: 3rem; } }
-  .t-page { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.125rem, 4.4vw, 3.375rem); line-height: 1.02; letter-spacing: -0.035em; }
-  .t-h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.1; letter-spacing: -0.025em; }
-  /* Nombre de producto: Geist apretada, como el nombre de un modelo en una ficha técnica */
-  .t-label { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
-  /* Antetítulo de sección: mono chico en mayúsculas con un punto verde delante */
+  .t-page { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.125rem, 4.4vw, 3.375rem); line-height: 1.08; letter-spacing: -0.025em; }
+  .t-h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.15; letter-spacing: -0.015em; }
+  /* Nombre de producto: Montserrat semibold, como el nombre de un modelo en una ficha técnica */
+  .t-label { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.015em; line-height: 1.12; }
+  /* Antetítulo de sección: versalitas chicas con un punto aqua delante */
   .eyebrow { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
   .eyebrow::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 1px; background: var(--signal); }
   /* Ficha chica de datos (categoría, stock, presentaciones) */
@@ -250,13 +264,13 @@ body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem
 }
 .leaflet-marker-draggable .map-pin span:active { cursor: grabbing; }
 
-/* Banda azul de la marca (sección "Qué pasa después de pagar"): fondo azul del logo, texto blanco y acción en cian. */
-.band-azul {
-  --ink: #1c2f6e; --ink-2: #243a84; --ink-line: rgb(255 255 255 / 0.2); --ink-fg: #ffffff; --ink-muted: #bcc6e4; --mark: #2bb3d9; --mark-fg: #0e0f0c;
+/* Banda de la marca (sección "Qué pasa después de pagar"): fondo azul petróleo, texto blanco y acción en aqua. */
+.band-marca {
+  --ink: var(--brand-petroleo); --ink-2: #13596b; --ink-line: rgb(255 255 255 / 0.22); --ink-fg: #ffffff; --ink-muted: #c3dbe0; --mark: var(--brand-aqua); --mark-fg: var(--brand-negro);
   --color-ink: var(--ink); --color-ink-2: var(--ink-2); --color-ink-line: var(--ink-line); --color-ink-fg: var(--ink-fg);
   --color-ink-muted: var(--ink-muted); --color-mark: var(--mark); --color-mark-fg: var(--mark-fg);
   background: var(--ink); color: var(--ink-fg); border-color: var(--ink);
 }
-.band-azul .btn-primary { background: var(--signal); color: #0e0f0c; }
-.band-azul .btn-primary:hover { background: color-mix(in oklab, var(--signal) 85%, #fff); }
-.band-azul :focus-visible { outline-color: #fff; }
+.band-marca .btn-primary { background: var(--signal); color: var(--brand-negro); }
+.band-marca .btn-primary:hover { background: color-mix(in oklab, var(--signal) 85%, #fff); }
+.band-marca :focus-visible { outline-color: #fff; }

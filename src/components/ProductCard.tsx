@@ -108,7 +108,7 @@ export function ProductCard({ product, index, headingLevel = 3}: { product: Prod
         )}
         {/* Precio y acción siempre abajo y alineados entre tarjetas */}
         <div className="mt-auto flex flex-col gap-3 pt-2">
-          <p aria-live="polite" className={`flex flex-wrap items-baseline gap-x-2 self-start rounded-[0.1875rem] border px-3 py-2 tabular-nums ${allOut ? "border-muted/40 bg-transparent text-muted line-through decoration-1" : "border-accent bg-[#e6f5fb] text-accent"}`}>
+          <p aria-live="polite" className={`flex flex-wrap items-baseline gap-x-2 self-start rounded-[0.1875rem] border px-3 py-2 tabular-nums ${allOut ? "border-muted/40 bg-transparent text-muted line-through decoration-1" : "border-accent bg-surface-2 text-accent"}`}>
             {multi && sel && <span className="font-mono text-xs uppercase tracking-[0.1em]">{sel.label}</span>}
             <span className={`font-bold leading-none tracking-[-0.03em] ${unpriced ? "text-lg" : "text-2xl"}`}>{unpriced ? "Precio por confirmar" : sel ? formatCLP(sel.price) : ""}</span>
             {sel?.compareAt && sel.compareAt > sel.price && <s className="text-sm text-muted">{formatCLP(sel.compareAt)}</s>}

@@ -49,18 +49,20 @@ function itemsText(order: Order) {
 // sin imágenes externas (muchos clientes las bloquean). Los colores salen de la paleta elegida en Ajustes.
 
 type Theme = { ink: string; text: string; muted: string; accent: string; onAccent: string; bg: string; soft: string; tint: string; line: string };
-// Tipografía de la marca (Schibsted Grotesk) donde el cliente de correo carga fuentes web (Apple Mail, iPhone,
-// Outlook para Mac); Gmail y Outlook de Windows usan Helvetica/Arial, con el mismo tamaño y peso.
-const FONT = "'Schibsted Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif";
-// Gancho para estilos de cifras (montos, seguimiento). Vacío: las cifras tabulares de Schibsted separan el punto de miles.
-const NUM = "";
-const CYAN = "#2bb3d9";
+// Tipografía de la marca (Inter; títulos en Montserrat) donde el cliente de correo carga fuentes web (Apple Mail,
+// iPhone, Outlook para Mac); Gmail y Outlook de Windows usan Helvetica/Arial, con el mismo tamaño y peso.
+const FONT = "Inter,'Helvetica Neue',Helvetica,Arial,sans-serif";
+const DISPLAY = "Montserrat,Inter,'Helvetica Neue',Helvetica,Arial,sans-serif";
+// Gancho para estilos de cifras (montos, seguimiento).
+const NUM = "font-variant-numeric:tabular-nums;";
+// Aqua de NeoPep CL: solo líneas y detalles.
+const CYAN = "#26c6c8";
 // Etiqueta pequeña en mayúsculas (títulos de bloques).
 const label = (color: string) => `font:700 11px/1.2 ${FONT};letter-spacing:1.6px;text-transform:uppercase;color:${color}`;
 
 function themeOf(settings: Settings): Theme {
   const t = getPalette(settings.palette).light;
-  return { ink: t.fg, text: "#363b47", muted: "#6b7180", accent: t.accent, onAccent: t.onAccent, bg: "#eef1f5", soft: "#f6f8fb", tint: "#eaf6fb", line: "#e3e7ee" };
+  return { ink: t.fg, text: "#374151", muted: "#4b5563", accent: t.accent, onAccent: t.onAccent, bg: "#f5f7f8", soft: "#f5f7f8", tint: "#d6f7ef", line: "#e5e7eb" };
 }
 
 // El modo oscuro de Gmail (iPhone/Android) invierte colores: un fondo con background-image no se invierte,
@@ -124,19 +126,19 @@ function layout(settings: Settings, title: string, body: string, opts: { eyebrow
   const waHref = whatsappLink(settings.whatsapp, "Hola, tengo una consulta.");
   const contact = [esc(settings.email), waHref ? `<a href="${esc(waHref)}" style="color:${th.ink}">WhatsApp</a>` : ""].filter(Boolean).join(" · ");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>${title}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap');u + .body .gmail-blend-screen{background:#000;mix-blend-mode:screen}u + .body .gmail-blend-difference{background:#000;mix-blend-mode:difference}</style></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@600;700&display=swap');u + .body .gmail-blend-screen{background:#000;mix-blend-mode:screen}u + .body .gmail-blend-difference{background:#000;mix-blend-mode:difference}</style></head>
 <body class="body" style="margin:0;padding:0;background-color:${th.bg}">
 ${opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(opts.preheader)}</div>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${th.bg}" style="background-color:${th.bg}"><tr><td align="center" style="padding:28px 12px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:600px;background-color:#ffffff;border:1px solid #d9dee7;border-radius:16px;border-collapse:separate;overflow:hidden">
-    <tr><td bgcolor="#1c2f6e" style="background-color:#1c2f6e;padding:0;font-size:0;line-height:0">
-      <img src="${publicUrl()}/email/peplabs-cabecera.png" width="596" alt="${esc(settings.name)} · Grado investigación" style="display:block;border:0;outline:none;width:100%;max-width:596px;height:auto">
+    <tr><td bgcolor="#0f4c5c" style="background-color:#0f4c5c;padding:0;font-size:0;line-height:0">
+      <img src="${publicUrl()}/email/neopep-cabecera.png" width="596" alt="${esc(settings.name)} · Péptidos de investigación" style="display:block;border:0;outline:none;width:100%;max-width:596px;height:auto">
     </td></tr>
     <tr><td style="padding:0;font-size:0;line-height:0"><div style="height:4px;${keepBg(CYAN)}"></div></td></tr>
     <tr><td style="padding:34px 32px 10px">
       ${opts.eyebrow ? `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:0 0 16px"><tr><td bgcolor="${th.tint}" style="background-color:${th.tint};border-radius:999px;padding:7px 14px;${label(th.accent)}"><span style="color:${CYAN}">&#9679;</span>&nbsp; ${esc(opts.eyebrow)}</td></tr></table>` : ""}
-      <h1 style="margin:0 0 16px;font:800 30px/1.15 ${FONT};letter-spacing:-0.6px;color:${th.ink}">${title}</h1>
+      <h1 style="margin:0 0 16px;font:700 28px/1.2 ${DISPLAY};letter-spacing:-0.3px;color:${th.ink}">${title}</h1>
       ${body}
     </td></tr>
     <tr><td bgcolor="${th.soft}" style="padding:24px 32px 28px;border-top:1px solid ${th.line};background-color:${th.soft}">
