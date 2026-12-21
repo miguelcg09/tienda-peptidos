@@ -12,9 +12,8 @@ export function Footer({ settings }: { settings: StoreSettings }) {
     <footer className="relative overflow-hidden border-t-2 bg-bg">
       <div className="wrap relative grid gap-10 py-14 md:grid-cols-[1.2fr_1fr_1fr_1.4fr]">
         <div>
-          <Logo className="h-12 w-auto" />
+          <Logo descriptor className="h-16 w-auto" />
           <p className="sr-only">{settings.name}</p>
-          <p className="mt-2 text-sm text-muted">{settings.tagline}</p>
           <div className="mt-4 flex gap-2">
             {settings.instagram && (
               <a href={instagramUrl(settings.instagram)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center rounded-btn border px-3 text-xs transition hover:border-accent">Instagram</a>

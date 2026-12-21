@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fragment_Mono, Schibsted_Grotesk } from "next/font/google";
+import { Inter, Montserrat } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/CartProvider";
 import { Header } from "@/components/Header";
@@ -18,9 +18,9 @@ import { RefCapture } from "@/components/RefCapture";
 import { RevealAll } from "@/components/RevealAll";
 import { publicUrl } from "@/lib/site";
 
-// Schibsted Grotesk (grotesca editorial) para leer y titular; Fragment Mono para todo dato técnico: lote, mg, número de pieza, etiquetas.
-const sans = Schibsted_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-schibsted" });
-const mono = Fragment_Mono({ subsets: ["latin"], weight: "400", variable: "--font-fragment-mono" });
+// Tipografía de NeoPep CL: Inter para leer, formularios, tablas y botones; Montserrat para títulos y destacados.
+const sans = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
+const display = Montserrat({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700"], variable: "--font-montserrat" });
 
 // El catálogo y los ajustes viven en la base de datos, así que todo se renderiza por petición.
 export const dynamic = "force-dynamic";
@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const provider = cardProviderName();
   const storeSettings = toStoreSettings(settings, { card: provider !== null, test: provider === "mock", transfer: hasBankData(settings) });
   return (
-    <html lang="es-CL" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="es-CL" className={`${sans.variable} ${display.variable}`}>
       <body className="font-sans antialiased">
         {/* Paleta elegida en /admin/ajustes */}
         <style dangerouslySetInnerHTML={{ __html: paletteCss(palette) }} />

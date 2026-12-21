@@ -124,7 +124,7 @@ function Exito() {
       {/* Encabezado: estado del pedido con su número bien visible */}
       <div className="overflow-hidden rounded-card border-2 bg-surface">
         <div className={`relative overflow-hidden px-5 py-7 md:px-8 md:py-8 ${failed ? "bg-red-50" : "bg-accent text-on-accent"}`}>
-          {!failed && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-[#2bb3d9]" />}
+          {!failed && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-signal" />}
           <div className="flex items-center gap-4 md:gap-5">
             <div aria-hidden="true" className={`grid h-14 w-14 shrink-0 place-items-center rounded-full ${failed ? "bg-red-600 text-white" : "bg-on-accent text-accent"}`}>
               <StatusIcon kind={failed ? "x" : awaitingTransfer ? "bank" : pending ? "clock" : "check"} />
@@ -136,7 +136,7 @@ function Exito() {
           </div>
           {paid && summary && (
             <p className="mt-5 inline-flex flex-wrap items-center gap-x-2 rounded-full bg-on-accent/12 px-3.5 py-1.5 text-sm font-semibold">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#2bb3d9]" />Pago confirmado · {formatCLP(summary.total)}
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-signal" />Pago confirmado · {formatCLP(summary.total)}
             </p>
           )}
         </div>
@@ -175,7 +175,7 @@ function Exito() {
                 { k: "truck" as const, t: "Número de seguimiento", d: "Te llega por correo apenas despachamos, para seguir el envío." },
               ].map((x) => (
                 <li key={x.t} className="flex gap-3">
-                  <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#eaf6fb] text-accent"><StatusIcon kind={x.k} size={18} /></span>
+                  <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-menta text-accent"><StatusIcon kind={x.k} size={18} /></span>
                   <span className="min-w-0"><span className="block font-semibold text-fg">{x.t}</span><span className="text-muted">{x.d}</span></span>
                 </li>
               ))}
@@ -189,7 +189,7 @@ function Exito() {
       {awaitingTransfer && (
         <section className="mt-6 overflow-hidden rounded-card border-2 border-accent bg-surface" data-testid="transferencia" aria-labelledby="transferencia-titulo">
           {/* Monto destacado y plazo de reserva */}
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-accent/20 bg-[#e6f5fb] px-5 py-5 md:px-7">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-accent/20 bg-menta px-5 py-5 md:px-7">
             <div>
               <h2 id="transferencia-titulo" className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-accent">Monto a transferir</h2>
               <p className="mt-1 font-display text-4xl font-bold tracking-[-0.03em] text-accent tabular-nums">{summary ? formatCLP(summary.total) : "—"}</p>

@@ -1,8 +1,10 @@
 import { ImageResponse } from "next/og";
+import { ogFonts } from "@/lib/og-fonts";
 import { showCertificates } from "@/lib/features";
 import { getProduct } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 import { getPalette } from "@/lib/palettes";
+import { LOGO_SVG, svgDataUri } from "@/lib/brand";
 import { formatCLP } from "@/lib/products";
 import { catLabel } from "@/lib/copy";
 
@@ -20,25 +22,26 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       <div
         style={{
           width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between",
-          padding: 64, background: `linear-gradient(135deg, ${pal.bg} 0%, ${pal.surface2} 100%)`, color: pal.fg, fontFamily: "sans-serif",
+          padding: 64, background: pal.bg, borderBottom: `16px solid ${pal.accent}`, color: pal.fg, fontFamily: "Inter",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 28 }}>
-          <span style={{ fontWeight: 700 }}>{settings.name}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={svgDataUri(LOGO_SVG)} width={Math.round((72 * 510) / 114)} height={72} alt={settings.name} />
           <span style={{ color: pal.muted }}>Solo para investigación</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <span style={{ fontSize: 26, letterSpacing: 6, textTransform: "uppercase", color: pal.accent }}>{product ? catLabel(settings.textos, product.category) : ""}</span>
-          <span style={{ fontSize: 96, fontWeight: 800, lineHeight: 1 }}>{product?.name ?? "Producto"}</span>
+          <span style={{ fontFamily: "Montserrat", fontSize: 96, fontWeight: 700, lineHeight: 1, color: pal.accent }}>{product?.name ?? "Producto"}</span>
           <span style={{ fontSize: 34, color: pal.muted }}>{product?.short ?? ""}</span>
         </div>
         <div style={{ display: "flex", gap: 24, fontSize: 30 }}>
-          <span style={{ padding: "12px 24px", borderRadius: 999, background: pal.accent, color: pal.onAccent, fontWeight: 700 }}>Desde {formatCLP(from)}</span>
-          {showCertificates() && <span style={{ padding: "12px 24px", borderRadius: 999, border: `2px solid ${pal.muted}` }}>{product?.purity ?? ""}</span>}
-          {showCertificates() && <span style={{ padding: "12px 24px", borderRadius: 999, border: `2px solid ${pal.muted}` }}>COA por lote</span>}
+          <span style={{ padding: "12px 24px", borderRadius: 4, background: pal.accent, color: pal.onAccent, fontWeight: 700 }}>Desde {formatCLP(from)}</span>
+          {showCertificates() && <span style={{ padding: "12px 24px", borderRadius: 4, border: `2px solid ${pal.muted}` }}>{product?.purity ?? ""}</span>}
+          {showCertificates() && <span style={{ padding: "12px 24px", borderRadius: 4, border: `2px solid ${pal.muted}` }}>COA por lote</span>}
         </div>
       </div>
     ),
-    size,
+    { ...size, fonts: await ogFonts() },
   );
 }

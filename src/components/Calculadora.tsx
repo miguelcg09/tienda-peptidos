@@ -165,7 +165,7 @@ function VialDrawing({ ml }: { ml: number }) {
     <svg width="72" height="128" viewBox="0 0 72 128" aria-hidden className="text-fg">
       <rect x="22" y="4" width="28" height="12" rx="2" className="fill-accent" />
       <rect x="26" y="16" width="20" height="10" fill="currentColor" opacity="0.25" />
-      <rect x="12" y={bottom - h} width="48" height={h} rx="0" className="fill-[var(--signal,#2bb3d9)]" opacity="0.55" />
+      <rect x="12" y={bottom - h} width="48" height={h} rx="0" className="fill-[var(--signal)]" opacity="0.55" />
       <path d="M26 26 h20 v4 q14 2 14 10 v74 a6 6 0 0 1 -6 6 h-36 a6 6 0 0 1 -6 -6 v-74 q0 -8 14 -10 z" fill="none" stroke="currentColor" strokeWidth="2.5" />
       {[1, 2, 3, 4].map((i) => <line key={i} x1="12" x2="20" y1={bottom - ((bottom - top) * i) / 5} y2={bottom - ((bottom - top) * i) / 5} stroke="currentColor" strokeWidth="1.5" opacity="0.5" />)}
     </svg>
@@ -185,7 +185,7 @@ function Scale({ value, max }: { value: number; max: number }) {
         <p className="mb-2 text-sm">En una jeringa de 1 mL (100 marcas), llena hasta la <strong className="font-display text-lg" data-testid="marca">marca {fmt(mark, 1)}</strong></p>
       )}
       <div className="relative h-10 rounded-btn border-2 bg-surface">
-        <div className="absolute inset-y-0 left-0 rounded-l-[inherit] bg-[var(--signal,#2bb3d9)]/50" style={{ width: `${pct * 100}%` }} />
+        <div className="absolute inset-y-0 left-0 rounded-l-[inherit] bg-[var(--signal)]/50" style={{ width: `${pct * 100}%` }} />
         {Array.from({ length: ticks - 1 }, (_, i) => (
           <span key={i} className={`absolute bottom-0 w-px bg-current ${(i + 1) % major === 0 ? "h-4 opacity-70" : "h-2 opacity-35"}`} style={{ left: `${((i + 1) / ticks) * 100}%` }} />
         ))}

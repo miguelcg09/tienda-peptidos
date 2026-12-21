@@ -58,9 +58,9 @@ export type StoreSettings = Omit<Settings, "terminos" | "envios" | "privacidad">
 export const toStoreSettings = ({ terminos: _t, envios: _e, privacidad: _p, ...rest }: Settings, payments: PaymentOptions): StoreSettings => ({ ...rest, payments });
 
 export const defaultSettings: Settings = {
-  name: "Helix Research",
-  tagline: "Péptidos de grado investigación en Chile",
-  email: "contacto@ejemplo.cl",
+  name: "NeoPep CL",
+  tagline: "Péptidos de investigación",
+  email: "pedidos@neopepcl.com",
   whatsapp: "+56 9 0000 0000",
   shippingCost: 4990,
   freeShippingFrom: 80000,

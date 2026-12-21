@@ -28,19 +28,19 @@ export const palettes: Palette[] = [
     // Conserva el id "vitrina" para que la tienda que ya la tenía guardada en Ajustes pase sola al diseño nuevo.
     // Solo claro: el mismo tono para quien usa modo claro o modo oscuro.
     id: "vitrina",
-    name: "Señal",
-    blurb: "Blanco cálido, líneas finas negras, azul tinta para las acciones y toques cian, como los frascos.",
+    name: "NeoPep",
+    blurb: "Blanco, azul petróleo para las acciones y acentos aqua. Identidad oficial de NeoPep CL.",
     light: {
-      bg: "#f4f4f1", surface: "#ffffff", surface2: "#ecece8", line: "rgb(14 15 12 / 0.12)",
-      fg: "#0e0f0c", muted: "#5d625a", accent: "#1c2f6e", accent2: "#1c2f6e", badge: "#1c2f6e",
-      tint: "#0e0f0c", onAccent: "#ffffff", glow: "28 47 110", grain: "0",
-      btnFrom: "#1c2f6e", btnTo: "#1c2f6e", rCard: "0.25rem", rBtn: "0.1875rem",
+      bg: "#ffffff", surface: "#ffffff", surface2: "#f5f7f8", line: "rgb(17 24 39 / 0.14)",
+      fg: "#111827", muted: "#4b5563", accent: "#0f4c5c", accent2: "#0f4c5c", badge: "#0f4c5c",
+      tint: "#111827", onAccent: "#ffffff", glow: "15 76 92", grain: "0",
+      btnFrom: "#0f4c5c", btnTo: "#0f4c5c", rCard: "0.25rem", rBtn: "0.1875rem",
     },
     dark: {
-      bg: "#f4f4f1", surface: "#ffffff", surface2: "#ecece8", line: "rgb(14 15 12 / 0.12)",
-      fg: "#0e0f0c", muted: "#5d625a", accent: "#1c2f6e", accent2: "#1c2f6e", badge: "#1c2f6e",
-      tint: "#0e0f0c", onAccent: "#ffffff", glow: "28 47 110", grain: "0",
-      btnFrom: "#1c2f6e", btnTo: "#1c2f6e", rCard: "0.25rem", rBtn: "0.1875rem",
+      bg: "#ffffff", surface: "#ffffff", surface2: "#f5f7f8", line: "rgb(17 24 39 / 0.14)",
+      fg: "#111827", muted: "#4b5563", accent: "#0f4c5c", accent2: "#0f4c5c", badge: "#0f4c5c",
+      tint: "#111827", onAccent: "#ffffff", glow: "15 76 92", grain: "0",
+      btnFrom: "#0f4c5c", btnTo: "#0f4c5c", rCard: "0.25rem", rBtn: "0.1875rem",
     },
   },
   {

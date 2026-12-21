@@ -71,7 +71,7 @@ export function CollectionMenu({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={pick}
                   aria-current={here ? "page" : undefined}
                   style={{ "--cat": categoryMeta[c].color } as CSSProperties}
-                  className="group/item relative flex items-center gap-3 overflow-hidden rounded-btn border-2 border-fg/15 bg-surface py-3 pl-5 pr-3 transition-colors hover:border-fg focus-visible:border-fg aria-[current=page]:border-accent aria-[current=page]:bg-[#e6f5fb]"
+                  className="group/item relative flex items-center gap-3 overflow-hidden rounded-btn border-2 border-fg/15 bg-surface py-3 pl-5 pr-3 transition-colors hover:border-fg focus-visible:border-fg aria-[current=page]:border-accent aria-[current=page]:bg-menta"
                 >
                   <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[var(--cat)]" />
                   <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-btn border-2 border-fg/10 bg-[color-mix(in_oklab,var(--cat)_22%,white)] text-fg">

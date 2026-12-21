@@ -28,7 +28,7 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
           <label className="text-sm">Lema (bajo el nombre)<input name="tagline" defaultValue={s.tagline} className="field" /></label>
           <label className="text-sm">Correo de contacto<input name="email" type="email" defaultValue={s.email} className="field" /></label>
           <label className="text-sm">WhatsApp<input name="whatsapp" defaultValue={s.whatsapp} className="field" /></label>
-          <label className="text-sm">Instagram (usuario o enlace, opcional)<input name="instagram" defaultValue={s.instagram} placeholder="@helixresearch" className="field" /></label>
+          <label className="text-sm">Instagram (usuario o enlace, opcional)<input name="instagram" defaultValue={s.instagram} placeholder="@neopepcl" className="field" /></label>
         </fieldset>
 
         <fieldset className="grid gap-3 sm:grid-cols-2">

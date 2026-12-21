@@ -166,4 +166,4 @@ export function orderRows(r: Report): Cell[][] {
 }
 
 // Para nombrar los archivos descargados.
-export const fileStem = (kind: string, p: Period) => `helix-${kind}_${p.fromKey}_a_${p.toKey}`;
+export const fileStem = (kind: string, p: Period) => `neopep-${kind}_${p.fromKey}_a_${p.toKey}`;
