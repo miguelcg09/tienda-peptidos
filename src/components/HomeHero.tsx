@@ -65,7 +65,7 @@ export function HomeHero({ items, intro }: { items: HeroItem[]; intro?: ReactNod
 
   return (
     <section id="portada" data-field aria-labelledby="titulo-portada" className="portada-dots border-b-2 bg-ink text-ink-fg" data-testid="portada">
-      <header className="glass-bar relative z-10 border-b">
+      <header id="barra-portada" className="glass-bar relative z-10 border-b">
         <NavBar />
       </header>
       {intro}

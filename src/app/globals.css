@@ -287,7 +287,7 @@ body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem
 @keyframes float-y { 50% { transform: translateY(-12px); } }
 
 /* Barra superior translúcida */
-.glass-bar { background: rgb(255 255 255 / 0.78) !important; backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+.glass-bar { background: rgb(255 255 255 / 0.94) !important; backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); box-shadow: 0 6px 20px -14px rgb(15 76 92 / 0.35); }
 
 /* Portada: retícula de puntos que se desvanece detrás del texto */
 .portada-dots { background-image: radial-gradient(rgb(15 76 92 / 0.22) 1.1px, transparent 1.4px); background-size: 22px 22px; }
