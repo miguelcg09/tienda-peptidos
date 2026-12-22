@@ -33,6 +33,8 @@ const tracking = [
   { label: "Entregado", state: "next" },
 ] as const;
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function Home() {
   const [products, settings, reviews, ratings] = await Promise.all([getProducts(), getSettings(), latestPublished(6), ratingSummary()]);
   if (!products.length) return <p className="p-12 text-center text-muted">Aún no hay productos publicados.</p>;

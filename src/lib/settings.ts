@@ -1,8 +1,13 @@
 import "server-only";
+import { cache } from "react";
 import { query } from "./db";
 import { defaultSettings, type Settings } from "./config";
 
-export async function getSettings(): Promise<Settings> {
+// `cache` reúne las lecturas de una misma visita: la página, su título y el marco piden los ajustes por separado.
+// Fuera de una página (compras, avisos de pago, guardado en el panel) siempre se lee de la base.
+export const getSettings = cache(readSettings);
+
+async function readSettings(): Promise<Settings> {
   const rows = await query<{ key: string; value: unknown }>("SELECT key, value FROM settings");
   const saved: Partial<Settings> = {};
   for (const r of rows) {

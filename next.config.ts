@@ -43,6 +43,9 @@ const nextConfig: NextConfig = {
       },
       // Todas las páginas llevan la política de contenido; los PDF no, porque hay visores que se la aplican a sí mismos y no abren.
       ...(process.env.NODE_ENV === "production" ? [{ source: "/((?!fichas/|(?:admin/)?documentos/archivo/).*)", headers: [{ key: "Content-Security-Policy", value: csp }] }] : []),
+      // Fotos, logos e íconos: se reutilizan un día sin volver a preguntar. Al reemplazar una foto con el mismo nombre, el
+      // cambio puede tardar hasta un día en verse en un navegador que ya la tenía.
+      ...["fotos", "brand", "icons"].map((dir) => ({ source: `/${dir}/:path*`, headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] })),
       // El panel y las APIs no deben aparecer en buscadores.
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },

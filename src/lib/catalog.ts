@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { applyTextUpdate } from "./text-update";
 import { hasFase2, query, transaction } from "./db";
 import { CATALOG_VERSION, seedProducts, toCategory, type Product, type Variant } from "./products";
@@ -139,30 +140,34 @@ async function onlyAuthorized() {
   return ((typeof row.value === "string" ? JSON.parse(row.value) : row.value) as { v?: unknown }).v === true;
 }
 
-export async function getProducts(opts: { includeHidden?: boolean } = {}): Promise<Product[]> {
+export const getProducts = (opts: { includeHidden?: boolean } = {}) => readProducts(Boolean(opts.includeHidden));
+export const getProduct = (slug: string, opts: { includeHidden?: boolean } = {}) => readProduct(slug, Boolean(opts.includeHidden));
+
+// `cache` evita repetir la consulta en una misma visita (página, título y marco). En compras y acciones del panel no guarda nada.
+const readProducts = cache(async (includeHidden: boolean): Promise<Product[]> => {
   await ensureSeeded();
   const rows = await query<ProductRow>(
-    `SELECT * FROM products ${opts.includeHidden ? "" : "WHERE visible"} ORDER BY sort, name`,
+    `SELECT * FROM products ${includeHidden ? "" : "WHERE visible"} ORDER BY sort, name`,
   );
   const variants = await query<VariantRow>("SELECT * FROM variants");
   const ratings = await ratingSummary();
-  const strict = opts.includeHidden ? false : await onlyAuthorized();
+  const strict = includeHidden ? false : await onlyAuthorized();
   // Un producto suspendido (o sin autorización, si la regla está activa) no se publica ni se puede comprar.
-  const shown = opts.includeHidden ? rows : rows.filter((r) => !isBlocked(toRegulatoryStatus(r.regulatory_status), strict));
+  const shown = includeHidden ? rows : rows.filter((r) => !isBlocked(toRegulatoryStatus(r.regulatory_status), strict));
   const list = shown.map((r) => toProduct(r, variants, ratings[r.slug]));
   // Los productos agotados (todas sus presentaciones con stock 0) van al final, manteniendo el orden entre ellos.
   const out = (p: Product) => p.variants.length > 0 && p.variants.every((v) => v.stock === 0);
   return [...list.filter((p) => !out(p)), ...list.filter(out)];
-}
+});
 
-export async function getProduct(slug: string, opts: { includeHidden?: boolean } = {}) {
+const readProduct = cache(async (slug: string, includeHidden: boolean) => {
   await ensureSeeded();
   const [row] = await query<ProductRow>("SELECT * FROM products WHERE slug = $1", [slug]);
-  if (!row || (!row.visible && !opts.includeHidden)) return null;
-  if (!opts.includeHidden && isBlocked(toRegulatoryStatus(row.regulatory_status), await onlyAuthorized())) return null;
+  if (!row || (!row.visible && !includeHidden)) return null;
+  if (!includeHidden && isBlocked(toRegulatoryStatus(row.regulatory_status), await onlyAuthorized())) return null;
   const variants = await query<VariantRow>("SELECT * FROM variants WHERE product_slug = $1", [slug]);
   return toProduct(row, variants, (await ratingSummary(slug))[slug]);
-}
+});
 
 export async function findVariant(variantId: string) {
   await ensureSeeded();

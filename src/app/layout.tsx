@@ -19,8 +19,9 @@ import { RevealAll } from "@/components/RevealAll";
 import { publicUrl } from "@/lib/site";
 
 // Tipografía de NeoPep CL: Inter para leer, formularios, tablas y botones; Montserrat para títulos y destacados.
-const sans = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
-const display = Montserrat({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700"], variable: "--font-montserrat" });
+// "latin" ya trae todas las letras del español; el resto se descarga solo si una página lo usa.
+const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const display = Montserrat({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-montserrat" });
 
 // El catálogo y los ajustes viven en la base de datos, así que todo se renderiza por petición.
 export const dynamic = "force-dynamic";

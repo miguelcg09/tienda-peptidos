@@ -126,7 +126,7 @@ export default async function ProductPage({ params }: Props) {
     ],
   };
   // Envío y devoluciones para Google (fichas de comerciante): costo base de Ajustes, gratis desde el monto de envío gratis,
-  // despacho en 0-1 día hábil y tránsito de 1 a 5 días; devoluciones de producto sellado en 10 días por correo (ver /envios).
+  // despacho en 0-1 día hábil y tránsito de 1 a 6 días; devoluciones de producto sellado en 10 días por correo (ver /envios).
   const shippingDetails = (price: number) => ({
     "@type": "OfferShippingDetails",
     shippingRate: { "@type": "MonetaryAmount", value: price >= settings.freeShippingFrom ? 0 : settings.shippingCost, currency: "CLP" },
@@ -134,7 +134,7 @@ export default async function ProductPage({ params }: Props) {
     deliveryTime: {
       "@type": "ShippingDeliveryTime",
       handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
-      transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 5, unitCode: "DAY" },
+      transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 6, unitCode: "DAY" },
     },
   });
   const returnPolicy = {
@@ -151,7 +151,7 @@ export default async function ProductPage({ params }: Props) {
     name: product.name,
     description: product.short,
     category: catName,
-    ...(product.imageUrl ? { image: product.imageUrl } : {}),
+    ...(product.imageUrl ? { image: new URL(product.imageUrl, siteUrl).href } : {}),
     brand: { "@type": "Brand", name: settings.name },
     ...(product.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(product.rating.avg.toFixed(1)), reviewCount: product.rating.count } } : {}),
     // Presentaciones con precio 0 ("Precio por confirmar") no se informan a Google para que no aparezcan a $0
