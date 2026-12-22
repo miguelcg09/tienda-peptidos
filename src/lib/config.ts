@@ -62,7 +62,7 @@ export const toStoreSettings = ({ terminos: _t, envios: _e, privacidad: _p, stoc
 export const defaultSettings: Settings = {
   name: "NeoPep CL",
   tagline: "Péptidos de investigación",
-  email: "pedidos@neopepcl.com",
+  email: "contacto@neopepcl.com",
   whatsapp: "+56 9 0000 0000",
   shippingCost: 4990,
   freeShippingFrom: 80000,
