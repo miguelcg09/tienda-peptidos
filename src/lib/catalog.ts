@@ -1,4 +1,5 @@
 import "server-only";
+import { applyTextUpdate } from "./text-update";
 import { hasFase2, query, transaction } from "./db";
 import { CATALOG_VERSION, seedProducts, toCategory, type Product, type Variant } from "./products";
 import { ratingSummary } from "./reviews";
@@ -87,6 +88,7 @@ async function ensureSeeded() {
   }
   await applyCatalogVersion();
   await dropCertificatePromise();
+  await applyTextUpdate();
   seeded = true;
 }
 

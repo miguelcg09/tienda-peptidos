@@ -55,9 +55,10 @@ export type PaymentOptions = { card: boolean; test: boolean; transfer: boolean }
 export const cleanOrderPrefix = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "NPCL";
 export const hasBankData = (s: Pick<Settings, "bankAccount" | "bankHolder">) => Boolean(s.bankAccount.trim() && s.bankHolder.trim());
 
-// Lo que reciben los componentes de cliente: sin los textos legales largos (se ven en sus páginas).
-export type StoreSettings = Omit<Settings, "terminos" | "envios" | "privacidad" | "stockMinimo" | "soloAutorizados"> & { payments: PaymentOptions };
-export const toStoreSettings = ({ terminos: _t, envios: _e, privacidad: _p, stockMinimo: _m, soloAutorizados: _a, ...rest }: Settings, payments: PaymentOptions): StoreSettings => ({ ...rest, payments });
+// Lo que reciben los componentes de cliente: sin los textos legales largos ni los datos legales del
+// vendedor (así no quedan en el código de cada página; los textos legales se arman en el servidor).
+export type StoreSettings = Omit<Settings, "terminos" | "envios" | "privacidad" | "stockMinimo" | "soloAutorizados" | "legalName" | "legalRut" | "legalAddress"> & { payments: PaymentOptions };
+export const toStoreSettings = ({ terminos: _t, envios: _e, privacidad: _p, stockMinimo: _m, soloAutorizados: _a, legalName: _n, legalRut: _r, legalAddress: _d, ...rest }: Settings, payments: PaymentOptions): StoreSettings => ({ ...rest, payments });
 
 export const defaultSettings: Settings = {
   name: "NeoPep CL",
@@ -76,7 +77,7 @@ export const defaultSettings: Settings = {
   palette: "vitrina",
   disclaimer:
     "Todos los productos se venden exclusivamente para investigación in vitro y uso de laboratorio. No aptos para consumo humano ni para uso diagnóstico o terapéutico.",
-  legalName: "",
+  legalName: "JJE SpA",
   legalRut: "",
   legalAddress: "",
   instagram: "",

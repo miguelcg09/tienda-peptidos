@@ -61,7 +61,7 @@ Tienes 10 días corridos desde la recepción para arrepentirte de tu compra, con
 {{tienda}} responde por que el producto entregado corresponda al que figura en su ficha y en tu pedido. No se hace responsable del uso que se les dé una vez entregados ni de daños derivados de un uso contrario a estos términos.
 
 ## Modificaciones y contacto
-Podemos actualizar estos términos en cualquier momento; la versión vigente es la publicada en este sitio. Se rigen por las leyes de Chile. Consultas a {{correo}}.`;
+Podemos actualizar estos términos en cualquier momento; la versión vigente es la publicada en este sitio. {{tienda}} es una marca operada por {{razon_social}}. Se rigen por las leyes de Chile. Consultas a {{correo}}.`;
 
 export const enviosDefault = `## Cobertura y plazos
 Enviamos a todo Chile mediante empresas de transporte con seguimiento. Los pedidos pagados antes de las 16:00 de un día hábil se despachan el mismo día. Los plazos habituales son de 1 a 3 días hábiles en la Región Metropolitana y de 2 a 6 días hábiles en regiones; son referenciales y dependen del transportista.
@@ -90,10 +90,10 @@ Si te arrepientes de la compra, el envío de vuelta corre por tu cuenta. Si el p
 ## Cancelaciones
 Puedes cancelar sin costo mientras no hayamos entregado el pedido al transportista. Después se aplican las condiciones de devolución.
 
-Nada de lo anterior limita la garantía legal ni los demás derechos que te da la Ley 19.496.`;
+Las ventas de {{tienda}} las realiza {{razon_social}}. Nada de lo anterior limita la garantía legal ni los demás derechos que te da la Ley 19.496.`;
 
 export const privacidadDefault = `## Responsable del tratamiento
-{{tienda}}, con domicilio en Chile, es responsable del tratamiento de los datos personales que entregas en este sitio, conforme a la Ley 19.628 sobre Protección de la Vida Privada.
+{{tienda}}, operada por {{razon_social}}, con domicilio en Chile, es responsable del tratamiento de los datos personales que entregas en este sitio, conforme a la Ley 19.628 sobre Protección de la Vida Privada.
 
 ## Datos que recopilamos
 Recopilamos los datos necesarios para procesar tu compra: nombre, RUT, correo electrónico, teléfono y dirección de entrega. Los datos de pago se ingresan directamente en la plataforma de pago; no almacenamos datos de tarjetas.
