@@ -57,7 +57,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="mb-8 border-b-2 pb-4">
         <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1">
           <Link href="/admin/ventas" className="mr-auto inline-flex min-h-10 items-center gap-2.5 font-display text-lg font-semibold"><Isotipo className="h-8 w-8" />Panel</Link>
-          <Link href="/" className="inline-flex min-h-10 items-center px-2 text-sm text-muted sm:px-3 hover:text-fg">Ver tienda</Link>
+          <Link href="/" className="inline-flex min-h-10 items-center px-2 text-sm text-muted sm:px-3 hover:text-fg">Tienda</Link>
           <Link href="/admin/cuenta" className="inline-flex min-h-10 items-center px-2 text-sm text-muted sm:px-3 hover:text-fg" aria-label={`Mi cuenta: ${actor.name}`}>
             {actor.name}
           </Link>

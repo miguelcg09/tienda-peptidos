@@ -91,13 +91,13 @@ export function HomeHero({ items }: { items: HeroItem[] }) {
 
         {cur && (
           <div className="flex min-w-0 flex-col gap-5 border-t-2 px-4 py-10 md:px-12 lg:border-t-0 lg:py-20 lg:pl-14" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHold(false); }}>
-            <div className="frame-ticks relative grid min-h-[310px] sm:min-h-[340px] place-items-center rounded-card border bg-surface lg:min-h-[420px]">
+            <div className="frame-ticks relative grid min-h-[340px] place-items-center rounded-card border bg-surface lg:min-h-[420px]">
               <p className="absolute left-4 top-3.5 font-mono text-xs tracking-[0.1em] text-muted">PIEZA {pad(i + 1)} / {pad(n)}</p>
               <p className="absolute right-4 top-3.5 flex items-center gap-2 font-mono text-xs tracking-[0.1em] text-muted"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />EN CATÁLOGO</p>
               <div key={cur.slug} className="animate-vial-in grid place-items-center">
               {cur.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={cur.imageUrl} alt={cur.name} className="max-h-[260px] w-auto sm:max-h-[360px] max-w-[70%] object-contain mix-blend-multiply" />
+                <img src={cur.imageUrl} alt={cur.name} className="max-h-[360px] w-auto max-w-[70%] object-contain mix-blend-multiply" />
               ) : (
                 <Vial color={cur.color} label={cur.name} tone="light" lot={cur.lot} format={cur.format} kind={cur.supply ? "liquid" : "powder"} className="h-[280px] w-auto max-w-full lg:h-[340px]" />
               )}
