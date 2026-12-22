@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 // Color y emoji por estado (solo en el panel interno).
 const tone: Record<string, string> = {
   pagado: "bg-blue-600 text-white",
-  despachado: "bg-green-600 text-white",
+  despachado: "bg-green-700 text-white",
   pendiente: "bg-amber-100 text-amber-900",
   fallido: "bg-red-100 text-red-800 ring-1 ring-red-300",
   anulado: "bg-gray-200 text-gray-800",

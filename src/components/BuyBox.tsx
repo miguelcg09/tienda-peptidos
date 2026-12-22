@@ -45,7 +45,7 @@ function Tiles({ variants, variant, onPick }: PickProps) {
             onClick={() => onPick(v.id)}
             className={`flex min-w-0 flex-col items-start rounded-[0.75rem] border px-3 py-3 text-left transition ${
               on ? "border-accent bg-menta shadow-[0_0_0_1px_var(--color-accent)]" : "bg-surface hover:border-fg/30"
-            } ${out ? "opacity-55" : ""}`}
+            } ${out ? "text-muted" : ""}`}
           >
             <span className="whitespace-nowrap font-display text-lg font-bold tracking-[-0.02em]">{v.label}</span>
             <span className="mt-0.5 whitespace-nowrap text-sm font-semibold">{out ? "Sin stock" : v.price > 0 ? formatCLP(v.price) : "Por confirmar"}</span>

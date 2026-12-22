@@ -21,7 +21,7 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
       <h1 className="font-display text-3xl font-bold">Ajustes</h1>
       {guardado && <p className="mt-4 rounded-lg bg-accent/10 p-3 text-sm text-accent">Cambios guardados.</p>}
 
-      <form action={saveSettingsAction} className="mt-8 space-y-8">
+      <form action={saveSettingsAction} className="mt-8 space-y-8 [&_details]:min-w-0 [&_fieldset]:min-w-0">
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-2 font-semibold">Tienda</legend>
           <label className="text-sm">Nombre<input name="name" required defaultValue={s.name} className="field" /></label>
@@ -80,10 +80,10 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
               </table>
             </div>
             <p className="mt-3 text-xs text-muted">Zona Extremo: {BLUEX_EXTREMO.join(", ")}. Zona Centro: de Atacama a Los Lagos. Blue Express aclara que la zona Santiago no incluye todas las comunas de la R.M.: marca las que tu cotizador dé como fuera de Santiago y se cobrarán con la tarifa Centro.</p>
-            <fieldset className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
+            <fieldset className="mt-2 grid grid-cols-2 gap-x-4 text-xs sm:grid-cols-4">
               <legend className="sr-only">Comunas de la R.M. fuera de la zona Santiago</legend>
               {rm.map((c) => (
-                <label key={c} className="flex items-center gap-1.5"><input type="checkbox" name="bluex_outside" value={c} defaultChecked={bx.outside.includes(c)} />{c}</label>
+                <label key={c} className="flex min-h-7 items-center gap-1.5"><input type="checkbox" name="bluex_outside" value={c} defaultChecked={bx.outside.includes(c)} />{c}</label>
               ))}
             </fieldset>
           </details>

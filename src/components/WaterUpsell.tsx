@@ -21,7 +21,7 @@ export function WaterUpsell({ where }: { where: "ficha" | "carrito" }) {
   const action = inCart ? (
           <span className="shrink-0 text-xs font-semibold text-accent">✓ En tu carrito</span>
         ) : (
-          <button type="button" onClick={() => add(water.variant.id)} className={`btn-primary shrink-0 !min-h-10 !px-3 text-sm ${where === "ficha" ? "w-full" : ""}`} aria-label={`Agregar ${water.product.name} ${water.variant.label} por ${formatCLP(water.variant.price)}`}>
+          <button type="button" onClick={() => add(water.variant.id)} className={`btn-primary shrink-0 !min-h-10 !px-3 text-sm ${where === "ficha" ? "w-full" : ""}`} aria-label={`${where === "ficha" ? "Agregar también ·" : "+"} ${formatCLP(water.variant.price)}: ${water.product.name} ${water.variant.label}`}>
             {where === "ficha" ? `Agregar también · ${formatCLP(water.variant.price)}` : `+ ${formatCLP(water.variant.price)}`}
           </button>
         );
