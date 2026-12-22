@@ -93,6 +93,10 @@ async function ensureSeeded() {
   seeded = true;
 }
 
+// Las fotos de /fotos se guardan un día en el navegador: al reemplazar archivos hay que subir este número.
+const PHOTOS_VERSION = 2;
+const photoUrl = (url: string | null) => (url?.startsWith("/fotos/") ? `${url.split("?")[0]}?v=${PHOTOS_VERSION}` : (url ?? undefined));
+
 function toProduct(r: ProductRow, variants: VariantRow[], rating?: { avg: number; count: number }): Product {
   return {
     ...(rating ? { rating } : {}),
@@ -105,7 +109,7 @@ function toProduct(r: ProductRow, variants: VariantRow[], rating?: { avg: number
     form: r.form,
     cas: r.cas ?? undefined,
     color: r.color,
-    imageUrl: r.image_url ?? undefined,
+    imageUrl: photoUrl(r.image_url),
     mechanism: r.mechanism ?? undefined,
     storage: r.storage ?? undefined,
     molecularWeight: r.molecular_weight ?? undefined,
@@ -128,7 +132,7 @@ function toProduct(r: ProductRow, variants: VariantRow[], rating?: { avg: number
         price: Number(v.price),
         compareAt: v.compare_at == null ? null : Number(v.compare_at),
         stock: v.stock == null ? null : Number(v.stock),
-        ...(v.image_url ? { imageUrl: v.image_url } : {}),
+        ...(v.image_url ? { imageUrl: photoUrl(v.image_url) } : {}),
       })),
   };
 }
