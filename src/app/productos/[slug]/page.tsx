@@ -319,7 +319,7 @@ export default async function ProductPage({ params }: Props) {
             <h2 className="t-h2">Seguir explorando</h2>
             <Link href="/productos" className="inline-block py-1.5 text-sm text-accent hover:underline">Ver todo el catálogo →</Link>
           </div>
-          <div className="-mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0">
+          <div className="relative -mx-4 mt-6 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:scroll-px-0 md:px-0">
             {related.map((p) => (
               <div key={p.slug} className="w-[260px] shrink-0 snap-start overflow-hidden rounded-card border">
                 <ProductCard product={p} />
