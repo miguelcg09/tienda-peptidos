@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { categoryHref, categoryMeta, formatCLP, pricePerMg, type Product } from "@/lib/products";
+import { categoryHref, categoryMeta, formatCLP, type Product } from "@/lib/products";
 import type { Settings } from "@/lib/config";
 import { useCart } from "./CartProvider";
 import { CatName, useT } from "./T";
@@ -12,6 +12,7 @@ import { WaterUpsell } from "./WaterUpsell";
 import { ProductImage } from "./ProductImage";
 import { Newsletter } from "./Newsletter";
 import { Stars } from "./Stars";
+import { BuyBox } from "./BuyBox";
 
 type IndexItem = { id: string; label: string };
 
@@ -56,8 +57,6 @@ export function ProductStage({
   const allOut = product.variants.every((v) => v.stock === 0);
   const max = variant.stock == null ? 99 : Math.min(99, variant.stock);
   const inCart = lines.find((l) => l.variantId === variant.id)?.qty ?? 0;
-  const discount = variant.compareAt && variant.compareAt > variant.price ? variant.compareAt - variant.price : 0;
-  const pct = discount ? Math.round((discount / variant.compareAt!) * 100) : 0;
   const payLine =
     payments.card && payments.transfer ? "Pago con tarjeta, Webpay o transferencia"
     : payments.card ? "Pago seguro con tarjeta o Webpay"
@@ -115,46 +114,7 @@ export function ProductStage({
         {/* Tarjeta de compra: fija mientras se lee el contenido */}
         <aside className="order-first lg:order-none">
           <div ref={cardRef} className="rounded-card border bg-surface p-5 shadow-lg lg:sticky lg:top-32">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Presentación</p>
-            <div className="mt-2 divide-y-2 rounded-card border">
-              {product.variants.map((v) => {
-                const on = v.id === variant.id;
-                return (
-                  <button
-                    key={v.id}
-                    onClick={() => { setVariantId(v.id); setQty(1); }}
-                    aria-pressed={on}
-                    className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition first:rounded-t-card last:rounded-b-card ${
-                      on ? "bg-accent/10" : "hover:bg-surface-2"
-                    } ${v.stock === 0 ? "opacity-50" : ""}`}
-                  >
-                    <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${on ? "border-accent bg-accent text-on-accent" : ""}`}>
-                      {on && <span className="h-1.5 w-1.5 rounded-full bg-on-accent" />}
-                    </span>
-                    <span className="min-w-0 grow font-medium [overflow-wrap:anywhere]">{v.label}</span>
-                    {v.stock === 0 ? (
-                      <span className="shrink-0 text-xs text-muted">Sin stock</span>
-                    ) : (
-                      <span className="shrink-0 text-right">
-                        <span className="block font-semibold">{v.price > 0 ? formatCLP(v.price) : "Por confirmar"}</span>
-                        {pricePerMg(v) && <span className="block text-[0.8125rem] text-muted">{formatCLP(pricePerMg(v)!)} por mg</span>}
-                        {v.compareAt && v.compareAt > v.price && <span className="block text-[0.8125rem] text-muted line-through">{formatCLP(v.compareAt)}</span>}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 flex items-end justify-between">
-              <div>
-                <p key={variant.id} className={`animate-fade font-display font-bold ${unpriced ? "text-2xl" : "text-4xl"}`}>{unpriced ? "Precio por confirmar" : formatCLP(variant.price)}</p>
-                {!unpriced && <p className="text-xs text-muted">IVA incluido{pricePerMg(variant) ? ` · ${formatCLP(pricePerMg(variant)!)} por mg` : ""}</p>}
-              </div>
-              {discount > 0 && (
-                <span className="rounded-btn bg-accent-2 px-2.5 py-1 text-xs font-bold text-white">-{pct}% · Ahorras {formatCLP(discount)}</span>
-              )}
-            </div>
+            <BuyBox variants={product.variants} variant={variant} onPick={(id) => { setVariantId(id); setQty(1); }} />
 
             <div className="mt-4 flex gap-2">
               <div className="flex items-center rounded-btn border">
