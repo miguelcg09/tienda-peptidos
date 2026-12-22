@@ -232,12 +232,12 @@ export const seedProducts: Product[] = [
     research: "Diluyente estándar para preparar soluciones de péptidos liofilizados. El alcohol bencílico al 0,9% inhibe el crecimiento bacteriano y permite extracciones múltiples del mismo vial.",
     storage: "Temperatura ambiente, sin luz",
     purity: "USP",
-    form: "Líquido, vial 10 ml",
+    form: "Líquido, vial 3 ml",
     color: "#2f5fb3",
     imageUrl: "/fotos/bac-10.webp",
     visible: true,
     sort: 8,
-    variants: [v("bac-10", "10 ml")],
+    variants: [v("bac-10", "3 ml")],
   },
 ];
 
