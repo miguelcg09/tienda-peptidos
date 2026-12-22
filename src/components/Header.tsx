@@ -117,7 +117,9 @@ export function NavBar({ compact = false, navLabel = "Principal" }: { compact?: 
 function StickyHome() {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const hero = document.getElementById("portada");
+    // Aparece apenas la barra de la portada sale de la pantalla (antes esperaba a que pasara toda la portada
+    // y por un buen tramo no había menú a la vista).
+    const hero = document.getElementById("barra-portada") ?? document.getElementById("portada");
     if (!hero) return;
     const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
     io.observe(hero);
