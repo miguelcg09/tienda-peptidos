@@ -94,7 +94,7 @@ async function ensureSeeded() {
 }
 
 // Las fotos de /fotos se guardan un día en el navegador: al reemplazar archivos hay que subir este número.
-const PHOTOS_VERSION = 2;
+const PHOTOS_VERSION = 3;
 const photoUrl = (url: string | null) => (url?.startsWith("/fotos/") ? `${url.split("?")[0]}?v=${PHOTOS_VERSION}` : (url ?? undefined));
 
 function toProduct(r: ProductRow, variants: VariantRow[], rating?: { avg: number; count: number }): Product {
