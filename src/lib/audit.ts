@@ -106,3 +106,9 @@ export async function countAudit(f: AuditFilter) {
   const [r] = await query<{ n: number | string }>(`SELECT count(*)::int AS n FROM audit_log ${w.sql}`, w.params);
   return Number(r?.n ?? 0);
 }
+
+// Historial de una sola cosa (por ejemplo, un documento), del cambio más reciente al más antiguo.
+export async function listEntityAudit(entity: string, entityId: string, limit = 50) {
+  const rows = await query<Row>("SELECT * FROM audit_log WHERE entity = $1 AND entity_id = $2 ORDER BY at DESC, id DESC LIMIT $3", [entity, entityId, limit]);
+  return rows.map(toEntry);
+}

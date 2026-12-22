@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   // Paquetes nativos/WASM que deben cargarse en Node, no empaquetarse.
   serverExternalPackages: ["@electric-sql/pglite", "postgres"],
   poweredByHeader: false,
+  // Los PDF se suben desde el panel (hasta 4 MB, ver src/lib/documents.ts). El límite de Next es 1 MB y el de Vercel, 4,5 MB.
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
   async headers() {
     return [
       {
@@ -37,9 +39,10 @@ const nextConfig: NextConfig = {
           // Solo https durante dos años (sin subdominios ni lista de precarga: no se pueden deshacer fácil).
           { key: "Strict-Transport-Security", value: "max-age=63072000" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
-          ...(process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: csp }] : []),
         ],
       },
+      // Todas las páginas llevan la política de contenido; los PDF no, porque hay visores que se la aplican a sí mismos y no abren.
+      ...(process.env.NODE_ENV === "production" ? [{ source: "/((?!fichas/|(?:admin/)?documentos/archivo/).*)", headers: [{ key: "Content-Security-Policy", value: csp }] }] : []),
       // El panel y las APIs no deben aparecer en buscadores.
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },

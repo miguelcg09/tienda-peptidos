@@ -81,7 +81,7 @@ export default async function EditarProducto({ params, searchParams }: { params:
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm">Número de lote actual (el de la etiqueta)
-              <input name="lot" defaultValue={product.lot ?? ""} placeholder="HX-2409-A" className="field" />
+              <input name="lot" defaultValue={product.lot ?? ""} placeholder="El impreso en el vial" className="field" />
             </label>
             <label className="text-sm">Fecha del análisis del lote
               <input name="lotDate" type="date" defaultValue={product.lotDate ?? ""} className="field" />
@@ -90,7 +90,7 @@ export default async function EditarProducto({ params, searchParams }: { params:
           <label className="text-sm">Enlace al certificado de análisis del lote (PDF o imagen, opcional)
             <input name="coaUrl" defaultValue={product.coaUrl ?? ""} placeholder="https://…" className="field" />
           </label>
-          <p className="-mt-2 text-xs text-muted">Con lote y enlace, el producto aparece en la página pública de Certificados, donde los clientes buscan por número de lote.</p>
+          <p className="-mt-2 text-xs text-muted">Para subir el PDF de un certificado, con su laboratorio y fecha, usa {isNew ? "Documentos" : <Link href={`/admin/documentos/nuevo?tipo=coa&producto=${product.slug}`} className="text-accent underline">Documentos</Link>}. Este enlace sigue funcionando para certificados que ya están en otro sitio.</p>
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-[120px_1fr]">

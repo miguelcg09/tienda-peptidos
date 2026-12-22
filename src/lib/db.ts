@@ -9,7 +9,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 type Row = Record<string, unknown>;
 type Runner = (text: string, params: unknown[]) => Promise<Row[]>;
 
-type Db = { fase2: boolean; run: Runner; begin: <T>(fn: (run: Runner) => Promise<T>) => Promise<T> };
+type Db = { fase2: boolean; fase5: boolean; run: Runner; begin: <T>(fn: (run: Runner) => Promise<T>) => Promise<T> };
 
 const globalForDb = globalThis as unknown as { __runner?: Promise<Db> };
 
@@ -30,7 +30,7 @@ async function createDb(): Promise<Db> {
     const { default: postgres } = await import("postgres");
     const sql = postgres(url, { max: 5, prepare: false });
     const runner = (c: Pick<typeof sql, "unsafe">): Runner => async (text, params) => (await c.unsafe(text, params as never[])) as unknown as Row[];
-    return { fase2: false, run: runner(sql), begin: async <T,>(fn: (run: Runner) => Promise<T>) => (await sql.begin((tx) => fn(runner(tx)))) as T };
+    return { fase2: false, fase5: false, run: runner(sql), begin: async <T,>(fn: (run: Runner) => Promise<T>) => (await sql.begin((tx) => fn(runner(tx)))) as T };
   }
   if (process.env.VERCEL) {
     throw new Error("Falta DATABASE_URL: conecta una base Postgres (Storage > Neon) y vuelve a desplegar.");
@@ -42,6 +42,7 @@ async function createDb(): Promise<Db> {
   const db = new PGlite(dir);
   return {
     fase2: false,
+    fase5: false,
     run: async (text, params) => (await db.query<Row>(text, params)).rows,
     begin: async <T,>(fn: (run: Runner) => Promise<T>) => (await db.transaction((tx) => fn(async (text, params) => (await tx.query<Row>(text, params)).rows))) as T,
   };
@@ -200,16 +201,64 @@ CREATE INDEX IF NOT EXISTS stock_movements_order ON stock_movements (order_id);
 ALTER TABLE products ADD COLUMN IF NOT EXISTS regulatory_status TEXT NOT NULL DEFAULT 'pendiente';
 ALTER TABLE products ADD COLUMN IF NOT EXISTS regulatory_note TEXT NOT NULL DEFAULT '';
 `;
+
+// Cambios de la Fase 5 (2026-12): documentos (certificados, publicaciones) con sus versiones, y lotes opcionales.
+// Tablas nuevas; no tocan nada de lo que ya existe. Los PDF se guardan en la base: van en el mismo respaldo que el
+// resto y no dependen de otro servicio.
+const SCHEMA_FASE5 = `
+CREATE TABLE IF NOT EXISTS documents (
+  id           SERIAL PRIMARY KEY,
+  kind         TEXT NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'revision',
+  title        TEXT NOT NULL,
+  product_slug TEXT,
+  variant_id   TEXT,
+  lot          TEXT NOT NULL DEFAULT '',
+  manufacturer TEXT NOT NULL DEFAULT '',
+  lab          TEXT NOT NULL DEFAULT '',
+  doc_date     TEXT,
+  results      TEXT NOT NULL DEFAULT '',
+  evidence     TEXT NOT NULL DEFAULT '',
+  url          TEXT NOT NULL DEFAULT '',
+  version      INTEGER NOT NULL DEFAULT 0,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  published_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS documents_product ON documents (product_slug);
+CREATE TABLE IF NOT EXISTS document_files (
+  id          SERIAL PRIMARY KEY,
+  document_id INTEGER NOT NULL REFERENCES documents(id),
+  version     INTEGER NOT NULL,
+  size        INTEGER NOT NULL,
+  sha256      TEXT NOT NULL,
+  data        BYTEA NOT NULL,
+  at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  actor_name  TEXT NOT NULL,
+  UNIQUE (document_id, version)
+);
+CREATE INDEX IF NOT EXISTS document_files_sha ON document_files (sha256);
+CREATE TABLE IF NOT EXISTS lots (
+  id         SERIAL PRIMARY KEY,
+  variant_id TEXT NOT NULL,
+  lot        TEXT NOT NULL,
+  expires    TEXT,
+  units      INTEGER,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  actor_name TEXT NOT NULL,
+  UNIQUE (variant_id, lot)
+);
+`;
 const isPreview = () => process.env.VERCEL_ENV === "preview";
 
 async function getDb() {
   if (!globalForDb.__runner) {
     globalForDb.__runner = createDb()
       .then(async (db) => {
-        const sql = SCHEMA + (isPreview() ? "" : SCHEMA_FASE2);
+        const sql = SCHEMA + (isPreview() ? "" : SCHEMA_FASE2 + SCHEMA_FASE5);
         for (const stmt of sql.split(";").map((s) => s.trim()).filter(Boolean)) await db.run(stmt, []);
-        const [r] = await db.run("SELECT to_regclass('stock_movements') IS NOT NULL AS ok", []);
-        return { ...db, fase2: Boolean(r?.ok) };
+        const [r] = await db.run("SELECT to_regclass('stock_movements') IS NOT NULL AS f2, to_regclass('lots') IS NOT NULL AS f5", []);
+        return { ...db, fase2: Boolean(r?.f2), fase5: Boolean(r?.f5) };
       })
       .catch((err) => {
         globalForDb.__runner = undefined;
@@ -235,4 +284,9 @@ export async function transaction<T>(fn: () => Promise<T>): Promise<T> {
 // ¿Existen ya las tablas de la Fase 2? Solo puede faltar en una vista previa conectada a la base publicada.
 export async function hasFase2() {
   return (await getDb()).fase2;
+}
+
+// Lo mismo para las tablas de la Fase 5 (documentos y lotes).
+export async function hasFase5() {
+  return (await getDb()).fase5;
 }

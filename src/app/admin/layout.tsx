@@ -13,6 +13,7 @@ const nav = [
   { href: "/admin/pedidos", label: "Pedidos" },
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/inventario", label: "Inventario" },
+  { href: "/admin/documentos", label: "Documentos" },
   { href: "/admin/cupones", label: "Cupones" },
   { href: "/admin/vendedores", label: "Vendedores" },
   { href: "/admin/resenas", label: "Reseñas" },

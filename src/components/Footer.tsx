@@ -27,6 +27,7 @@ export function Footer({ settings }: { settings: StoreSettings }) {
             <li><Link href="/productos" className="inline-block py-1 hover:underline underline-offset-4">Productos</Link></li>
             <li><Link href="/calculadora" className="inline-block py-1 hover:underline underline-offset-4">Calculadora de reconstitución</Link></li>
             <li><Link href="/guias" className="inline-block py-1 hover:underline underline-offset-4">Guías</Link></li>
+            <li><Link href="/documentos" className="inline-block py-1 hover:underline underline-offset-4">Biblioteca de documentos</Link></li>
             <li><Link href="/pedido" className="inline-block py-1 hover:underline underline-offset-4">Seguir mi pedido</Link></li>
           </ul>
         </div>

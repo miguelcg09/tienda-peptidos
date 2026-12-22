@@ -14,3 +14,6 @@ const conFicha = new Set([
 ]);
 
 export const fichaPdf = (slug: string) => (conFicha.has(slug) ? `/fichas/neopep-ficha-${slug}.pdf` : null);
+
+// Fecha en que se actualizaron los PDF de public/fichas: cambiarla al reemplazar los archivos.
+export const FICHAS_UPDATED = "2026-12-22";

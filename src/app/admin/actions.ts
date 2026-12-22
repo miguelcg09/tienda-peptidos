@@ -25,6 +25,8 @@ import { getRegion, regiones } from "@/lib/comunas";
 const rmComunas = getRegion("Metropolitana")?.comunas ?? [];
 import { COPY, cleanTextos } from "@/lib/copy";
 import { logAudit } from "@/lib/audit";
+import { deleteLot, saveLot } from "@/lib/lots";
+import { isDayKey } from "@/lib/period";
 import { diffProduct, diffSettings, maskEmail, summarizeChanges } from "@/lib/audit-diff";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -174,6 +176,26 @@ export async function adjustStockAction(form: FormData) {
   if (r.before === 0 && r.after !== 0) await notifyBackInStock(r.slug);
   refreshStore();
   back({ guardado: `${r.label}: ${text(r.before)} → ${text(r.after)}` });
+}
+
+// Lotes: registro opcional, sin efecto en el stock.
+export async function saveLotAction(form: FormData) {
+  const actor = await requireAdmin();
+  const lot = str(form, "lot").slice(0, 60);
+  const expires = str(form, "expires");
+  const units = str(form, "units");
+  if (!lot || (expires && !isDayKey(expires)) || (units && !/^\d{1,6}$/.test(units))) redirect("/admin/inventario?error=lote");
+  const v = await saveLot({ variantId: str(form, "variantId"), lot, expires: expires || undefined, units: units ? Number(units) : undefined }, actor.name);
+  if (!v) redirect("/admin/inventario?error=no-existe");
+  await logAudit(actor, "lote.guardar", { entity: "producto", entityId: v.slug, summary: `Lote ${lot} de ${v.label}${expires ? `, vence ${expires}` : ""}${units ? `, ${units} unidades recibidas` : ""}` });
+  redirect("/admin/inventario?guardado=lote");
+}
+
+export async function removeLot(id: number) {
+  const actor = await requireAdmin();
+  const gone = await deleteLot(id);
+  if (gone) await logAudit(actor, "lote.borrar", { entity: "lote", entityId: String(id), summary: `Quitó el lote ${gone.lot} (${gone.variantId})`, details: gone });
+  redirect("/admin/inventario?guardado=lote");
 }
 
 export async function saveStockAlert(form: FormData) {

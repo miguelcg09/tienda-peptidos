@@ -13,6 +13,8 @@ import { Reveal } from "@/components/Reveal";
 import { Stars } from "@/components/Stars";
 import { listPublished } from "@/lib/reviews";
 import { publicUrl } from "@/lib/site";
+import { listDocuments } from "@/lib/documents";
+import { documentHref, evidenceLabel, isEvidence, kindLabel } from "@/lib/document-kinds";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -58,14 +60,16 @@ function Section({ id, n, title, children }: { id: string; n: number; title: str
 export default async function ProductPage({ params }: Props) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
-  const [products, settings, reviews] = await Promise.all([getProducts(), getSettings(), listPublished(product.slug)]);
+  const [products, settings, reviews, docs] = await Promise.all([getProducts(), getSettings(), listPublished(product.slug), listDocuments({ published: true, productSlug: product.slug })]);
   const related = products.filter((p) => p.slug !== product.slug).sort((a, b) => (a.category === product.category ? -1 : 1) - (b.category === product.category ? -1 : 1)).slice(0, 6);
   const isAccessory = isSupply(product);
   const catName = catLabel(settings.textos, product.category);
 
   // El certificado y la pureza se muestran solo con documentos reales (ver src/lib/features.ts)
   const certs = showCertificates();
-  const hasCert = certs || !!product.coaUrl;
+  const coas = docs.filter((d) => d.kind === "coa");
+  const otherDocs = docs.filter((d) => d.kind !== "coa");
+  const hasCert = certs || !!product.coaUrl || coas.length > 0;
   const off = hasCert ? 0 : -1; // si no hay sección de certificado, las demás suben un número
 
   // Tabla de concentración: cada presentación en mg con 1, 2 y 3 ml de agua bacteriostática
@@ -210,20 +214,25 @@ export default async function ProductPage({ params }: Props) {
               {" "}· <Link href={`/certificados?q=${encodeURIComponent(product.lot)}`} className="text-accent hover:underline">verificar en Certificados</Link>
             </p>
           )}
+          {coas.map((d) => (
+            <div key={d.id} className="mt-5 rounded-card border bg-surface p-4 text-sm">
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {([["Lote", d.lot], ["Presentación", product.variants.find((v) => v.id === d.variantId)?.label], ["Analizado", d.docDate && new Date(`${d.docDate}T12:00:00`).toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" })], ["Laboratorio", d.lab], ["Fabricante", d.manufacturer]] as const).filter(([, v]) => v).map(([k, v]) => (
+                  <div key={k} className="min-w-0"><dt className="text-xs text-muted">{k}</dt><dd className="mt-1 font-medium [overflow-wrap:anywhere]">{v}</dd></div>
+                ))}
+                {d.results && <div className="col-span-full"><dt className="text-xs text-muted">Resultados que declara el certificado</dt><dd className="mt-1 whitespace-pre-line">{d.results}</dd></div>}
+              </dl>
+              <a href={documentHref(d)} target="_blank" rel="noreferrer" className="btn-ghost mt-4 text-sm">Ver certificado del lote {d.lot}</a>
+            </div>
+          ))}
           {product.coaUrl ? (
             <a href={product.coaUrl} target="_blank" rel="noreferrer" className="btn-primary mt-5">Ver certificado del lote actual</a>
-          ) : (
+          ) : coas.length === 0 && (
             <p className="mt-5 rounded-card border bg-surface p-4 text-sm">
-              ¿Quieres verlo antes de comprar? Escríbenos a{" "}
-              <a href={`mailto:${settings.email}?subject=COA ${product.name}`} className="font-medium text-accent">{settings.email}</a>{" "}
-              indicando el producto y te lo enviamos.
+              Este producto no tiene un certificado publicado. Escríbenos a{" "}
+              <a href={`mailto:${settings.email}?subject=${encodeURIComponent(`Certificado de ${product.name}`)}`} className="font-medium text-accent">{settings.email}</a> si necesitas consultarlo.
             </p>
           )}
-          <dl className="mt-6 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-            {[["Método de pureza", "HPLC"], ["Identidad", "Espectrometría de masas"], ["Pureza declarada", product.purity]].map(([k, v]) => (
-              <div key={k} className="min-w-0 rounded-card border bg-surface p-3"><dt className="text-xs text-muted">{k}</dt><dd className="mt-1 font-medium [overflow-wrap:anywhere]">{v}</dd></div>
-            ))}
-          </dl>
         </Section>}
 
         <Section id="reconstitucion" n={3 + off} title="Reconstitución">
@@ -264,6 +273,20 @@ export default async function ProductPage({ params }: Props) {
         <Section id="investigacion" n={4 + off} title="Líneas de investigación">
           <Paragraphs text={product.research ?? "Consulta la literatura científica publicada sobre este compuesto. Con gusto te orientamos sobre referencias."} />
           <p className="mt-4 text-xs text-muted">Resumen informativo de la literatura preclínica. No describe efectos en seres humanos.</p>
+          {otherDocs.length > 0 && (
+            <div className="mt-6">
+              <h3 className="font-semibold">Documentos y publicaciones</h3>
+              <ul className="mt-2 divide-y rounded-card border bg-surface text-sm" data-testid="documentos-producto">
+                {otherDocs.map((d) => (
+                  <li key={d.id} className="px-4 py-3">
+                    <a href={documentHref(d)} target="_blank" rel="noreferrer" className="font-medium text-accent u-link [overflow-wrap:anywhere]">{d.title}</a>
+                    <p className="mt-1 text-xs text-muted">{[isEvidence(d.evidence) ? evidenceLabel[d.evidence] : kindLabel[d.kind], d.manufacturer, d.docDate?.slice(0, 4)].filter(Boolean).join(" · ")}</p>
+                  </li>
+                ))}
+              </ul>
+              {otherDocs.some((d) => d.evidence === "preclinico") && <p className="mt-2 text-xs text-muted">Un resultado preclínico no demuestra seguridad ni eficacia en personas.</p>}
+            </div>
+          )}
         </Section>
 
         <Section id="resenas" n={5 + off} title="Reseñas de compradores">
@@ -319,7 +342,7 @@ export default async function ProductPage({ params }: Props) {
             <h2 className="t-h2">Seguir explorando</h2>
             <Link href="/productos" className="inline-block py-1.5 text-sm text-accent hover:underline">Ver todo el catálogo →</Link>
           </div>
-          <div className="-mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0">
+          <div className="-mx-4 mt-6 relative flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0">
             {related.map((p) => (
               <div key={p.slug} className="w-[260px] shrink-0 snap-start overflow-hidden rounded-card border">
                 <ProductCard product={p} />

@@ -21,6 +21,7 @@ export default function Guias() {
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Guías</p>
       <h1 className="t-page mt-2">Antes de comprar y al recibir</h1>
       <p className="mt-4 text-muted">Información práctica de manipulación, verificación y compra. Todos los productos son solo para investigación.</p>
+      <p className="mt-3 text-sm"><Link href="/documentos" className="inline-block py-1 text-accent u-link">Ver fichas técnicas, certificados y publicaciones en la biblioteca</Link></p>
 
       <section id="guias" aria-labelledby="guias-h" className="mt-12 scroll-mt-28">
         <h2 id="guias-h" className="t-h2">Guías de laboratorio</h2>

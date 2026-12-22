@@ -4,24 +4,43 @@ import { getProducts } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 import { catLabel } from "@/lib/copy";
 import { isSupply } from "@/lib/products";
+import { listDocuments } from "@/lib/documents";
+import { documentHref } from "@/lib/document-kinds";
+import { plain } from "@/lib/library";
 
 export const metadata: Metadata = {
   title: "Certificados de análisis por lote",
-  description: "Busca por producto o número de lote los certificados de análisis publicados.",
+  description: "Busca por producto, presentación o número de lote los certificados de análisis publicados.",
   alternates: { canonical: "/certificados" },
 };
 export const dynamic = "force-dynamic";
 
+type Cert = { key: string; lot?: string; variant?: string; date?: string; lab?: string; manufacturer?: string; results?: string; href: string; download?: string };
+
 const fmt = (d?: string) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" }) : "—");
 
 export default async function Certificados({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q = "" } = await searchParams;
-  const [products, settings] = await Promise.all([getProducts(), getSettings()]);
-  const term = q.trim().toLowerCase();
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
+  const [products, settings, docs] = await Promise.all([getProducts(), getSettings(), listDocuments({ published: true })]);
+  const term = plain(q.trim());
+  const has = (v?: string) => Boolean(v && plain(v).includes(term));
+
   const list = products
     .filter((p) => !isSupply(p))
-    // Con un certificado cargado se muestra lote, fecha y pureza; sin él, solo que no está disponible.
-    .filter((p) => !term || p.name.toLowerCase().includes(term) || (p.lot ?? "").toLowerCase().includes(term) || (p.cas ?? "").includes(term));
+    .map((p) => {
+      const certs: Cert[] = docs.filter((d) => d.kind === "coa" && d.productSlug === p.slug).map((d) => ({
+        key: `d${d.id}`, lot: d.lot, variant: p.variants.find((v) => v.id === d.variantId)?.label, date: d.docDate, lab: d.lab, manufacturer: d.manufacturer, results: d.results, href: documentHref(d), download: `${documentHref(d)}?descargar=1`,
+      }));
+      // Certificado cargado como enlace en la ficha del producto (forma anterior)
+      if (p.coaUrl) certs.push({ key: "enlace", lot: p.lot, date: p.lotDate, href: p.coaUrl });
+      // Si la búsqueda es del producto o de una presentación se muestran todos; si es de un lote, solo ese lote
+      const whole = !term || has(p.name) || has(p.cas);
+      return { p, certs: whole ? certs : certs.filter((c) => has(c.lot) || has(c.variant) || (!c.variant && p.variants.some((v) => has(v.label)))), whole: whole || p.variants.some((v) => has(v.label)) };
+    })
+    .filter((x) => x.whole || x.certs.length > 0)
+    // Primero los que tienen certificado
+    .sort((a, b) => Number(b.certs.length > 0) - Number(a.certs.length > 0));
 
   return (
     <div className="animate-fade mx-auto max-w-5xl px-4 py-14">
@@ -32,42 +51,49 @@ export default async function Certificados({ searchParams }: { searchParams: Pro
         publicado, lo indicamos.
       </p>
 
-      <form method="get" className="mt-8 flex max-w-xl gap-2" role="search">
-        <input name="q" maxLength={80} defaultValue={q} placeholder="Número de lote, producto o CAS" aria-label="Buscar certificado" className="field mt-0 flex-1" />
+      <form method="get" className="mt-8 flex max-w-xl flex-wrap gap-2" role="search">
+        <input name="q" type="search" maxLength={80} defaultValue={q} placeholder="Lote, producto o presentación" aria-label="Buscar certificado por lote, producto, presentación o CAS" className="field mt-0 min-w-0 flex-1 basis-48" />
         <button className="btn-primary text-sm">Buscar</button>
         {q && <Link href="/certificados" className="btn-ghost text-sm">Limpiar</Link>}
       </form>
 
       {list.length === 0 ? (
         <p className="mt-10 rounded-card border bg-surface p-5 text-sm">
-          No encontramos ese lote. Escríbenos a <a href={`mailto:${settings.email}?subject=Consulta de lote ${q}`} className="text-accent">{settings.email}</a> con el número impreso en tu vial y lo revisamos.
+          No hay un certificado publicado para «{q}». Escríbenos a <a href={`mailto:${settings.email}?subject=${encodeURIComponent(`Consulta de lote ${q}`)}`} className="text-accent u-link">{settings.email}</a> con el número impreso en tu vial y lo revisamos.
         </p>
       ) : (
-        <div className="mt-8 overflow-hidden rounded-card border bg-surface">
-          <ul className="divide-y-2" data-testid="certificados">
-            {list.map((p) => (
-              <li key={p.slug} className="grid grid-cols-[minmax(0,1fr)] gap-3 p-5 text-sm sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center [&>div]:min-w-0 [&_a]:[overflow-wrap:anywhere] [&_p]:[overflow-wrap:anywhere]">
-                <div>
-                  <Link href={`/productos/${p.slug}`} className="font-display text-lg font-semibold hover:text-accent">{p.name}</Link>
+        <ul className="mt-8 divide-y-2 rounded-card border bg-surface" data-testid="certificados">
+          {list.map(({ p, certs }) => (
+            <li key={p.slug} className="grid gap-4 p-5 text-sm [&_dd]:[overflow-wrap:anywhere]">
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                <div className="min-w-0">
+                  <h2 className="font-display text-lg font-semibold"><Link href={`/productos/${p.slug}`} className="hover:text-accent">{p.name}</Link></h2>
                   <p className="text-xs text-muted">{catLabel(settings.textos, p.category)} · {p.variants.map((v) => v.label).join(" / ")}</p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted">Lote</p>
-                  <p className="font-mono font-medium">{p.coaUrl && p.lot ? p.lot : "—"}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted">Analizado · Pureza</p>
-                  <p className="font-medium">{p.coaUrl ? `${fmt(p.lotDate)} · ${p.purity.replace(" (HPLC)", "") || "—"}` : "Sin certificado publicado"}</p>
-                </div>
-                {p.coaUrl ? (
-                  <a href={p.coaUrl} target="_blank" rel="noreferrer" className="btn-ghost text-xs">Ver certificado</a>
-                ) : (
-                  <a href={`mailto:${settings.email}?subject=COA ${p.name}${p.lot ? ` lote ${p.lot}` : ""}`} className="btn-ghost text-xs">Consultar</a>
+                {certs.length === 0 && (
+                  <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span className="font-medium">Sin certificado publicado</span>
+                    <a href={`mailto:${settings.email}?subject=${encodeURIComponent(`Certificado de ${p.name}`)}`} className="inline-flex min-h-11 items-center text-accent u-link" aria-label={`Consultar por el certificado de ${p.name}`}>Consultar</a>
+                  </p>
                 )}
-              </li>
-            ))}
-          </ul>
-        </div>
+              </div>
+              {certs.map((c) => (
+                <div key={c.key} className="grid gap-4 border-t pt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+                    {([["Lote", c.lot || "No indicado"], ["Presentación", c.variant], ["Analizado", c.date && fmt(c.date)], ["Laboratorio", c.lab], ["Fabricante", c.manufacturer]] as const).filter(([, v]) => v).map(([k, v]) => (
+                      <div key={k} className="min-w-0"><dt className="text-xs text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
+                    ))}
+                    {c.results && <div className="col-span-full"><dt className="text-xs text-muted">Resultados que declara el certificado</dt><dd className="whitespace-pre-line">{c.results}</dd></div>}
+                  </dl>
+                  <div className="flex flex-wrap gap-2">
+                    <a href={c.href} target="_blank" rel="noreferrer" className="btn-ghost !min-h-11 !px-4 !py-2 text-sm" aria-label={`Ver certificado de ${p.name}${c.lot ? `, lote ${c.lot}` : ""}`}>Ver</a>
+                    {c.download && <a href={c.download} download className="btn-ghost !min-h-11 !px-4 !py-2 text-sm" aria-label={`Descargar certificado de ${p.name}${c.lot ? `, lote ${c.lot}` : ""}`}>Descargar</a>}
+                  </div>
+                </div>
+              ))}
+            </li>
+          ))}
+        </ul>
       )}
       <p className="mt-6 text-xs text-muted">
         Un certificado describe solo el lote que indica y no reemplaza una autorización sanitaria. Solo para uso en investigación.
