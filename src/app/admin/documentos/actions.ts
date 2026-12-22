@@ -7,6 +7,7 @@ import { logAudit } from "@/lib/audit";
 import { getProduct } from "@/lib/catalog";
 import { getDocument, MAX_PDF, sameFileElsewhere, saveDocument, setDocumentStatus, type DocumentInput } from "@/lib/documents";
 import { isEvidence, isKind, kindLabel, missingToPublish, type StoreDocument } from "@/lib/document-kinds";
+import { showCertificates } from "@/lib/features";
 import { isDayKey } from "@/lib/period";
 
 const str = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -32,7 +33,7 @@ export async function saveDocumentAction(form: FormData) {
   if (id && !before) redirect("/admin/documentos");
 
   const kind = str(form, "kind", 20);
-  if (!isKind(kind)) return fail("tipo");
+  if (!isKind(kind) || (kind === "coa" && !showCertificates())) return fail("tipo");
   const slug = str(form, "productSlug", 80);
   const product = slug ? await getProduct(slug, { includeHidden: true }) : null;
   if (slug && !product) return fail("producto");

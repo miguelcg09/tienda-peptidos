@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { getProducts } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 import { catLabel } from "@/lib/copy";
+import { showCertificates } from "@/lib/features";
+import { notFound } from "next/navigation";
 import { isSupply } from "@/lib/products";
 import { listDocuments } from "@/lib/documents";
 import { documentHref } from "@/lib/document-kinds";
@@ -20,6 +22,7 @@ type Cert = { key: string; lot?: string; variant?: string; date?: string; lab?: 
 const fmt = (d?: string) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" }) : "—");
 
 export default async function Certificados({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  if (!showCertificates()) notFound();
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
   const [products, settings, docs] = await Promise.all([getProducts(), getSettings(), listDocuments({ published: true })]);

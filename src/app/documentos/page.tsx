@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/catalog";
+import { showCertificates } from "@/lib/features";
 import { libraryLabel, listLibrary, plain, type LibraryKind } from "@/lib/library";
 import { dayKey, fmtDayLong, isDayKey } from "@/lib/period";
 
 export const metadata: Metadata = {
   title: "Biblioteca de documentos",
-  description: "Fichas técnicas, guías de laboratorio, certificados y publicaciones de cada producto, con buscador y filtros.",
+  description: "Fichas técnicas, guías de laboratorio y publicaciones de cada producto, con buscador y filtros.",
   alternates: { canonical: "/documentos" },
 };
 export const dynamic = "force-dynamic";
@@ -35,11 +36,11 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
       <p className="eyebrow">Documentación</p>
       <h1 className="t-page mt-3">Biblioteca de documentos</h1>
       <p className="mt-4 max-w-2xl text-muted">
-        Fichas técnicas, guías y documentos de cada producto. Los certificados se buscan por lote en <Link href="/certificados" className="text-accent u-link">Certificados</Link> y las dudas de compra están en <Link href="/#faq" className="text-accent u-link">Preguntas frecuentes</Link>.
+        Fichas técnicas, guías y documentos de cada producto. {showCertificates() && <>Los certificados se buscan por lote en <Link href="/certificados" className="text-accent u-link">Certificados</Link>. </>}Las dudas de compra están en <Link href="/#faq" className="text-accent u-link">Preguntas frecuentes</Link>.
       </p>
 
       <form method="get" role="search" className="mt-8 grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-        <label className="text-sm">Buscar<input name="q" type="search" maxLength={80} defaultValue={q} placeholder="Producto, tema o lote" className="field" /></label>
+        <label className="text-sm">Buscar<input name="q" type="search" maxLength={80} defaultValue={q} placeholder="Producto o tema" className="field" /></label>
         <label className="text-sm">Tipo
           <select name="tipo" defaultValue={tipo ?? ""} className="field">
             <option value="">Todos</option>

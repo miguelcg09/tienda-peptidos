@@ -2,6 +2,7 @@ import "server-only";
 import { listDocuments } from "./documents";
 import { documentHref, evidenceLabel, isEvidence, kindLabel, type DocumentKind } from "./document-kinds";
 import { fichaPdf, FICHAS_UPDATED } from "./fichas";
+import { showCertificates } from "./features";
 import { guides } from "./guides";
 import type { Product } from "./products";
 
@@ -23,10 +24,12 @@ export type LibraryItem = {
   external?: boolean;
 };
 
+const CERT = /certificad|\bCOA\b/i;
+
 export async function listLibrary(products: Product[]): Promise<LibraryItem[]> {
   const bySlug = new Map(products.map((p) => [p.slug, p]));
   // Los documentos de un producto que no está a la venta no se listan
-  const docs = (await listDocuments({ published: true })).filter((d) => !d.productSlug || bySlug.has(d.productSlug));
+  const docs = (await listDocuments({ published: true })).filter((d) => d.kind !== "coa" || showCertificates()).filter((d) => !d.productSlug || bySlug.has(d.productSlug));
   return [
     ...docs.map((d): LibraryItem => ({
       key: `doc-${d.id}`,
@@ -46,7 +49,8 @@ export async function listLibrary(products: Product[]): Promise<LibraryItem[]> {
       const pdf = fichaPdf(p.slug);
       return pdf ? [{ key: `ficha-${p.slug}`, kind: "ficha", title: `Ficha técnica: ${p.name}`, text: "Identificación, almacenamiento y manejo en laboratorio.", productSlug: p.slug, productName: p.name, updated: FICHAS_UPDATED, href: pdf, download: pdf }] : [];
     }),
-    ...guides.map((g): LibraryItem => ({ key: `guia-${g.slug}`, kind: "guia", title: g.title, text: g.description, updated: g.updated, href: `/guias/${g.slug}` })),
+    // Con los certificados en pausa, la biblioteca tampoco los menciona a través de las guías
+    ...guides.filter((g) => showCertificates() || !CERT.test(g.title)).map((g): LibraryItem => ({ key: `guia-${g.slug}`, kind: "guia", title: g.title, text: showCertificates() || !CERT.test(g.description) ? g.description : "", updated: g.updated, href: `/guias/${g.slug}` })),
   ];
 }
 

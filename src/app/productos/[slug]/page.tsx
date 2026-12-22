@@ -67,7 +67,7 @@ export default async function ProductPage({ params }: Props) {
 
   // El certificado y la pureza se muestran solo con documentos reales (ver src/lib/features.ts)
   const certs = showCertificates();
-  const coas = docs.filter((d) => d.kind === "coa");
+  const coas = certs ? docs.filter((d) => d.kind === "coa") : [];
   const otherDocs = docs.filter((d) => d.kind !== "coa");
   const hasCert = certs || !!product.coaUrl || coas.length > 0;
   const off = hasCert ? 0 : -1; // si no hay sección de certificado, las demás suben un número
@@ -211,7 +211,7 @@ export default async function ProductPage({ params }: Props) {
             <p className="mt-4 text-sm">
               <strong>Lote actual:</strong> <span className="font-mono">{product.lot}</span>
               {product.lotDate && <> · analizado el {new Date(`${product.lotDate}T12:00:00`).toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" })}</>}
-              {" "}· <Link href={`/certificados?q=${encodeURIComponent(product.lot)}`} className="text-accent hover:underline">verificar en Certificados</Link>
+              {certs && <>{" "}· <Link href={`/certificados?q=${encodeURIComponent(product.lot)}`} className="text-accent hover:underline">verificar en Certificados</Link></>}
             </p>
           )}
           {coas.map((d) => (

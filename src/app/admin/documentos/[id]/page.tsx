@@ -5,6 +5,7 @@ import { listEntityAudit } from "@/lib/audit";
 import { getProducts } from "@/lib/catalog";
 import { getDocument, listVersions, MAX_PDF, sameFileElsewhere } from "@/lib/documents";
 import { documentKinds, evidenceLabel, isKind, kindLabel, missingToPublish, statusLabel, statusTone, type DocumentKind } from "@/lib/document-kinds";
+import { showCertificates } from "@/lib/features";
 import { stamp } from "@/lib/period";
 import { disableDocument, publishDocument, reviewDocument, saveDocumentAction } from "../actions";
 import { PdfField } from "../PdfField";
@@ -43,7 +44,8 @@ export default async function EditarDocumento({ params, searchParams }: { params
   const doc = id === "nuevo" ? null : /^\d{1,10}$/.test(id) ? await getDocument(Number(id)) : null;
   if (id !== "nuevo" && !doc) notFound();
   const products = await getProducts({ includeHidden: true });
-  const kind: DocumentKind = doc?.kind ?? (isKind(tipo) ? tipo : "coa");
+  const kinds = documentKinds.filter((k) => k !== "coa" || showCertificates());
+  const kind: DocumentKind = doc?.kind ?? (isKind(tipo) && kinds.includes(tipo) ? tipo : kinds[0]);
   const coa = kind === "coa";
   const [versions, history, twin] = doc ? await Promise.all([listVersions(doc.id), listEntityAudit("documento", String(doc.id)), coa ? sameFileElsewhere(doc) : null]) : [[], [], null];
   const missing = doc ? missingToPublish(doc) : [];
@@ -58,7 +60,7 @@ export default async function EditarDocumento({ params, searchParams }: { params
 
       {!doc && (
         <nav aria-label="Tipo de documento" className="mt-6 flex flex-wrap gap-2">
-          {documentKinds.map((k) => (
+          {kinds.map((k) => (
             <Link key={k} href={`/admin/documentos/nuevo?tipo=${k}`} aria-current={k === kind ? "true" : undefined} className={`inline-flex min-h-10 items-center rounded-btn border px-3 text-sm ${k === kind ? "border-accent bg-accent text-on-accent" : "hover:border-accent"}`}>{kindLabel[k]}</Link>
           ))}
         </nav>

@@ -4,6 +4,7 @@ import { getSettings } from "@/lib/settings";
 import { listInventory, listMovements, movementLabel, type InventoryRow } from "@/lib/inventory";
 import { addDays, dayKey, fmtDayLong, stamp } from "@/lib/period";
 import { listLots, type Lot } from "@/lib/lots";
+import { showCertificates } from "@/lib/features";
 import { listDocuments } from "@/lib/documents";
 import { adjustStockAction, removeLot, saveLotAction, saveStockAlert } from "../actions";
 import { ConfirmButton } from "../ConfirmButton";
@@ -37,7 +38,7 @@ function LotLine({ lot, today, coa }: { lot: Lot; today: string; coa?: { id: num
       <span className="font-semibold [overflow-wrap:anywhere]">{lot.lot}</span>
       {lot.units != null && <span className="text-muted">{lot.units} recibidas</span>}
       <span className={expired ? "rounded-btn bg-red-100 px-2 text-red-800" : soon ? "rounded-btn bg-amber-100 px-2 text-amber-900" : "text-muted"}>{lot.expires ? `${expired ? "Venció" : "Vence"} el ${fmtDayLong(lot.expires)}` : "Sin vencimiento"}</span>
-      {coa ? <Link href={`/admin/documentos/${coa.id}`} className="text-accent underline">Certificado publicado</Link> : <span className="text-muted">Sin certificado</span>}
+      {coa ? <Link href={`/admin/documentos/${coa.id}`} className="text-accent underline">Certificado publicado</Link> : showCertificates() && <span className="text-muted">Sin certificado</span>}
       <form action={removeLot.bind(null, lot.id)} className="ml-auto"><ConfirmButton message={`¿Quitar el lote ${lot.lot}? El stock no cambia.`} className="inline-flex min-h-10 items-center px-2 text-red-700 hover:underline">Quitar<span className="sr-only"> el lote {lot.lot}</span></ConfirmButton></form>
     </li>
   );
@@ -52,7 +53,7 @@ export default async function Inventario({ searchParams }: { searchParams: Promi
   const out = visible.filter((r) => r.stock === 0).length;
   const low = visible.filter((r) => r.stock != null && r.stock > 0 && r.stock <= stockMinimo).length;
   const today = dayKey(new Date());
-  const coaFor = (r: InventoryRow, l: Lot) => docs.find((d) => d.kind === "coa" && d.productSlug === r.slug && d.lot.toLowerCase() === l.lot.toLowerCase() && (!d.variantId || d.variantId === r.variantId));
+  const coaFor = (r: InventoryRow, l: Lot) => docs.find((d) => showCertificates() && d.kind === "coa" && d.productSlug === r.slug && d.lot.toLowerCase() === l.lot.toLowerCase() && (!d.variantId || d.variantId === r.variantId));
   const expiring = lots.filter((l) => l.expires && l.expires <= addDays(today, 60)).length;
   const pages = Math.max(1, Math.ceil(moves.total / PAGE));
   const link = (n: number) => `/admin/inventario?${new URLSearchParams({ ...(v ? { v } : {}), p: String(n) })}#movimientos`;

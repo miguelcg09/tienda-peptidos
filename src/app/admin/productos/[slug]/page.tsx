@@ -90,7 +90,7 @@ export default async function EditarProducto({ params, searchParams }: { params:
           <label className="text-sm">Enlace al certificado de análisis del lote (PDF o imagen, opcional)
             <input name="coaUrl" defaultValue={product.coaUrl ?? ""} placeholder="https://…" className="field" />
           </label>
-          <p className="-mt-2 text-xs text-muted">Para subir el PDF de un certificado, con su laboratorio y fecha, usa {isNew ? "Documentos" : <Link href={`/admin/documentos/nuevo?tipo=coa&producto=${product.slug}`} className="text-accent underline">Documentos</Link>}. Este enlace sigue funcionando para certificados que ya están en otro sitio.</p>
+          <p className="-mt-2 text-xs text-muted">En pausa hasta tener el certificado del laboratorio: si dejas el enlace vacío, la tienda no menciona certificados de este producto.</p>
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-[120px_1fr]">
