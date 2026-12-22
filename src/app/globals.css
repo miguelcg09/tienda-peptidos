@@ -218,9 +218,6 @@ body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem
 .animate-vial-in { animation: vial-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .hero-progress { animation-name: progress; animation-timing-function: linear; animation-fill-mode: both; }
-@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.ticker-track { animation: ticker 48s linear infinite; }
-.ticker:hover .ticker-track { animation-play-state: paused; }
 @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(-1.5deg); } }
 .animate-float { animation: float 6s ease-in-out infinite; }
 /* Entrada de titulares: cada línea sube desde abajo */

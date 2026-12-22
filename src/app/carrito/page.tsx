@@ -50,7 +50,7 @@ export default function Carrito() {
             const { product, variant } = found;
             return (
               <li key={line.variantId} className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
-                <div className="h-24 w-16 shrink-0 rounded-lg bg-surface border p-1">
+                <div className="h-24 w-16 shrink-0 rounded-btn bg-surface border p-1">
                   <ProductImage product={product} className="h-full w-full" />
                 </div>
                 <div className="min-w-0 flex-1 basis-40">

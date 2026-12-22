@@ -4,6 +4,7 @@ import "./globals.css";
 import { StoreProvider } from "@/components/CartProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { StoreOnly } from "@/components/StoreOnly";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ResearchGate } from "@/components/ResearchGate";
 import { getProducts } from "@/lib/catalog";
@@ -74,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <StoreProvider catalog={catalog} settings={storeSettings}>
           <Header />
           <main id="contenido" tabIndex={-1} className="outline-none">{children}</main>
-          <Footer settings={storeSettings} />
+          <StoreOnly><Footer settings={storeSettings} /></StoreOnly>
           <CartDrawer />
           <ResearchGate />
           <WhatsAppButton />

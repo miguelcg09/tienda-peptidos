@@ -10,7 +10,7 @@ export function PeriodBar({ base, period, extra }: { base: string; period: Perio
     return `${base}?${q}`;
   };
   const pill = (active: boolean) =>
-    `inline-flex min-h-10 items-center rounded-full border px-4 text-sm ${active ? "border-accent bg-accent text-on-accent" : "hover:border-accent"}`;
+    `inline-flex min-h-10 items-center rounded-btn border px-4 text-sm ${active ? "border-accent bg-accent text-on-accent" : "hover:border-accent"}`;
   const today = dayKey(new Date());
 
   return (
@@ -44,7 +44,7 @@ export function PeriodBar({ base, period, extra }: { base: string; period: Perio
           ))}
         </nav>
       </div>
-      {period.error && <p role="alert" className="rounded-lg bg-amber-400/15 p-3 text-sm text-amber-700 dark:text-amber-300">{period.error} Te muestro los últimos 30 días.</p>}
+      {period.error && <p role="alert" className="rounded-btn bg-amber-400/15 p-3 text-sm text-amber-700 dark:text-amber-300">{period.error} Te muestro los últimos 30 días.</p>}
     </div>
   );
 }

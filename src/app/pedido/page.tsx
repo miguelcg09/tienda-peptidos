@@ -84,7 +84,7 @@ function Seguimiento() {
 
   return (
     <div className="animate-fade mx-auto max-w-2xl px-4 py-16">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Seguimiento</p>
+      <p className="eyebrow">Seguimiento</p>
       <h1 className="t-page mt-2">Seguir mi pedido</h1>
       <p className="mt-3 text-muted">
         Escribe el número de pedido y el correo con que compraste. Pedimos los dos para que nadie más pueda ver tu compra.

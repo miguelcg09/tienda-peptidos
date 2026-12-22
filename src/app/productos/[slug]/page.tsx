@@ -78,9 +78,11 @@ export default async function ProductPage({ params }: Props) {
     ["Mecanismo", product.mechanism ?? catName],
     ...(certs ? [["Pureza", product.purity]] : []),
     ["Forma", product.form],
-    ["CAS", product.cas ?? "—"],
+    ...(product.cas ? [["CAS", product.cas]] : []),
     ...(product.molecularWeight ? [["Peso molecular", product.molecularWeight]] : []),
     ["Almacenar", product.storage ?? "2–8 °C, sin luz"],
+    [product.variants.length > 1 ? "Códigos (SKU)" : "Código (SKU)", product.variants.map((v) => v.id).join(" · ")],
+    ...(!hasCert && product.lot ? [["Lote actual", product.lot]] : []),
   ];
 
   const index = [
@@ -92,13 +94,12 @@ export default async function ProductPage({ params }: Props) {
     { id: "preguntas", label: "Preguntas" },
   ];
 
-  // Preguntas propias de este producto (con sus datos) antes de las generales: así cada ficha tiene contenido único
+  // Preguntas propias de este producto antes de las generales. La reconstitución y las líneas de investigación ya tienen
+  // su sección en la ficha: no se repiten aquí.
   const priceList = product.variants.map((v) => `${v.label} a ${formatCLP(v.price)}`).join(", ");
   const productFaqs = [
     { q: `¿Qué presentaciones de ${product.name} tienen?`, a: `${product.variants.length > 1 ? "Tenemos" : "Tenemos una presentación:"} ${priceList}, con IVA incluido. ${product.form}.` },
     { q: `¿Cómo se almacena ${product.name}?`, a: `${product.storage ?? "Entre 2 y 8 °C, protegido de la luz"}.${/ambiente/i.test(product.storage ?? "") ? "" : " Refrigéralo al recibirlo."}` },
-    ...(product.reconstitution && !isAccessory ? [{ q: `¿Cómo se reconstituye ${product.name}?`, a: product.reconstitution }] : []),
-    ...(product.research ? [{ q: `¿En qué se investiga ${product.name}?`, a: `${product.research} Solo para uso en investigación de laboratorio; no apto para consumo humano.` }] : []),
   ];
   const allFaqs = [...productFaqs, ...faqsFrom(settings.textos)];
 
@@ -170,10 +171,10 @@ export default async function ProductPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graphLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Ruta de navegación" className="mb-5 flex flex-wrap gap-2 text-sm text-muted">
         <Link href="/" className="inline-block py-1 hover:text-accent">Inicio</Link>
-        <span aria-hidden="true">/</span>
+        <span aria-hidden="true" className="py-1">/</span>
         <Link href={categoryHref(product.category)} className="inline-block py-1 hover:text-accent">{catName}</Link>
-        <span aria-hidden="true">/</span>
-        <span className="min-w-0 text-fg [overflow-wrap:anywhere]" aria-current="page">{product.name}</span>
+        <span aria-hidden="true" className="py-1">/</span>
+        <span className="min-w-0 py-1 text-fg [overflow-wrap:anywhere]" aria-current="page">{product.name}</span>
       </nav>
 
       <ProductStage product={product} settings={settings} index={index} showCertificates={certs}>
@@ -190,9 +191,6 @@ export default async function ProductPage({ params }: Props) {
         <Section id="resumen" n={1} title="Resumen">
           <p className="text-lg leading-relaxed">{product.short}</p>
           <Paragraphs text={product.description} />
-          {!hasCert && product.lot && (
-            <p className="mt-4 text-sm"><strong>Lote actual:</strong> <span className="font-mono">{product.lot}</span></p>
-          )}
           <p className="mt-6 rounded-card border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-800 dark:text-amber-200">
             <strong>Solo para uso en investigación.</strong> {settings.disclaimer}
           </p>
@@ -242,10 +240,10 @@ export default async function ProductPage({ params }: Props) {
                 <tbody className="divide-y-2">
                   {concRows.map((r) => (
                     <tr key={`${r.mg}-${r.ml}`}>
-                      <td className="px-3 py-2 font-medium">{fmtNum(r.mg)} mg</td>
-                      <td className="px-3 py-2">{r.ml} ml</td>
-                      <td className="px-3 py-2 tabular-nums">{fmtNum(r.mg / r.ml)} mg/ml</td>
-                      <td className="px-3 py-2 tabular-nums">{fmtNum((r.mg / r.ml) * 100)} µg</td>
+                      <td className="whitespace-nowrap px-3 py-2 font-medium">{fmtNum(r.mg)} mg</td>
+                      <td className="whitespace-nowrap px-3 py-2">{r.ml} ml</td>
+                      <td className="whitespace-nowrap px-3 py-2 tabular-nums">{fmtNum(r.mg / r.ml)} mg/ml</td>
+                      <td className="whitespace-nowrap px-3 py-2 tabular-nums">{fmtNum((r.mg / r.ml) * 100)} µg</td>
                     </tr>
                   ))}
                 </tbody>
@@ -319,9 +317,9 @@ export default async function ProductPage({ params }: Props) {
             <h2 className="t-h2">Seguir explorando</h2>
             <Link href="/productos" className="inline-block py-1.5 text-sm text-accent hover:underline">Ver todo el catálogo →</Link>
           </div>
-          <div className="-mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0">
+          <div className="-mx-4 mt-6 relative flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:scroll-px-0 md:px-0">
             {related.map((p) => (
-              <div key={p.slug} className="w-[260px] shrink-0 snap-start overflow-hidden rounded-card border">
+              <div key={p.slug} className="w-[260px] shrink-0 snap-start">
                 <ProductCard product={p} />
               </div>
             ))}

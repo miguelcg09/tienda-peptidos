@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { currentActor } from "@/lib/auth";
 import { pendingReviewCount } from "@/lib/reviews";
 import { Isotipo } from "@/components/Logo";
+import { AdminNav } from "./AdminNav";
 
 export const metadata: Metadata = { title: "Administración", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ const nav = [
 
 const logout = (
   <form method="post" action="/admin/salir">
-    <button className="inline-flex min-h-9 items-center px-3 text-sm text-muted hover:text-fg">Salir</button>
+    <button className="inline-flex min-h-10 items-center px-2 text-sm text-muted sm:px-3 hover:text-fg">Salir</button>
   </form>
 );
 
@@ -41,7 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
         <div className="mb-8 flex flex-wrap items-center gap-2 border-b-2 pb-4">
-          <span className="mr-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-accent"><Isotipo className="h-7 w-7" />Administración</span>
+          <span className="mr-2 inline-flex items-center gap-2 font-display text-lg font-semibold"><Isotipo className="h-7 w-7" />Administración</span>
           <div className="ml-auto">{logout}</div>
         </div>
         {children}
@@ -50,21 +51,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   const pendingReviews = await pendingReviewCount();
+  const items = nav.map((n) => (n.href === "/admin/resenas" ? { ...n, badge: pendingReviews } : n));
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <div className="mb-8 flex flex-wrap items-center gap-2 border-b-2 pb-4">
-        <span className="mr-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-accent"><Isotipo className="h-7 w-7" />Administración</span>
-        {nav.map((n) => (
-          <Link key={n.href} href={n.href} className="inline-flex min-h-9 items-center rounded-full border px-4 text-sm hover:border-accent">
-            {n.label}{n.href === "/admin/resenas" && pendingReviews > 0 && <span className="ml-1.5 rounded-full bg-accent-2 px-1.5 text-xs font-bold text-white">{pendingReviews}</span>}
-          </Link>
-        ))}
-        <div className="ml-auto flex items-center gap-1">
-          <Link href="/admin/cuenta" className="inline-flex min-h-9 items-center px-3 text-sm text-muted hover:text-fg" aria-label={`Mi cuenta: ${actor.name}`}>
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8">
+      <div className="mb-8 border-b-2 pb-4">
+        <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Link href="/admin/ventas" className="mr-auto inline-flex min-h-10 items-center gap-2.5 font-display text-lg font-semibold"><Isotipo className="h-8 w-8" />Panel</Link>
+          <Link href="/" className="inline-flex min-h-10 items-center px-2 text-sm text-muted sm:px-3 hover:text-fg">Ver tienda</Link>
+          <Link href="/admin/cuenta" className="inline-flex min-h-10 items-center px-2 text-sm text-muted sm:px-3 hover:text-fg" aria-label={`Mi cuenta: ${actor.name}`}>
             {actor.name}
           </Link>
           {logout}
         </div>
+        <AdminNav items={items} />
       </div>
       {children}
     </div>

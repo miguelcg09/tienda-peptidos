@@ -41,14 +41,14 @@ export default async function Inventario({ searchParams }: { searchParams: Promi
     <div>
       <h1 className="font-display text-3xl font-bold">Inventario</h1>
       <p className="mt-1 text-sm text-muted">Las ventas descuentan solas. Aquí registras lo que llega, lo que sale y las correcciones.</p>
-      {guardado && <p role="status" className="mt-4 rounded-lg bg-accent/10 p-3 text-sm text-accent">{guardado === "alerta" ? "Alerta guardada." : `Stock actualizado. ${guardado}`}</p>}
-      {error && <p role="alert" className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">{ERRORS[error] ?? "No se pudo guardar el ajuste."}</p>}
+      {guardado && <p role="status" className="mt-4 rounded-btn bg-accent/10 p-3 text-sm text-accent">{guardado === "alerta" ? "Alerta guardada." : `Stock actualizado. ${guardado}`}</p>}
+      {error && <p role="alert" className="mt-4 rounded-btn bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">{ERRORS[error] ?? "No se pudo guardar el ajuste."}</p>}
 
-      <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-3 rounded-2xl border bg-surface px-5 py-4 text-sm">
+      <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-3 rounded-card border bg-surface px-5 py-4 text-sm">
         <p><strong className="text-lg tabular-nums">{out}</strong> {out === 1 ? "agotada" : "agotadas"}</p>
         <p><strong className="text-lg tabular-nums">{low}</strong> con stock bajo</p>
         <form action={saveStockAlert} className="ml-auto flex items-end gap-2">
-          <label className="text-xs text-muted">Avisar con este stock o menos<input name="stockMinimo" type="number" min={0} max={9999} required defaultValue={stockMinimo} className="field w-28" /></label>
+          <label className="text-xs text-muted">Avisar con este stock o menos<input name="stockMinimo" type="number" min={0} max={9999} required defaultValue={stockMinimo} className="field block w-28" /></label>
           <button className="btn-ghost text-sm">Guardar</button>
         </form>
       </div>
@@ -57,7 +57,7 @@ export default async function Inventario({ searchParams }: { searchParams: Promi
         {rows.map((r) => {
           const s = state(r, stockMinimo);
           return (
-            <li key={r.variantId} className="rounded-2xl border bg-surface p-4">
+            <li key={r.variantId} className="rounded-card border bg-surface p-4">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                 <div className="min-w-0 grow basis-48">
                   <p className="font-semibold [overflow-wrap:anywhere]">{r.name} {r.label}{!r.visible && <span className="ml-2 text-xs font-normal text-muted">(oculto)</span>}</p>
@@ -99,7 +99,7 @@ export default async function Inventario({ searchParams }: { searchParams: Promi
           {v && <> <Link href="/admin/inventario#movimientos" className="text-accent hover:underline">Ver todos</Link></>}
         </p>
         {moves.rows.length > 0 && (
-          <div className="mt-4 overflow-x-auto rounded-2xl border bg-surface" tabIndex={0} role="region" aria-labelledby="h-mov">
+          <div className="mt-4 overflow-x-auto rounded-card border bg-surface" tabIndex={0} role="region" aria-labelledby="h-mov">
             <table className="w-full min-w-[44rem] text-left text-sm">
               <thead className="text-xs text-muted"><tr>{["Fecha", "Presentación", "Movimiento", "Cambio", "Quedó", "Detalle", "Quién"].map((h) => <th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
               <tbody>

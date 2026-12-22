@@ -58,7 +58,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
             ["Unidades", String(r.current.units)],
             ["Ticket promedio", formatCLP(r.current.avgTicket)],
           ].map(([k, v]) => (
-            <div key={k} className="rounded-2xl border bg-surface p-4">
+            <div key={k} className="rounded-card border bg-surface p-4">
               <p className="text-sm text-muted">{k}</p>
               <p className="mt-1 text-xl font-semibold tabular-nums">{v}</p>
             </div>
@@ -73,9 +73,9 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
           <Download kind="productos" p={period}>Descargar CSV</Download>
         </div>
         {r.products.length === 0 ? (
-          <p className="rounded-2xl border bg-surface p-5 text-sm text-muted">No hay ventas en este período.</p>
+          <p className="rounded-card border bg-surface p-5 text-sm text-muted">No hay ventas en este período.</p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border bg-surface" role="region" aria-label="Tabla de productos vendidos" tabIndex={0}>
+          <div className="overflow-x-auto rounded-card border bg-surface" role="region" aria-label="Tabla de productos vendidos" tabIndex={0}>
             <table className="w-full text-sm">
               <caption className="sr-only">Productos vendidos, de más a menos unidades</caption>
               <thead className="text-left text-xs uppercase tracking-wider text-muted">
@@ -108,10 +108,10 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
           <Download kind="pedidos" p={period}>Descargar CSV</Download>
         </div>
         {empty ? (
-          <p className="rounded-2xl border bg-surface p-5 text-sm text-muted">No hay ventas en este período.</p>
+          <p className="rounded-card border bg-surface p-5 text-sm text-muted">No hay ventas en este período.</p>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-2xl border bg-surface" role="region" aria-label="Tabla de pedidos del período" tabIndex={0}>
+            <div className="overflow-x-auto rounded-card border bg-surface" role="region" aria-label="Tabla de pedidos del período" tabIndex={0}>
               <table className="w-full text-sm">
                 <caption className="sr-only">Pedidos pagados del período, del más reciente al más antiguo</caption>
                 <thead className="text-left text-xs uppercase tracking-wider text-muted">
@@ -144,7 +144,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
       {r.coupons.length > 0 && (
         <section aria-labelledby="h-r4" className="space-y-3">
           <h2 id="h-r4" className="font-display text-xl font-bold">Cupones usados</h2>
-          <div className="overflow-x-auto rounded-2xl border bg-surface" role="region" aria-label="Tabla de cupones usados" tabIndex={0}>
+          <div className="overflow-x-auto rounded-card border bg-surface" role="region" aria-label="Tabla de cupones usados" tabIndex={0}>
             <table className="w-full text-sm">
               <thead className="text-left text-xs uppercase tracking-wider text-muted">
                 <tr>

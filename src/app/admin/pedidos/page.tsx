@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { listOrders, orderIsSale } from "@/lib/orders";
 import { SelectAll } from "./SelectAll";
 import { formatCLP } from "@/lib/products";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 // Color y emoji por estado (solo en el panel interno).
 const tone: Record<string, string> = {
   pagado: "bg-blue-600 text-white",
-  despachado: "bg-green-600 text-white",
+  despachado: "bg-green-700 text-white",
   pendiente: "bg-amber-100 text-amber-900",
   fallido: "bg-red-100 text-red-800 ring-1 ring-red-300",
   anulado: "bg-gray-200 text-gray-800",
@@ -27,32 +28,40 @@ function customerWa(phone: string, text: string) {
   return d.length >= 10 ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : null;
 }
 
-export default async function Pedidos({ searchParams }: { searchParams: Promise<{ recordatorio?: string; orden?: string; eliminados?: string }> }) {
+export default async function Pedidos({ searchParams }: { searchParams: Promise<{ recordatorio?: string; orden?: string; eliminados?: string; estado?: string }> }) {
   await requirePage();
-  const { recordatorio, orden, eliminados } = await searchParams;
-  let orders = await listOrders(200);
+  const { recordatorio, orden, eliminados, estado } = await searchParams;
+  const filter = estado && Object.hasOwn(tone, estado) ? estado : undefined;
+  let orders = await listOrders(200, filter);
   // Cobros con tarjeta que quedaron pendientes: se pregunta a Ionix antes de mostrar la lista.
-  if (await refreshPendingIonix(orders)) orders = await listOrders(200);
+  if (await refreshPendingIonix(orders)) orders = await listOrders(200, filter);
   const fmtDate = (iso: string) => new Date(iso).toLocaleString("es-CL", { timeZone: "America/Santiago" });
 
   return (
     <div>
       <h1 className="font-display text-3xl font-bold">Pedidos</h1>
-      <p className="mt-1 text-sm text-muted">{orders.length} pedidos, del más reciente al más antiguo.</p>
-      {recordatorio === "ok" && <p role="status" className="mt-4 rounded-lg bg-accent/10 p-3 text-sm text-accent">Recordatorio enviado por correo{orden ? ` (pedido ${orden})` : ""}.</p>}
-      {recordatorio === "error" && <p role="status" className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">No se pudo enviar el correo. Revisa que RESEND_API_KEY esté en Vercel, o escríbele por WhatsApp.</p>}
-      {eliminados && <p role="status" className="mt-4 rounded-lg bg-accent/10 p-3 text-sm text-accent">{eliminados === "1" ? "Se eliminó 1 pedido." : `Se eliminaron ${Number(eliminados) || 0} pedidos.`}</p>}
+      <p className="mt-1 text-sm text-muted">{orders.length} {orders.length === 1 ? "pedido" : "pedidos"}{filter && ` en estado ${filter}`}, del más reciente al más antiguo.</p>
+      <nav aria-label="Filtrar por estado" className="mt-4 flex flex-wrap gap-2">
+        {[undefined, ...Object.keys(tone)].map((s) => (
+          <Link key={s ?? "todos"} href={s ? `/admin/pedidos?estado=${s}` : "/admin/pedidos"} aria-current={s === filter ? "true" : undefined} className={`inline-flex min-h-10 items-center rounded-btn border px-3 text-sm capitalize ${s === filter ? "border-accent bg-accent text-on-accent" : "hover:border-accent"}`}>
+            {s ?? "Todos"}
+          </Link>
+        ))}
+      </nav>
+      {recordatorio === "ok" && <p role="status" className="mt-4 rounded-btn bg-accent/10 p-3 text-sm text-accent">Recordatorio enviado por correo{orden ? ` (pedido ${orden})` : ""}.</p>}
+      {recordatorio === "error" && <p role="status" className="mt-4 rounded-btn bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">No se pudo enviar el correo. Revisa que RESEND_API_KEY esté en Vercel, o escríbele por WhatsApp.</p>}
+      {eliminados && <p role="status" className="mt-4 rounded-btn bg-accent/10 p-3 text-sm text-accent">{eliminados === "1" ? "Se eliminó 1 pedido." : `Se eliminaron ${Number(eliminados) || 0} pedidos.`}</p>}
       {orders.length > 0 && (
-        <form id="borrar-varios" action={removeOrders} className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border bg-surface px-5 py-3">
+        <form id="borrar-varios" action={removeOrders} className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border bg-surface px-5 py-3">
           <SelectAll />
           <span className="grow text-xs text-muted">Marca los pedidos a eliminar con la casilla de la izquierda.</span>
-          <ConfirmButton message="¿Eliminar los pedidos marcados? No se puede deshacer. Los pagados o despachados desaparecen de Ventas y Reportes y NO devuelven stock; las transferencias pendientes sí devuelven su stock reservado." className="inline-flex min-h-10 items-center rounded-lg border border-red-300 px-3 text-sm font-semibold text-red-700 hover:bg-red-50">
+          <ConfirmButton message="¿Eliminar los pedidos marcados? No se puede deshacer. Los pagados o despachados desaparecen de Ventas y Reportes y NO devuelven stock; las transferencias pendientes sí devuelven su stock reservado." className="inline-flex min-h-10 items-center rounded-btn border border-red-300 px-3 text-sm font-semibold text-red-700 hover:bg-red-50">
             Eliminar marcados
           </ConfirmButton>
         </form>
       )}
       {orders.length === 0 ? (
-        <p className="mt-10 text-muted">Todavía no hay pedidos.</p>
+        <p className="mt-10 text-muted">{filter ? "No hay pedidos en ese estado." : "Todavía no hay pedidos."}</p>
       ) : (
         <div className="mt-8 space-y-3">
           {orders.map((o) => {
@@ -63,7 +72,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
               <span className="flex h-[3.25rem] w-5 shrink-0 items-center justify-center">
                 {deletable && <input type="checkbox" name="ids" value={o.id} form="borrar-varios" aria-label={`Marcar pedido ${o.id}`} className="h-4 w-4" />}
               </span>
-              <details className="min-w-0 grow rounded-2xl border bg-surface">
+              <details className="min-w-0 grow rounded-card border bg-surface">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4 text-sm">
                   <span className="font-mono font-semibold">{o.id}</span>
                   <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[o.status]}`}><span aria-hidden="true">{emoji[o.status]}</span>{o.status}</span>
@@ -115,7 +124,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                   </div>
 
                   {o.status === "pendiente" && o.paymentMethod === "transferencia" && (
-                    <form action={confirmTransfer} className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 md:col-span-2">
+                    <form action={confirmTransfer} className="flex flex-wrap items-center gap-3 rounded-card border border-amber-400/40 bg-amber-400/10 p-3 md:col-span-2">
                       <input type="hidden" name="id" value={o.id} />
                       <p className="grow text-xs text-amber-900 dark:text-amber-100">
                         Pendiente de transferencia, con el stock reservado. Cuando veas el abono de <strong>{formatCLP(o.total)}</strong> en tu cuenta, confírmalo aquí y el cliente recibe la confirmación. Si no paga, anula el pedido y el stock vuelve.
@@ -137,7 +146,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                   })()}
 
                   {o.status === "pagado" && (
-                    <form action={shipOrder} className="flex flex-wrap items-end gap-2 rounded-xl border p-3 md:col-span-2">
+                    <form action={shipOrder} className="flex flex-wrap items-end gap-2 rounded-card border p-3 md:col-span-2">
                       <input type="hidden" name="id" value={o.id} />
                       <label className="grow text-xs text-muted">
                         Número de seguimiento (Chilexpress, Starken, Blue…)

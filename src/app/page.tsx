@@ -3,10 +3,8 @@ import { getProducts } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 import { CatalogTabs } from "@/components/CatalogTabs";
 import { HomeHero, type HeroItem } from "@/components/HomeHero";
-import { Ticker } from "@/components/Ticker";
 import { ProductCard } from "@/components/ProductCard";
 import { HomeCategories } from "@/components/HomeCategories";
-import { ProductImage } from "@/components/ProductImage";
 import { Stars } from "@/components/Stars";
 import { catLabel, faqsFrom, tx } from "@/lib/copy";
 import { latestPublished, ratingSummary } from "@/lib/reviews";
@@ -49,7 +47,8 @@ export default async function Home() {
     lot: p.lot,
     form: p.form,
     format: p.variants[0]?.label ?? "",
-    from: Math.min(...p.variants.map((v) => v.price)),
+    // Una presentación sin precio (0 = "por confirmar") no cuenta como la más barata
+    from: Math.min(...(p.variants.some((v) => v.price > 0) ? p.variants.filter((v) => v.price > 0) : p.variants).map((v) => v.price)),
     multi: p.variants.length > 1,
   }));
   const wa = whatsappLink(settings.whatsapp, "Hola, tengo una consulta sobre un producto.");
@@ -74,12 +73,17 @@ export default async function Home() {
   const steps: { title: string; text: string }[] = [1, 2, 3].map((k) => ({ title: t(`inicio.paso${k}.titulo`), text: t(`inicio.paso${k}.texto`) }));
   const faqs = faqsFrom(settings.textos);
   const facts = [
-    ["Despacho", dispatch],
     ["Entrega", "1 a 3 días hábiles en la Región Metropolitana. 2 a 6 en regiones."],
     ["Costo", `${formatCLP(settings.shippingCost)}. Gratis sobre ${formatCLP(settings.freeShippingFrom)}.`],
     ["Embalaje", "Viales sellados, en un embalaje protector y discreto. Refrigéralos al recibir."],
   ];
-  const closing = hero[0];
+  // Cierre: dónde está la información técnica de la tienda
+  const docs = [
+    { href: "/guias", title: "Guías de laboratorio", text: "Reconstitución, almacenamiento, unidades y lectura de certificados." },
+    { href: "/calculadora", title: "Calculadora de reconstitución", text: "Concentración y volumen según el vial y el agua agregada." },
+    { href: "/certificados", title: "Certificados por lote", text: "Revisa qué productos tienen un certificado de análisis publicado." },
+    { href: "/productos", title: "Fichas de producto", text: "Contenido por vial, forma, almacenamiento y ficha técnica en PDF." },
+  ];
   const totalReviews = Object.values(ratings).reduce((n, r) => n + r.count, 0);
   const avgReviews = totalReviews ? Object.values(ratings).reduce((n, r) => n + r.avg * r.count, 0) / totalReviews : 0;
 
@@ -111,17 +115,16 @@ export default async function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
 
       <HomeHero items={items} />
-      <Ticker products={products} />
 
       {/* Cuatro hechos de compra, cada uno con su enlace */}
       <section aria-labelledby="titulo-datos" className="border-b-2 bg-surface">
         <h2 id="titulo-datos" className="sr-only">Cómo compras</h2>
-        <ul className="mx-auto grid max-w-[1280px] px-4 sm:grid-cols-2 md:px-12 lg:grid-cols-4">
+        <ul className="mx-auto grid max-w-[1280px] grid-cols-2 gap-x-5 px-4 py-4 sm:gap-x-0 sm:py-0 md:px-12 lg:grid-cols-4">
           {proofs.map((x, i) => (
-            <li key={x.title} data-reveal={i} className={`flex flex-col items-start gap-3 py-10 lg:py-12 ${i > 0 ? "lg:border-l lg:pl-8" : ""} ${i < 3 ? "lg:pr-8" : ""} ${i % 2 === 1 ? "sm:pl-8 lg:pl-8" : "sm:pr-8"}`}>
+            <li key={x.title} data-reveal={i} className={`flex flex-col items-start gap-2 py-5 sm:gap-3 sm:py-10 lg:py-12 ${i > 0 ? "lg:border-l lg:pl-8" : ""} ${i < 3 ? "lg:pr-8" : ""} ${i % 2 === 1 ? "sm:pl-8 lg:pl-8" : "sm:pr-8"}`}>
               <p className="font-mono text-xs uppercase tracking-[0.12em] text-muted"><span className="mr-2">{String(i + 1).padStart(2, "0")}</span>{x.label}</p>
-              <h3 className="font-display text-2xl font-semibold tracking-tight">{x.title}</h3>
-              <p className="text-muted">{x.text}</p>
+              <h3 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">{x.title}</h3>
+              <p className="text-sm text-muted sm:text-base">{x.text}</p>
               <Link href={x.href} className="mt-auto inline-flex min-h-11 items-center text-sm font-medium u-link">{x.link}</Link>
             </li>
           ))}
@@ -132,7 +135,7 @@ export default async function Home() {
 
       {/* La colección: todas las piezas juntas */}
       <section id="coleccion" aria-labelledby="titulo-coleccion" className="scroll-mt-4">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-14 px-4 py-24 md:px-12 md:py-28">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-4 py-16 md:gap-14 md:px-12 md:py-28">
           <div data-reveal className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <div>
               <p className={eyebrow}>{t("inicio.catalogo.antetitulo")}</p>
@@ -149,13 +152,13 @@ export default async function Home() {
               {products.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
             </div>
           )}
-          <Link href="/productos" className="btn-ghost self-start">Ver {n === 1 ? "el producto" : `los ${n} productos`}</Link>
+          {n > SHOW_ALL_UP_TO && <Link href="/productos" className="btn-ghost self-start">Ver los {n} productos</Link>}
         </div>
       </section>
 
       {/* Opiniones de compradores verificados: solo con al menos tres reseñas con comentario */}
       {reviews.length >= 3 && (
-        <section id="opiniones" aria-labelledby="titulo-opiniones" className="mx-auto max-w-[1280px] px-4 pb-24 md:px-12 md:pb-28">
+        <section id="opiniones" aria-labelledby="titulo-opiniones" className="mx-auto max-w-[1280px] px-4 pb-16 md:px-12 md:pb-28">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className={eyebrow}>Opiniones</p>
@@ -183,7 +186,7 @@ export default async function Home() {
 
       {/* Después de comprar: qué pasa tras el pago */}
       <section id="despacho" data-field aria-labelledby="titulo-despacho" className="band-marca scroll-mt-4 border-y-2">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-4 py-24 md:px-12 md:py-28">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-16 md:gap-16 md:px-12 md:py-28">
           <div className="flex flex-col gap-6">
             <p className="eyebrow !text-ink-muted">{t("inicio.pasos.antetitulo")}</p>
             <h2 id="titulo-despacho" className="font-display text-[clamp(1.9rem,3.8vw,3rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
@@ -215,7 +218,6 @@ export default async function Home() {
               </dl>
               <div className="flex flex-col gap-3 text-ink-fg/80">
                 <p>
-                  <span className="font-medium text-ink-fg">¿Llegó dañado?</span> Escríbenos dentro de 48 horas con fotos y tu número de pedido. Los reembolsos se hacen por el mismo medio de pago.{" "}
                   <Link href="/envios" className="text-ink-fg u-link">Ver envíos y devoluciones</Link>
                 </p>
                 {(wa || realEmail) && (
@@ -277,7 +279,7 @@ export default async function Home() {
       </section>
 
       {/* Preguntas frecuentes: la primera abierta */}
-      <section id="faq" aria-labelledby="titulo-faq" className="wrap grid scroll-mt-4 gap-x-16 gap-y-10 py-24 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <section id="faq" aria-labelledby="titulo-faq" className="wrap grid scroll-mt-4 gap-x-16 gap-y-10 py-16 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
           <p className={eyebrow}>{t("inicio.faq.antetitulo")}</p>
           <h2 id="titulo-faq" className={h2}>{t("inicio.faq.titulo")}</h2>
@@ -301,7 +303,7 @@ export default async function Home() {
 
       {/* Cierre: una acción para quien decidió y una salida suave para quien aún no compra */}
       <section aria-labelledby="titulo-cierre" className="border-t-2">
-        <div className="mx-auto grid max-w-[1280px] items-center gap-x-16 gap-y-10 px-4 pb-14 pt-24 md:grid-cols-[1.2fr_0.8fr] md:px-12 md:pt-28">
+        <div className="mx-auto grid max-w-[1280px] items-start gap-x-16 gap-y-10 px-4 py-16 md:px-12 md:py-28 lg:grid-cols-[1fr_1.1fr]">
           <div className="flex min-w-0 flex-col items-start gap-7">
             <h2 id="titulo-cierre" className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
               {t("inicio.cierre.titulo")}
@@ -311,12 +313,25 @@ export default async function Home() {
               {t("portada.boton")} <span aria-hidden="true">→</span>
             </a>
           </div>
-          <div data-reveal className="frame-ticks flex justify-center rounded-card border bg-bg py-10">
-            <ProductImage product={closing} className="animate-float h-[280px] w-auto max-w-full md:h-[360px]" />
-          </div>
+          <nav data-reveal aria-label="Información técnica" className="min-w-0">
+            <p className="eyebrow">Información técnica</p>
+            <ul className="mt-5 border-t-2" data-testid="documentacion">
+              {docs.map((d) => (
+                <li key={d.href} className="border-b-2">
+                  <Link href={d.href} className="group flex items-center justify-between gap-6 py-4">
+                    <span className="min-w-0">
+                      <span className="block font-semibold group-hover:text-accent">{d.title}</span>
+                      <span className="block text-sm text-muted">{d.text}</span>
+                    </span>
+                    <span aria-hidden="true" className="shrink-0 text-accent transition-transform group-hover:translate-x-1 motion-reduce:transition-none">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
         <div className="wrap">
-          <p className="border-t-2 py-8 text-muted pb-24 text-sm md:pb-28">
+          <p className="pb-12 text-sm text-muted">
             ¿No ves el compuesto que buscas? <a href={contactHref} className="font-medium text-fg u-link">Escríbenos</a> y vemos si podemos incluirlo.
           </p>
         </div>

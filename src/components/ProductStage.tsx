@@ -114,7 +114,7 @@ export function ProductStage({
 
         {/* Tarjeta de compra: fija mientras se lee el contenido */}
         <aside className="order-first lg:order-none">
-          <div ref={cardRef} className="rounded-card border bg-surface p-5 shadow-lg lg:sticky lg:top-32">
+          <div ref={cardRef} className="rounded-card border bg-surface p-5 lg:sticky lg:top-32">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Presentación</p>
             <div className="mt-2 divide-y-2 rounded-card border">
               {product.variants.map((v) => {
@@ -126,7 +126,7 @@ export function ProductStage({
                     aria-pressed={on}
                     className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition first:rounded-t-card last:rounded-b-card ${
                       on ? "bg-accent/10" : "hover:bg-surface-2"
-                    } ${v.stock === 0 ? "opacity-50" : ""}`}
+                    } ${v.stock === 0 ? "text-muted" : ""}`}
                   >
                     <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${on ? "border-accent bg-accent text-on-accent" : ""}`}>
                       {on && <span className="h-1.5 w-1.5 rounded-full bg-on-accent" />}
@@ -146,13 +146,13 @@ export function ProductStage({
               })}
             </div>
 
-            <div className="mt-5 flex items-end justify-between">
+            <div className="mt-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
               <div>
                 <p key={variant.id} className={`animate-fade font-display font-bold ${unpriced ? "text-2xl" : "text-4xl"}`}>{unpriced ? "Precio por confirmar" : formatCLP(variant.price)}</p>
                 {!unpriced && <p className="text-xs text-muted">IVA incluido{pricePerMg(variant) ? ` · ${formatCLP(pricePerMg(variant)!)} por mg` : ""}</p>}
               </div>
               {discount > 0 && (
-                <span className="rounded-btn bg-accent-2 px-2.5 py-1 text-xs font-bold text-white">-{pct}% · Ahorras {formatCLP(discount)}</span>
+                <span className="whitespace-nowrap rounded-btn bg-menta px-2.5 py-1 text-xs font-semibold text-accent">-{pct}% · Ahorras {formatCLP(discount)}</span>
               )}
             </div>
 
@@ -206,7 +206,7 @@ export function ProductStage({
       {!cardVisible && !cantBuy && (
         <button
           onClick={() => add(variant.id, qty)}
-          className="btn-primary animate-fade fixed bottom-5 right-4 z-40 shadow-2xl lg:hidden"
+          className="btn-primary animate-fade fixed bottom-5 right-4 z-40 shadow-lg lg:hidden"
         >
           {inCart > 0 ? `En carrito · ${inCart}` : `Agregar · ${formatCLP(variant.price)}`}
         </button>
@@ -237,7 +237,7 @@ function SectionIndex({ items }: { items: IndexItem[] }) {
           <li key={it.id}>
             <a
               href={`#${it.id}`}
-              className={`flex items-baseline gap-2 rounded-lg px-2 py-1.5 transition ${active === it.id ? "bg-accent/10 text-accent" : "text-muted hover:text-fg"}`}
+              className={`flex items-baseline gap-2 rounded-btn px-2 py-1.5 transition ${active === it.id ? "bg-accent/10 text-accent" : "text-muted hover:text-fg"}`}
             >
               <span className="font-mono text-[0.8125rem]">{String(i + 1).padStart(2, "0")}</span>
               {it.label}

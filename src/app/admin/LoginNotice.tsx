@@ -13,7 +13,7 @@ export function LoginNotice() {
   const error = useSearchParams().get("error");
   if (!error) return null;
   return (
-    <p role="alert" className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">
+    <p role="alert" className="mt-4 rounded-btn bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">
       {messages[error] ?? messages["1"]}
     </p>
   );

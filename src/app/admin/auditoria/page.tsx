@@ -20,7 +20,7 @@ function Details({ value }: { value: unknown }) {
       {list ? (
         <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted">{(value as string[]).map((c, i) => <li key={i} className="break-words">{c}</li>)}</ul>
       ) : (
-        <pre className="mt-1 max-h-60 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-tint/5 p-3 text-muted">{typeof value === "string" ? value : JSON.stringify(value, null, 2)}</pre>
+        <pre className="mt-1 max-h-60 overflow-auto whitespace-pre-wrap break-words rounded-btn bg-tint/5 p-3 text-muted">{typeof value === "string" ? value : JSON.stringify(value, null, 2)}</pre>
       )}
     </details>
   );
@@ -45,7 +45,7 @@ export default async function Auditoria({ searchParams }: { searchParams: Promis
       <h1 className="font-display text-3xl font-bold">Auditoría</h1>
       <p className="mt-1 text-sm text-muted">Quién hizo qué y cuándo en el panel. Este registro solo se agrega: nadie puede editarlo ni borrarlo desde aquí. Hora de Chile.</p>
 
-      <form method="get" action="/admin/auditoria" className="mt-6 grid gap-3 rounded-2xl border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
+      <form method="get" action="/admin/auditoria" className="mt-6 grid gap-3 rounded-card border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
         <label className="text-sm">Persona
           <select name="persona" defaultValue={query.persona ? String(query.persona) : ""} className="field">
             <option value="" className="bg-surface">Todas</option>
@@ -81,7 +81,7 @@ export default async function Auditoria({ searchParams }: { searchParams: Promis
       ) : (
         <ol className="mt-4 space-y-2">
           {entries.map((e) => (
-            <li key={e.id} className="rounded-2xl border bg-surface px-4 py-3">
+            <li key={e.id} className="rounded-card border bg-surface px-4 py-3">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs text-muted">
                 <time dateTime={e.at} className="tabular-nums">{stamp(e.at)}</time>
                 <span className="font-semibold text-fg">{e.actorName}</span>

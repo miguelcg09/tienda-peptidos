@@ -20,7 +20,7 @@ export default async function Textos({ searchParams }: { searchParams: Promise<{
         Los textos de cada producto se cambian en Productos.
       </p>
       {guardado && (
-        <p role="status" className="mt-4 rounded-lg bg-accent/10 p-3 text-sm text-accent">
+        <p role="status" className="mt-4 rounded-btn bg-accent/10 p-3 text-sm text-accent">
           {guardado === "todos" ? "Se restauraron todos los textos originales." : guardado === "0" ? "No había cambios que guardar." : "Cambios guardados. Ya se ven en la tienda."}
         </p>
       )}

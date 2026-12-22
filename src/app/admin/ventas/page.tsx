@@ -2,8 +2,10 @@ import Link from "next/link";
 import { requirePage } from "@/lib/admin";
 import { resolvePeriod } from "@/lib/period";
 import { loadReport } from "@/lib/reports";
+import { countByStatus, loadPendingWork } from "@/lib/pending-work";
+import { getSettings } from "@/lib/settings";
 import { formatCLP } from "@/lib/products";
-import { Kpis, Notes, RevenueChart, SeriesTable, TopProducts } from "../ReportParts";
+import { Kpis, Notes, PendingTiles, RevenueChart, SeriesTable, StatusCounts, TopProducts } from "../ReportParts";
 import { PeriodBar } from "../PeriodBar";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +16,8 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<R
   await requirePage();
   const sp = await searchParams;
   const period = resolvePeriod({ preset: one(sp.preset), desde: one(sp.desde), hasta: one(sp.hasta), agrupar: one(sp.agrupar) });
-  const r = await loadReport(period);
+  const { stockMinimo } = await getSettings();
+  const [r, work, counts] = await Promise.all([loadReport(period), loadPendingWork(stockMinimo), countByStatus(period)]);
   const q = new URLSearchParams({ preset: period.preset, agrupar: period.group });
   if (period.preset === "personalizado") {
     q.set("desde", period.fromKey);
@@ -28,17 +31,19 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<R
         <p className="mt-1 text-sm text-muted">{period.label}, comparado con {period.prevLabel}.</p>
       </div>
       {one(sp.bienvenida) && (
-        <p role="status" className="rounded-lg bg-accent/10 p-3 text-sm text-accent">
+        <p role="status" className="rounded-btn bg-accent/10 p-3 text-sm text-accent">
           Tu cuenta quedó creada y ya estás dentro. Crea las cuentas del resto del equipo en <Link href="/admin/usuarios" className="underline">Equipo</Link>.
         </p>
       )}
+      <PendingTiles w={work} />
       <PeriodBar base="/admin/ventas" period={period} />
       <Kpis r={r} />
+      <StatusCounts counts={counts} />
       <RevenueChart r={r} />
       {r.series.some((s) => s.orders > 0) && <SeriesTable r={r} />}
       <div className="grid gap-6 lg:grid-cols-2">
         <TopProducts r={r} />
-        <section aria-labelledby="h-extra" className="rounded-2xl border bg-surface p-5">
+        <section aria-labelledby="h-extra" className="rounded-card border bg-surface p-5">
           <h2 id="h-extra" className="font-display text-xl font-bold">Cómo se pagó y descuentos</h2>
           {r.current.orders === 0 ? (
             <p className="mt-3 text-sm text-muted">Sin ventas en este período.</p>

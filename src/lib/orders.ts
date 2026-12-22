@@ -203,7 +203,9 @@ export async function deleteOrder(id: string) {
   await query(`DELETE FROM orders WHERE id = $1`, [id]);
 }
 
-export async function listOrders(limit = 100) {
-  const rows = await query<OrderRow>(`SELECT * FROM orders ORDER BY created_at DESC LIMIT $1`, [limit]);
+export async function listOrders(limit = 100, status?: string) {
+  const rows = status
+    ? await query<OrderRow>(`SELECT * FROM orders WHERE status = $2 ORDER BY created_at DESC LIMIT $1`, [limit, status])
+    : await query<OrderRow>(`SELECT * FROM orders ORDER BY created_at DESC LIMIT $1`, [limit]);
   return rows.map(toOrder);
 }

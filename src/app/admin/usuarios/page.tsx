@@ -45,15 +45,15 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
           ? "Esta será la primera cuenta del panel. Después podrás crear las del resto del equipo. Entraste con la clave de instalación; desde que exista una cuenta, esa clave deja de servir para entrar."
           : "Cada persona entra con su propio usuario y su propia clave, y todo lo que hace queda anotado en Auditoría. Todas las cuentas tienen acceso completo."}
       </p>
-      {ok && <p role="status" className="mt-4 rounded-lg bg-accent/10 p-3 text-sm text-accent">{ok}{one(sp.u) && <> Usuario: <strong className="font-mono">{one(sp.u)}</strong>.</>}</p>}
-      {error && <p role="alert" className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
+      {ok && <p role="status" className="mt-4 rounded-btn bg-accent/10 p-3 text-sm text-accent">{ok}{one(sp.u) && <> Usuario: <strong className="font-mono">{one(sp.u)}</strong>.</>}</p>}
+      {error && <p role="alert" className="mt-4 rounded-btn bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
       {!actor.bootstrap && (
         <ul className="mt-8 space-y-3">
           {users.map((u) => {
             const me = u.id === actor.id;
             return (
-              <li key={u.id} className={`rounded-2xl border bg-surface p-5 ${u.active ? "" : "opacity-80"}`}>
+              <li key={u.id} className={`rounded-card border bg-surface p-5 ${u.active ? "" : "opacity-80"}`}>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-semibold">{u.name}</span>
                   <span className="font-mono text-sm text-muted">@{u.username}</span>
@@ -103,7 +103,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
         </ul>
       )}
 
-      <form action={createUserAction} className="mt-10 grid gap-4 rounded-2xl border bg-surface p-5">
+      <form action={createUserAction} className="mt-10 grid gap-4 rounded-card border bg-surface p-5">
         <h2 className="font-display text-xl font-bold">{actor.bootstrap ? "Tu cuenta" : "Agregar una persona"}</h2>
         <label className="text-sm">
           Nombre

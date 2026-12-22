@@ -26,7 +26,7 @@ export default async function Resenas() {
       <p className="mt-1 text-sm text-muted">
         Solo dejan reseña los compradores con pedido despachado. {pending > 0 ? `${pending} esperan tu revisión.` : "No hay reseñas pendientes."}
       </p>
-      <p className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-900 dark:text-amber-100">
+      <p className="mt-3 rounded-btn border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-900 dark:text-amber-100">
         Antes de publicar, oculta cualquier reseña que hable de usos, dosis o efectos en personas o animales: puede contradecir el aviso de uso para investigación.
       </p>
 
@@ -35,7 +35,7 @@ export default async function Resenas() {
       ) : (
         <ul className="mt-8 space-y-3">
           {reviews.map((r) => (
-            <li key={r.id} className="rounded-2xl border bg-surface p-4 text-sm">
+            <li key={r.id} className="rounded-card border bg-surface p-4 text-sm">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Stars value={r.rating} className="text-base" />
                 <span className="font-semibold">{nameOf(r.productSlug)}</span>

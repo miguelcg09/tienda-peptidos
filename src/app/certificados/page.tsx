@@ -25,7 +25,7 @@ export default async function Certificados({ searchParams }: { searchParams: Pro
 
   return (
     <div className="animate-fade mx-auto max-w-5xl px-4 py-14">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Transparencia</p>
+      <p className="eyebrow">Transparencia</p>
       <h1 className="t-page mt-2">Certificados por lote</h1>
       <p className="mt-4 max-w-2xl text-muted">
         Aquí se publican los certificados de análisis que tenemos, asociados a su producto y lote. Si un producto no tiene certificado

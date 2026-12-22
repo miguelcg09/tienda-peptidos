@@ -51,7 +51,7 @@ export function HomeCategories({ products, textos }: { products: Product[]; text
   const cols = ["", "lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4", "lg:grid-cols-5"][shown.length];
   return (
     <section id="categorias" aria-labelledby="titulo-categorias" className="scroll-mt-4">
-      <div className="mx-auto max-w-[1280px] px-4 pt-20 md:px-12 md:pt-24">
+      <div className="mx-auto max-w-[1280px] px-4 pt-16 md:px-12 md:pt-24">
         <div data-reveal className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
             <p className="eyebrow">Líneas de investigación</p>
@@ -61,7 +61,7 @@ export function HomeCategories({ products, textos }: { products: Product[]; text
           </div>
           <Link href="/productos" className="inline-flex min-h-11 items-center text-sm font-medium u-link">Ver todos los productos</Link>
         </div>
-        <ul className={`mt-10 grid grid-cols-2 gap-3 sm:gap-4 ${cols}`} data-testid="categorias-portada">
+        <ul className={`mt-8 grid grid-cols-2 md:mt-10 gap-3 sm:gap-4 ${cols}`} data-testid="categorias-portada">
           {shown.map((c, i) => {
             const n = count(c);
             const name = catLabel(textos, c);

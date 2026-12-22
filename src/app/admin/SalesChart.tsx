@@ -52,7 +52,7 @@ export function SalesChart({ points, ticks, max, label }: { points: ChartPoint[]
         aria-label={`${label}. Usa las flechas para recorrer cada columna; los mismos datos están en la tabla de abajo.`}
         onKeyDown={onKey}
         onBlur={() => setActive(null)}
-        className="mt-8 grid grid-cols-[auto_1fr] gap-x-2 rounded-md outline-offset-4"
+        className="mt-8 grid grid-cols-[auto_1fr] gap-x-2 rounded-btn outline-offset-4"
       >
         <div className="relative h-52 w-14 text-right text-xs text-muted" aria-hidden="true">
           {ticks.map((t) => (
@@ -80,7 +80,7 @@ export function SalesChart({ points, ticks, max, label }: { points: ChartPoint[]
           </div>
           {cur && active != null && (
             <div
-              className="pointer-events-none absolute top-0 z-10 w-max max-w-[11rem] rounded-md border bg-surface px-3 py-2 text-xs shadow-lg"
+              className="pointer-events-none absolute top-0 z-10 w-max max-w-[11rem] rounded-btn border bg-surface px-3 py-2 text-xs shadow-lg"
               style={{ left: `${((active + 0.5) / n) * 100}%`, transform: active / n > 0.55 ? "translateX(calc(-100% - 8px))" : "translateX(8px)" }}
             >
               <p className="text-sm font-semibold tabular-nums text-fg">{cur.valueText}</p>

@@ -246,7 +246,7 @@ function Exito() {
               return (
                 <li key={i.variantId} className="flex items-center justify-between gap-4">
                   <span className="flex min-w-0 items-center gap-3">
-                    {f && <span className="h-14 w-11 shrink-0 rounded-lg border bg-surface p-1"><ProductImage product={f.product} variant={f.variant} className="h-full w-full" /></span>}
+                    {f && <span className="h-14 w-11 shrink-0 rounded-btn border bg-surface p-1"><ProductImage product={f.product} variant={f.variant} className="h-full w-full" /></span>}
                     <span className="min-w-0 break-words">{i.name} <span className="text-muted">× {i.qty}</span></span>
                   </span>
                   <span className="shrink-0 tabular-nums">{formatCLP(i.unitPrice * i.qty)}</span>
@@ -265,7 +265,7 @@ function Exito() {
       )}
 
       {params.get("modo") === "prueba" && (
-        <p className="mt-4 rounded-lg bg-amber-400/10 p-3 text-sm text-amber-800">Modo de prueba: no se realizó ningún cobro.</p>
+        <p className="mt-4 rounded-btn bg-amber-400/10 p-3 text-sm text-amber-800">Modo de prueba: no se realizó ningún cobro.</p>
       )}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href={failed ? "/carrito" : "/productos"} className="btn-primary">{failed ? "Volver al carrito" : "Seguir comprando"}</Link>

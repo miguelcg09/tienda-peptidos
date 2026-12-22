@@ -19,12 +19,12 @@ export function WaterUpsell({ where }: { where: "ficha" | "carrito" }) {
   if (where === "carrito" && (!hasPeptides || inCart)) return null;
 
   return (
-    <div className="rounded-card border-2 border-accent bg-menta p-3" data-testid="agua-indispensable">
-      <div className="flex items-center gap-3">
+    <div className="rounded-card border border-accent/40 bg-menta p-4" data-testid="agua-indispensable">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="grid h-14 w-11 shrink-0 place-items-center rounded-btn bg-surface p-1">
           <ProductImage product={water.product} variant={water.variant} className="h-full w-full" />
         </div>
-        <div className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">
+        <div className="min-w-0 flex-1 basis-32 text-sm [overflow-wrap:anywhere]">
           <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.14em] text-accent">Indispensable</p>
           <p className="font-semibold leading-snug">
             <Link href={`/productos/${water.product.slug}`} className="hover:underline">{water.product.name} {water.variant.label}</Link>
@@ -34,8 +34,8 @@ export function WaterUpsell({ where }: { where: "ficha" | "carrito" }) {
         {inCart ? (
           <span className="shrink-0 text-xs font-semibold text-accent">✓ En tu carrito</span>
         ) : (
-          <button type="button" onClick={() => add(water.variant.id)} className="btn-primary shrink-0 !min-h-10 !px-3 text-sm" aria-label={`Agregar ${water.product.name} ${water.variant.label} por ${formatCLP(water.variant.price)}`}>
-            + {formatCLP(water.variant.price)}
+          <button type="button" onClick={() => add(water.variant.id)} className="btn-primary grow !min-h-11 !px-3 text-sm" aria-label={`Agregar · ${formatCLP(water.variant.price)}, ${water.product.name} ${water.variant.label}`}>
+            Agregar · {formatCLP(water.variant.price)}
           </button>
         )}
       </div>

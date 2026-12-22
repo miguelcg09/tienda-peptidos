@@ -31,9 +31,9 @@ export default async function Vendedores({ searchParams }: { searchParams: Promi
           La comisión se calcula sobre los productos con descuento, sin el envío, y solo cuenta cuando el pedido está pagado.
         </p>
       </div>
-      {one(sp.guardado) && <p className="rounded-lg bg-accent/10 p-3 text-sm text-accent">Vendedor guardado.</p>}
+      {one(sp.guardado) && <p className="rounded-btn bg-accent/10 p-3 text-sm text-accent">Vendedor guardado.</p>}
 
-      <form action={saveSellerAction} className="grid gap-4 rounded-2xl border bg-surface p-5 sm:grid-cols-[1fr_1.5fr_8rem_auto] sm:items-end">
+      <form action={saveSellerAction} className="grid gap-4 rounded-card border bg-surface p-5 sm:grid-cols-[1fr_1.5fr_8rem_auto] sm:items-end">
         <label className="text-sm">Código<input name="code" required maxLength={30} placeholder="JUAN10" className="field uppercase" /></label>
         <label className="text-sm">Nombre<input name="name" required maxLength={80} placeholder="Juan Pérez" className="field" /></label>
         <label className="text-sm">Comisión (%)<input name="pct" type="number" min={0} max={50} required defaultValue={10} className="field" /></label>
@@ -45,7 +45,7 @@ export default async function Vendedores({ searchParams }: { searchParams: Promi
       {sellers.length === 0 && orphans.length === 0 ? (
         <p className="text-muted">Todavía no hay vendedores.</p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border bg-surface" role="region" aria-label="Ventas por vendedor" tabIndex={0}>
+        <div className="overflow-x-auto rounded-card border bg-surface" role="region" aria-label="Ventas por vendedor" tabIndex={0}>
           <table className="w-full text-sm" data-testid="tabla-vendedores">
             <caption className="sr-only">Ventas y comisiones por vendedor, {period.label}</caption>
             <thead className="text-left text-xs uppercase tracking-wider text-muted">

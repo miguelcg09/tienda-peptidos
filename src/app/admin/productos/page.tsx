@@ -26,7 +26,7 @@ export default async function Productos() {
         <Link href="/admin/productos/nuevo" className="btn-primary text-sm">+ Nuevo producto</Link>
       </div>
 
-      <form action={setOnlyAuthorized.bind(null, !soloAutorizados)} className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border bg-surface px-5 py-3 text-sm">
+      <form action={setOnlyAuthorized.bind(null, !soloAutorizados)} className="mt-6 flex flex-wrap items-center gap-3 rounded-card border bg-surface px-5 py-3 text-sm">
         <p className="min-w-0 grow basis-64">
           <strong>Vender solo productos con autorización verificada: {soloAutorizados ? "activado" : "desactivado"}.</strong>{" "}
           <span className="text-muted">{soloAutorizados ? "Los productos sin ese estado no aparecen en la tienda ni se pueden comprar." : "Hoy se venden también los pendientes de revisión. El estado se define al editar cada producto."}</span>
@@ -36,8 +36,8 @@ export default async function Productos() {
 
       <div className="mt-8 space-y-3">
         {products.map((p) => (
-          <div key={p.slug} className={`flex flex-wrap items-center gap-4 rounded-2xl border bg-surface p-4 ${p.visible ? "" : "opacity-60"}`}>
-            <div className="grid h-16 w-12 shrink-0 place-items-center rounded-lg bg-tint/5">
+          <div key={p.slug} className={`flex flex-wrap items-center gap-4 rounded-card border bg-surface p-4 ${p.visible ? "" : "opacity-60"}`}>
+            <div className="grid h-16 w-12 shrink-0 place-items-center rounded-btn bg-tint/5">
               <ProductImage product={p} className="h-full w-full" />
             </div>
             <div className="min-w-0 grow">

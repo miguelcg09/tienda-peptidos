@@ -35,7 +35,7 @@ export function ProductCard({ product, index, headingLevel = 3}: { product: Prod
         href={`/productos/${product.slug}`}
         aria-hidden="true"
         tabIndex={-1}
-        className="relative block aspect-[5/4] overflow-hidden outline-offset-[-2px] group-has-[h2_a:focus-visible,h3_a:focus-visible]/card:outline-2 group-has-[h2_a:focus-visible,h3_a:focus-visible]/card:outline-solid"
+        className="relative block aspect-[3/2] overflow-hidden sm:aspect-[5/4] outline-offset-[-2px] group-has-[h2_a:focus-visible,h3_a:focus-visible]/card:outline-2 group-has-[h2_a:focus-visible,h3_a:focus-visible]/card:outline-solid"
       >
         {/* Al pasar el mouse el fondo toma el tono del producto desde abajo y el vial se levanta y se inclina */}
         <span aria-hidden="true" className="absolute inset-0 origin-bottom scale-y-0 bg-[var(--card-tint)] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:scale-y-100" />
@@ -108,7 +108,7 @@ export function ProductCard({ product, index, headingLevel = 3}: { product: Prod
         )}
         {/* Precio y acción siempre abajo y alineados entre tarjetas */}
         <div className="mt-auto flex flex-col gap-3 pt-2">
-          <p aria-live="polite" className={`flex flex-wrap items-baseline gap-x-2 self-start rounded-[0.1875rem] border px-3 py-2 tabular-nums ${allOut ? "border-muted/40 bg-transparent text-muted line-through decoration-1" : "border-accent bg-surface-2 text-accent"}`}>
+          <p aria-live="polite" className={`flex flex-wrap items-baseline gap-x-2 rounded-btn border px-3 py-2 tabular-nums ${allOut ? "border-muted/40 bg-transparent text-muted line-through decoration-1" : "border-accent bg-surface-2 text-accent"}`}>
             {multi && sel && <span className="font-mono text-xs uppercase tracking-[0.1em]">{sel.label}</span>}
             <span className={`font-bold leading-none tracking-[-0.03em] ${unpriced ? "text-lg" : "text-2xl"}`}>{unpriced ? "Precio por confirmar" : sel ? formatCLP(sel.price) : ""}</span>
             {sel?.compareAt && sel.compareAt > sel.price && <s className="text-sm text-muted">{formatCLP(sel.compareAt)}</s>}

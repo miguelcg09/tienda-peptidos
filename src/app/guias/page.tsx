@@ -18,7 +18,7 @@ const steps = [
 export default function Guias() {
   return (
     <div className="animate-fade mx-auto max-w-3xl px-4 py-14">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Guías</p>
+      <p className="eyebrow">Guías</p>
       <h1 className="t-page mt-2">Antes de comprar y al recibir</h1>
       <p className="mt-4 text-muted">Información práctica de manipulación, verificación y compra. Todos los productos son solo para investigación.</p>
 

@@ -42,7 +42,7 @@ export default async function EditarProducto({ params, searchParams }: { params:
     <div className="max-w-3xl">
       <h1 className="break-words font-display text-3xl font-bold">{isNew ? "Nuevo producto" : `Editar ${product.name}`}</h1>
       {isNew && error === "existe" && clash && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">
+        <p role="alert" className="mt-4 rounded-btn bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">
           No se guardó: ya existe un producto con la dirección «{clash}». Cambia el nombre, o <Link href={`/admin/productos/${clash}`} className="font-medium underline">edita el que ya existe</Link>.
         </p>
       )}
@@ -95,14 +95,14 @@ export default async function EditarProducto({ params, searchParams }: { params:
 
         <fieldset className="grid gap-4 sm:grid-cols-[120px_1fr]">
           <legend className="mb-2 font-semibold">Imagen</legend>
-          <div className="grid h-40 w-full place-items-center rounded-2xl border bg-tint/5">
+          <div className="grid h-40 w-full place-items-center rounded-card border bg-tint/5">
             <ProductImage product={product} className="h-4/5" />
           </div>
           <div className="space-y-3 text-sm">
             {canUpload ? (
               <label className="block">Subir foto (JPG, PNG o WebP)<input name="imagen" type="file" accept="image/*" className="field" /></label>
             ) : (
-              <p className="rounded-lg bg-amber-400/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+              <p className="rounded-btn bg-amber-400/10 p-3 text-xs text-amber-800 dark:text-amber-200">
                 Para subir fotos desde aquí, en Vercel ve a Storage &gt; Create Database &gt; Blob y vuelve a desplegar. Mientras tanto pega un enlace.
               </p>
             )}
@@ -145,12 +145,12 @@ export default async function EditarProducto({ params, searchParams }: { params:
       </form>
 
       {!isNew && (
-        <form id="regulatorio" action={saveRegulatory} className="mt-10 grid scroll-mt-28 gap-4 rounded-2xl border bg-surface p-5">
+        <form id="regulatorio" action={saveRegulatory} className="mt-10 grid scroll-mt-28 gap-4 rounded-card border bg-surface p-5">
           <input type="hidden" name="slug" value={product.slug} />
           <h2 className="font-display text-xl font-bold">Estado regulatorio</h2>
           <p className="text-xs text-muted">Uso interno. «{regulatoryLabel.suspendida}» saca el producto de la tienda y bloquea su compra. «{regulatoryLabel.autorizada}» exige escribir el respaldo. La leyenda «solo para investigación» no reemplaza una autorización sanitaria.</p>
-          {regulatorio === "ok" && <p role="status" className="rounded-lg bg-accent/10 p-3 text-sm text-accent">Estado guardado.</p>}
-          {regulatorio === "respaldo" && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">No se guardó: escribe el respaldo (número de registro o resolución) para marcarlo como autorizado.</p>}
+          {regulatorio === "ok" && <p role="status" className="rounded-btn bg-accent/10 p-3 text-sm text-accent">Estado guardado.</p>}
+          {regulatorio === "respaldo" && <p role="alert" className="rounded-btn bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">No se guardó: escribe el respaldo (número de registro o resolución) para marcarlo como autorizado.</p>}
           <label className="text-sm">Estado
             <select name="status" defaultValue={product.regulatoryStatus ?? "pendiente"} className="field">
               {regulatoryStatuses.map((s) => <option key={s} value={s} className="bg-surface">{regulatoryLabel[s]}</option>)}

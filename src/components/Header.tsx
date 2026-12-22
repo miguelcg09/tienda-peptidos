@@ -51,9 +51,9 @@ export function NavBar({ compact = false, navLabel = "Principal" }: { compact?: 
   const close = () => setMenu(false);
 
   return (
-    <div className={`relative mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:gap-x-6 md:px-12 lg:flex-nowrap ${compact ? "py-3" : "py-5"}`}>
-      <Link href="/" className="order-1 inline-flex shrink-0 items-center transition-opacity hover:opacity-80">
-        <Logo className="h-10 w-auto md:h-12" />
+    <div className={`relative mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-2 gap-y-2 px-4 sm:gap-x-6 md:px-12 lg:flex-nowrap ${compact ? "py-3" : "py-5"}`}>
+      <Link href="/" className="order-1 inline-flex min-w-0 shrink items-center transition-opacity hover:opacity-80">
+        <Logo className="h-6 w-auto min-[360px]:h-8 min-[400px]:h-9 md:h-12" />
         <span className="sr-only">{settings.name}</span>
       </Link>
 
@@ -80,7 +80,7 @@ export function NavBar({ compact = false, navLabel = "Principal" }: { compact?: 
         <ProductSearch variant="header" label={navLabel === "Principal" ? "Buscar en la tienda" : "Buscar en la tienda, barra fija"} />
       </div>
 
-      <div className="order-2 ml-auto flex items-center gap-2 lg:order-4 lg:ml-0">
+      <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:order-4 lg:ml-0">
         <button
           ref={searchBtn}
           type="button"
@@ -92,7 +92,7 @@ export function NavBar({ compact = false, navLabel = "Principal" }: { compact?: 
           <Icon name={search ? "close" : "search"} size={20} />
           <span className="sr-only">Buscar un producto</span>
         </button>
-        <button type="button" onClick={() => setOpen(true)} className={`${control} px-3 lg:px-5`}>
+        <button type="button" onClick={() => setOpen(true)} className={`${control} min-w-11 px-2.5 lg:px-5`}>
           <Icon name="cart" size={20} />
           <span className="sr-only lg:not-sr-only">Carrito</span>
           {count > 0 && <span data-testid="carrito-cantidad" className="-ml-1 rounded-full bg-current/15 px-1.5 font-mono text-xs lg:ml-0">{count}<span className="sr-only"> {count === 1 ? "producto" : "productos"}</span></span>}
@@ -137,6 +137,8 @@ function StickyHome() {
 export function Header() {
   const pathname = usePathname();
   if (pathname === "/") return <StickyHome />;
+  // El panel tiene su propia barra; la de la tienda solo acompaña a la pantalla de ingreso.
+  if (pathname.startsWith("/admin/")) return null;
   return (
     <header className="sticky top-[var(--bar-h)] z-30 border-b-2 bg-bg">
       <NavBar compact />
