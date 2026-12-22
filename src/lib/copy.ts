@@ -41,6 +41,23 @@ export const COPY_GROUPS: Group[] = [
     },
   },
   {
+    id: "intro",
+    title: "Presentación (banner de arriba)",
+    items: {
+      "intro.antetitulo": { label: "Antetítulo", def: "NeoPep CL · Chile" },
+      "intro.titulo": { label: "Titular", def: "Precisión de laboratorio," },
+      "intro.destacado": { label: "Parte destacada del titular", def: "en pesos." },
+      "intro.texto": { label: "Texto", def: "Péptidos liofilizados para investigación, con despacho y número de seguimiento a todo Chile.", long: true },
+      "intro.boton2": { label: "Segundo botón", def: "Calculadora de reconstitución" },
+      "intro.dato1.titulo": { label: "Dato 1 · título", def: "Mismo día hábil" },
+      "intro.dato1.texto": { label: "Dato 1 · texto", def: "si pagas antes de las 16:00" },
+      "intro.dato2.titulo": { label: "Dato 2 · título", def: "Con seguimiento" },
+      "intro.dato2.texto": { label: "Dato 2 · texto", def: "en cada pedido" },
+      "intro.dato3.titulo": { label: "Dato 3 · título", def: "En pesos" },
+      "intro.dato3.texto": { label: "Dato 3 · texto", def: "Webpay, Fintoc o transferencia" },
+    },
+  },
+  {
     id: "fichas",
     title: "Fichas de producto (tarjetas)",
     note: "El nombre, la descripción corta, la forma y los mg de cada producto se cambian en Productos.",

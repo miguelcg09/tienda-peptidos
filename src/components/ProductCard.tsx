@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type PointerEvent } from "react";
 import { categoryHref, categoryMeta, formatCLP, pricePerMg, type Product } from "@/lib/products";
 import { tint } from "@/lib/colors";
 import { ProductImage } from "./ProductImage";
@@ -15,6 +15,14 @@ const cta = "btn-ghost !min-h-11 w-full !justify-between !px-4 !text-sm hover:!b
 
 // Tarjeta de pieza como ficha técnica: stock sobre la foto, categoría sobre el nombre, presentaciones en regleta,
 // precio en caja verde clara y un botón.
+// Luz suave que sigue al cursor sobre la tarjeta (solo decorativa; ver .card-product en globals.css)
+const spot = (e: PointerEvent<HTMLElement>) => {
+  if (e.pointerType !== "mouse") return;
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+};
+
 export function ProductCard({ product, index, headingLevel = 3}: { product: Product; index?: number; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const multi = product.variants.length > 1;
@@ -29,13 +37,13 @@ export function ProductCard({ product, index, headingLevel = 3}: { product: Prod
   const lowStock = sel && sel.stock !== null && sel.stock > 0 && sel.stock <= 5 ? sel.stock : null;
   const status = soldOut ? { dot: "bg-[#9ca3af]", text: <T k="ficha.agotado" /> } : lowStock !== null ? { dot: "bg-[#f59e0b]", text: <T k="ficha.ultimas" vars={{ n: lowStock }} /> } : { dot: "bg-[#4ade80]", text: <T k="ficha.enStock" /> };
   return (
-    <article data-reveal={index ?? 0} className={`reveal-inner group/card flex h-full min-w-0 flex-col overflow-hidden rounded-card border-2 transition-colors ${allOut ? "border-dashed bg-surface-2 [&_img]:opacity-40 [&_img]:grayscale [&_svg]:opacity-40 [&_svg]:grayscale" : "bg-surface hover:border-fg/40"}`} style={{ "--card-tint": tint(product.color), "--cat": categoryMeta[product.category].color } as CSSProperties}>
+    <article data-reveal={index ?? 0} onPointerMove={spot} className={`card-product reveal-inner group/card flex h-full min-w-0 flex-col overflow-hidden rounded-card border ${allOut ? "is-out border-dashed bg-surface-2 [&_img]:opacity-40 [&_img]:grayscale [&_svg]:opacity-40 [&_svg]:grayscale" : "bg-surface"}`} style={{ "--card-tint": tint(product.color), "--cat": categoryMeta[product.category].color } as CSSProperties}>
       {/* La imagen también es un enlace para quien usa mouse o toque; el enlace del nombre es el que leen los lectores de pantalla y el teclado */}
       <Link
         href={`/productos/${product.slug}`}
         aria-hidden="true"
         tabIndex={-1}
-        className="relative block aspect-[5/4] overflow-hidden outline-offset-[-2px] group-has-[h2_a:focus-visible,h3_a:focus-visible]/card:outline-2 group-has-[h2_a:focus-visible,h3_a:focus-visible]/card:outline-solid"
+        className="card-media relative block aspect-[5/4] overflow-hidden outline-offset-[-2px] group-has-[h2_a:focus-visible,h3_a:focus-visible]/card:outline-2 group-has-[h2_a:focus-visible,h3_a:focus-visible]/card:outline-solid"
       >
         {/* Al pasar el mouse el fondo toma el tono del producto desde abajo y el vial se levanta y se inclina */}
         <span aria-hidden="true" className="absolute inset-0 origin-bottom scale-y-0 bg-[var(--card-tint)] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:scale-y-100" />

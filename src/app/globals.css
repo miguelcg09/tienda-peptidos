@@ -76,7 +76,7 @@
   --bg: var(--brand-blanco);
   --surface: var(--brand-blanco);
   --surface-2: var(--brand-gris);
-  --line: rgb(17 24 39 / 0.14);
+  --line: rgb(17 24 39 / 0.1);
   --fg: var(--brand-negro);
   --muted: var(--brand-grafito);
   --accent: var(--brand-petroleo);
@@ -90,8 +90,8 @@
   --grain: 0;
   --btn-from: var(--brand-petroleo);
   --btn-to: var(--brand-petroleo);
-  --r-card: 0.25rem;
-  --r-btn: 0.1875rem;
+  --r-card: 0.875rem;
+  --r-btn: 0.625rem;
   /* Portada y bandas: el mismo fondo claro con su línea */
   --ink: var(--brand-blanco);
   --ink-2: var(--brand-gris);
@@ -147,7 +147,7 @@ body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem
   .t-label { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.015em; line-height: 1.12; }
   /* Antetítulo de sección: versalitas chicas con un punto aqua delante */
   .eyebrow { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
-  .eyebrow::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 1px; background: var(--signal); }
+  .eyebrow::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 9px; background: var(--signal); animation: pulse-dot 2.4s ease-in-out infinite; }
   /* Ficha chica de datos (categoría, stock, presentaciones) */
   .chip { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 0.1875rem; padding: 0.2rem 0.5rem; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.4; }
   .glass {
@@ -166,9 +166,14 @@ body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem
     font-weight: 600;
     color: var(--on-accent);
     background: var(--btn-from);
-    transition: background-color 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.2s, transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
   }
-  .btn-primary:hover { background: color-mix(in oklab, var(--btn-from) 82%, #fff); }
+  .btn-primary:hover { background: color-mix(in oklab, var(--btn-from) 82%, #fff); transform: translateY(-1px); box-shadow: 0 10px 24px -12px rgb(15 76 92 / 0.6); }
+  /* Destello suave que cruza el botón al pasar el mouse */
+  .btn-primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%); transform: translateX(-120%); transition: transform 0.8s var(--ease-out); pointer-events: none; }
+  .btn-primary:hover::after { transform: translateX(120%); }
   .btn-primary:active { transform: translateY(1px); }
   .btn-primary:disabled { opacity: 0.6; }
   .btn-ghost {
@@ -274,3 +279,74 @@ body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem
 .band-marca .btn-primary { background: var(--signal); color: var(--brand-negro); }
 .band-marca .btn-primary:hover { background: color-mix(in oklab, var(--signal) 85%, #fff); }
 .band-marca :focus-visible { outline-color: #fff; }
+
+/* ---------- Acabado "Tech sutil" (dic-2026): vidrio, sombras suaves, luz que sigue al cursor ---------- */
+:root { --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1); --shadow-soft: 0 1px 2px rgb(15 76 92 / 0.06), 0 10px 30px -18px rgb(15 76 92 / 0.28); --shadow-lift: 0 2px 4px rgb(15 76 92 / 0.06), 0 24px 48px -24px rgb(15 76 92 / 0.38); }
+@keyframes pulse-dot { 50% { box-shadow: 0 0 0 5px rgb(38 198 200 / 0.25); } }
+@keyframes spin-slow { to { transform: rotate(1turn); } }
+@keyframes float-y { 50% { transform: translateY(-12px); } }
+
+/* Barra superior translúcida */
+.glass-bar { background: rgb(255 255 255 / 0.78) !important; backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+
+/* Portada: retícula de puntos que se desvanece detrás del texto */
+.portada-dots { background-image: radial-gradient(rgb(15 76 92 / 0.22) 1.1px, transparent 1.4px); background-size: 22px 22px; }
+.portada-dots > .portada-grid { position: relative; }
+.portada-dots > .portada-grid::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 75% at 25% 40%, #fff 30%, rgb(255 255 255 / 0.55) 60%, transparent 85%); pointer-events: none; }
+.portada-dots > .portada-grid > * { position: relative; }
+
+/* Título con degradado de petróleo a aqua (solo la última parte) */
+.title-grad { background: linear-gradient(95deg, var(--brand-negro) 0%, var(--brand-negro) 45%, var(--brand-petroleo) 70%, #179a9c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Marco de la pieza en portada: borde de luz que gira */
+.hero-frame { position: relative; overflow: hidden; border-radius: 1.375rem; background: #fff; box-shadow: var(--shadow-soft); }
+.hero-frame::before { content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg, transparent 0 70%, rgb(38 198 200 / 0.4) 85%, transparent 100%); animation: spin-slow 9s linear infinite; pointer-events: none; }
+.hero-frame::after { content: ""; position: absolute; inset: 1px; border-radius: 1.3rem; background: linear-gradient(180deg, #fff, #f3fbf9); pointer-events: none; }
+.hero-frame > * { z-index: 1; }
+.hero-frame > :not(.absolute) { position: relative; }
+.hero-frame .vial-blend { mix-blend-mode: multiply; }
+
+/* Tarjetas de producto */
+.card-product { position: relative; border-radius: 1.125rem !important; box-shadow: var(--shadow-soft); transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out), border-color 0.35s !important; --x: 50%; --y: 0%; }
+.card-product:not(.is-out):hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); border-color: rgb(38 198 200 / 0.45) !important; }
+.card-product::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(260px circle at var(--x) var(--y), rgb(38 198 200 / 0.14), transparent 60%); opacity: 0; transition: opacity 0.3s; }
+.card-product:hover::after { opacity: 1; }
+.card-product .card-media { background: linear-gradient(180deg, #f3fbf9 0%, #fff 100%); }
+
+/* Tarjetas de categoría */
+.cat-card { box-shadow: var(--shadow-soft); border-radius: 1.125rem !important; transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out) !important; }
+.cat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lift); }
+.cat-card > .cat-icon { box-shadow: 0 0 0 6px color-mix(in oklab, var(--cat) 14%, transparent); transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out) !important; }
+.cat-card:hover > .cat-icon { transform: scale(1.06); box-shadow: 0 0 0 10px color-mix(in oklab, var(--cat) 18%, transparent); }
+
+.soft-box { box-shadow: var(--shadow-soft); border-radius: 1.125rem !important; overflow: hidden; }
+.step-pulse { animation: pulse-step 2s ease-in-out infinite; }
+@keyframes pulse-step { 50% { box-shadow: 0 0 0 7px rgb(38 198 200 / 0.3); } }
+
+/* Presentación al inicio: banner petróleo con tres viales en abanico */
+.intro { position: relative; overflow: hidden; background: var(--brand-petroleo); color: #fff; }
+.intro::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1.3px); background-size: 24px 24px; -webkit-mask: radial-gradient(70% 90% at 75% 50%, #000, transparent); mask: radial-gradient(70% 90% at 75% 50%, #000, transparent); pointer-events: none; }
+.intro::after { content: ""; position: absolute; width: 640px; height: 640px; right: -120px; top: -160px; background: radial-gradient(closest-side, rgb(38 198 200 / 0.32), transparent); pointer-events: none; }
+.intro-grad { background: linear-gradient(95deg, #7fe3e4, var(--brand-aqua)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.intro-pill { background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.16); }
+.intro-pill::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: var(--brand-aqua); animation: pulse-dot 2.4s ease-in-out infinite; }
+.intro .btn-primary { background: var(--brand-aqua); color: #0b2530; box-shadow: 0 12px 30px -12px rgb(38 198 200 / 0.7); }
+.intro .btn-primary:hover { background: color-mix(in oklab, var(--brand-aqua) 85%, #fff); }
+.intro .btn-ghost { border-color: rgb(255 255 255 / 0.32); color: #fff; }
+.intro .btn-ghost:hover { background: rgb(255 255 255 / 0.08); border-color: #fff; }
+.intro-fan { position: relative; height: 300px; }
+@media (min-width: 40rem) { .intro-fan { height: 420px; } }
+.intro-card { position: absolute; top: 50%; left: 50%; width: 44%; aspect-ratio: 3 / 4; padding: 18px; border-radius: 20px; background: linear-gradient(180deg, #fff, #f1faf8); box-shadow: 0 2px 4px rgb(15 76 92 / 0.06), 0 24px 48px -24px rgb(0 0 0 / 0.45); }
+.intro-card img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.intro-card .float { position: absolute; inset: 18px 18px 34px; animation: float-y 6s ease-in-out infinite; }
+.intro-card:nth-child(1) { transform: translate(-118%, -46%) rotate(-9deg); }
+.intro-card:nth-child(1) .float { animation-delay: -2s; }
+.intro-card:nth-child(2) { transform: translate(-50%, -56%); width: 50%; z-index: 2; }
+.intro-card:nth-child(3) { transform: translate(18%, -46%) rotate(9deg); }
+.intro-card:nth-child(3) .float { animation-delay: -4s; }
+.intro-ring { position: absolute; inset: -2px; border-radius: 22px; padding: 2px; background: conic-gradient(from 0deg, transparent 0 65%, var(--brand-aqua) 85%, transparent); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin-slow 6s linear infinite; pointer-events: none; }
+.intro-tag { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; font-size: 0.75rem; font-weight: 600; color: var(--brand-petroleo); background: #fff; border-radius: 999px; padding: 0.2rem 0.65rem; box-shadow: 0 4px 12px -4px rgb(15 76 92 / 0.3); }
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow::before, .intro-pill::before, .hero-frame::before, .intro-ring, .intro-card .float, .step-pulse { animation: none !important; }
+  .card-product:hover, .cat-card:hover, .btn-primary:hover { transform: none; }
+}

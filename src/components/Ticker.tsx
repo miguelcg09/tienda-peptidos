@@ -13,16 +13,16 @@ export function Ticker({ products }: { products: Product[] }) {
     <>
       {row.map((r) => (
         <span key={r.name} className="flex shrink-0 items-center gap-3 px-6">
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-          <span className="font-semibold text-fg">{r.name}</span>
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-signal" />
+          <span className="font-semibold text-white">{r.name}</span>
           <span>{r.sizes}</span>
-          <span className="text-fg">{formatCLP(r.from)}</span>
+          {r.from > 0 && <span className="text-white">{formatCLP(r.from)}</span>}
         </span>
       ))}
     </>
   );
   return (
-    <div aria-hidden="true" className="ticker overflow-hidden border-b-2 bg-surface py-3.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
+    <div aria-hidden="true" className="ticker overflow-hidden bg-[var(--brand-petroleo)] py-3.5 font-mono text-xs uppercase tracking-[0.08em] text-white/75">
       <div className="ticker-track flex w-max">
         {items}
         {items}
