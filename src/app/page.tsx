@@ -3,6 +3,7 @@ import { getProducts } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 import { CatalogTabs } from "@/components/CatalogTabs";
 import { HomeHero, type HeroItem } from "@/components/HomeHero";
+import { HomeIntro, pickIntroProducts } from "@/components/HomeIntro";
 import { Ticker } from "@/components/Ticker";
 import { ProductCard } from "@/components/ProductCard";
 import { HomeCategories } from "@/components/HomeCategories";
@@ -110,7 +111,7 @@ export default async function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
 
-      <HomeHero items={items} />
+      <HomeHero items={items} intro={<HomeIntro t={t} products={pickIntroProducts(products)} />} />
       <Ticker products={products} />
 
       {/* Cuatro hechos de compra, cada uno con su enlace */}
@@ -243,7 +244,7 @@ export default async function Home() {
                         <span
                           aria-hidden="true"
                           className={`absolute rounded-full ${
-                            t.state === "now" ? "-left-[9px] top-0.5 h-4 w-4 border-[3px] border-mark bg-ink"
+                            t.state === "now" ? "step-pulse -left-[9px] top-0.5 h-4 w-4 border-[3px] border-mark bg-ink"
                             : t.state === "done" ? "-left-[7px] top-1 h-3 w-3 bg-mark"
                             : "-left-[7px] top-1 h-3 w-3 border-2 border-ink-muted"
                           }`}
@@ -286,7 +287,7 @@ export default async function Home() {
             <a href={contactHref} className="inline-block py-1.5 font-medium text-fg u-link">¿Otra duda? Escríbenos</a>
           </p>
         </div>
-        <div data-reveal className="divide-y-2 self-start rounded-card border bg-surface" data-testid="faq-portada">
+        <div data-reveal className="soft-box divide-y self-start rounded-card border bg-surface" data-testid="faq-portada">
           {faqs.map((f, i) => (
             <details key={f.q} open={i === 0} className="group px-6 py-5 transition-colors hover:bg-surface-2">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium">
@@ -311,8 +312,8 @@ export default async function Home() {
               {t("portada.boton")} <span aria-hidden="true">→</span>
             </a>
           </div>
-          <div data-reveal className="frame-ticks flex justify-center rounded-card border bg-bg py-10">
-            <ProductImage product={closing} className="animate-float h-[280px] w-auto max-w-full md:h-[360px]" />
+          <div data-reveal className="hero-frame flex justify-center py-10">
+            <div className="vial-blend flex justify-center"><ProductImage product={closing} className="animate-float h-[280px] w-auto max-w-full md:h-[360px]" /></div>
           </div>
         </div>
         <div className="wrap">

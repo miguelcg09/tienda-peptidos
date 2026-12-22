@@ -67,7 +67,7 @@ export function HomeCategories({ products, textos }: { products: Product[]; text
             const name = catLabel(textos, c);
             const inner = (
               <>
-                <span aria-hidden="true" className="grid size-[4.75rem] place-items-center rounded-full border-2 border-[var(--cat)] bg-[color-mix(in_oklab,var(--cat)_28%,white)] text-fg transition-transform duration-200 group-hover:scale-105 sm:size-24 motion-reduce:transition-none">
+                <span aria-hidden="true" className="cat-icon grid size-[4.75rem] place-items-center rounded-full border-2 border-[var(--cat)] bg-[color-mix(in_oklab,var(--cat)_28%,white)] text-fg sm:size-24">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="size-10 sm:size-12">
                     {icons[c]}
                   </svg>
@@ -77,10 +77,10 @@ export function HomeCategories({ products, textos }: { products: Product[]; text
                 <span aria-hidden="true" className="mt-auto pt-1 text-sm font-semibold text-accent">Ver →</span>
               </>
             );
-            const box = "group flex h-full flex-col items-center gap-3 rounded-card border-2 border-b-4 border-b-[var(--cat)] bg-surface px-3 pb-5 pt-6 text-center sm:px-5 sm:pt-7";
+            const box = "cat-card group flex h-full flex-col items-center gap-3 rounded-card border border-b-4 border-b-[var(--cat)] bg-surface px-3 pb-5 pt-6 text-center sm:px-5 sm:pt-7";
             return (
               <li key={c} data-reveal={i} style={{ "--cat": categoryMeta[c].color } as CSSProperties} className={shown.length % 2 === 1 && i === shown.length - 1 ? "col-span-2 lg:col-span-1" : ""}>
-                <Link href={`/categoria/${c}`} className={`${box} transition-colors hover:border-fg/40`}>{inner}</Link>
+                <Link href={`/categoria/${c}`} className={box}>{inner}</Link>
               </li>
             );
           })}
