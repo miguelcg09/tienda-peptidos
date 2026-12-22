@@ -55,7 +55,7 @@ Los precios se expresan en pesos chilenos e incluyen impuestos. El costo de env�
 Despachamos a todo Chile con seguimiento. Los plazos son referenciales y dependen de la empresa de transporte. El comprador es responsable de la exactitud de la dirección entregada.
 
 ## Cambios y devoluciones
-Por tratarse de productos de laboratorio, solo se aceptan devoluciones de productos sellados y sin uso, o con falla o error en el despacho, dentro de los plazos que establece la Ley 19.496. Escríbenos a {{correo}} para gestionarlo.
+Aceptamos devoluciones por falla del producto o error en el despacho. Escríbenos a {{correo}} para gestionarlo. Esto no limita los derechos que te da la Ley 19.496.
 
 ## Responsabilidad
 {{tienda}} responde por que el producto entregado corresponda al que figura en su ficha y en tu pedido. No se hace responsable del uso que se les dé una vez entregados ni de daños derivados de un uso contrario a estos términos.
@@ -79,7 +79,7 @@ Al despachar tu pedido te enviamos el número de seguimiento por correo. Tambié
 Revisa que la dirección y el punto en el mapa sean correctos. Los reenvíos por datos incorrectos o entregas fallidas pueden tener un costo adicional.
 
 ## Devoluciones
-Solo aceptamos devoluciones de productos sellados y sin uso, o con falla o daño de transporte. Si el paquete llega dañado, infórmanos dentro de 48 horas. Para iniciar una devolución escríbenos a {{correo}} con tu número de pedido; los reembolsos se realizan por el mismo medio de pago.`;
+Aceptamos devoluciones por falla del producto, daño en el transporte o error en el despacho. Si el paquete llega dañado, avísanos dentro de 24 horas. Para iniciar una devolución escríbenos a {{correo}} con tu número de pedido; los reembolsos se realizan por el mismo medio de pago. Esto no limita los derechos que te da la Ley 19.496.`;
 
 export const privacidadDefault = `## Responsable del tratamiento
 {{tienda}}, con domicilio en Chile, es responsable del tratamiento de los datos personales que entregas en este sitio, conforme a la Ley 19.628 sobre Protección de la Vida Privada.

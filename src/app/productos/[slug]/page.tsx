@@ -96,7 +96,7 @@ export default async function ProductPage({ params }: Props) {
   const priceList = product.variants.map((v) => `${v.label} a ${formatCLP(v.price)}`).join(", ");
   const productFaqs = [
     { q: `¿Qué presentaciones de ${product.name} tienen?`, a: `${product.variants.length > 1 ? "Tenemos" : "Tenemos una presentación:"} ${priceList}, con IVA incluido. ${product.form}.` },
-    { q: `¿Cómo se almacena ${product.name}?`, a: `${product.storage ?? "Entre 2 y 8 °C, protegido de la luz"}. Refrigéralo al recibirlo.` },
+    { q: `¿Cómo se almacena ${product.name}?`, a: `${product.storage ?? "Entre 2 y 8 °C, protegido de la luz"}.${/ambiente/i.test(product.storage ?? "") ? "" : " Refrigéralo al recibirlo."}` },
     ...(product.reconstitution && !isAccessory ? [{ q: `¿Cómo se reconstituye ${product.name}?`, a: product.reconstitution }] : []),
     ...(product.research ? [{ q: `¿En qué se investiga ${product.name}?`, a: `${product.research} Solo para uso en investigación de laboratorio; no apto para consumo humano.` }] : []),
   ];

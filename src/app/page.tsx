@@ -215,7 +215,7 @@ export default async function Home() {
               </dl>
               <div className="flex flex-col gap-3 text-ink-fg/80">
                 <p>
-                  <span className="font-medium text-ink-fg">¿Llegó dañado?</span> Escríbenos dentro de 48 horas con tu número de pedido. Los reembolsos se hacen por el mismo medio de pago.{" "}
+                  <span className="font-medium text-ink-fg">¿Llegó dañado?</span> Escríbenos dentro de 24 horas con tu número de pedido. Los reembolsos se hacen por el mismo medio de pago.{" "}
                   <Link href="/envios" className="text-ink-fg u-link">Ver envíos y devoluciones</Link>
                 </p>
                 {(wa || realEmail) && (
