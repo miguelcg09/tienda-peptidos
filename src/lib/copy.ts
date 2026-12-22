@@ -60,7 +60,7 @@ export const COPY_GROUPS: Group[] = [
     title: "Junto al botón de compra",
     note: "Lista de garantías bajo el botón de la página de cada producto (la línea de despacho se edita en Ajustes). Deja un texto vacío para ocultar esa línea.",
     items: {
-      "compra.retracto": { label: "Retracto", def: "Retracto de 10 días hábiles con el producto sellado" },
+      "compra.retracto": { label: "Retracto", def: "Retracto de 10 días corridos con el producto sellado" },
     },
   },
   {
@@ -83,8 +83,8 @@ export const COPY_GROUPS: Group[] = [
       "inicio.p3.titulo": { label: "Dato 3 · título", def: "Mismo día hábil" },
       "inicio.p3.texto": { label: "Dato 3 · texto", def: "{despacho}. Envío gratis sobre {monto}.", long: true, hint: "{despacho} = primera parte de la línea de despacho de Ajustes" },
       "inicio.p4.etiqueta": { label: "Dato 4 · etiqueta", def: "Si llega dañado" },
-      "inicio.p4.titulo": { label: "Dato 4 · título", def: "24 horas" },
-      "inicio.p4.texto": { label: "Dato 4 · texto", def: "Si tu pedido llega dañado, escríbenos dentro de 24 horas con tu número de pedido.", long: true },
+      "inicio.p4.titulo": { label: "Dato 4 · título", def: "48 horas" },
+      "inicio.p4.texto": { label: "Dato 4 · texto", def: "Si tu pedido llega dañado, escríbenos dentro de 48 horas con fotos y tu número de pedido.", long: true },
       "inicio.catalogo.antetitulo": { label: "Catálogo · antetítulo", def: "Catálogo" },
       "inicio.catalogo.titulo": { label: "Catálogo · título", def: "{cantidad} compuestos de investigación, con su precio a la vista.", hint: "{cantidad} = número de productos en palabras" },
       "inicio.catalogo.texto": { label: "Catálogo · texto", def: "Todos los precios incluyen IVA. Si algo se agota, lo marcamos." },

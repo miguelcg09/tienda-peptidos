@@ -55,7 +55,7 @@ Los precios se expresan en pesos chilenos e incluyen impuestos. El costo de env�
 Despachamos a todo Chile con seguimiento. Los plazos son referenciales y dependen de la empresa de transporte. El comprador es responsable de la exactitud de la dirección entregada.
 
 ## Cambios y devoluciones
-Aceptamos devoluciones por falla del producto o error en el despacho. Escríbenos a {{correo}} para gestionarlo. Esto no limita los derechos que te da la Ley 19.496.
+Tienes 10 días corridos desde la recepción para arrepentirte de tu compra, con el vial cerrado y sin uso. Si el producto llega dañado, con falla o equivocado, lo reemplazamos o te devolvemos el dinero. Las condiciones están en la página Envíos y devoluciones. Esto no limita los derechos que te da la Ley 19.496.
 
 ## Responsabilidad
 {{tienda}} responde por que el producto entregado corresponda al que figura en su ficha y en tu pedido. No se hace responsable del uso que se les dé una vez entregados ni de daños derivados de un uso contrario a estos términos.
@@ -78,8 +78,19 @@ Al despachar tu pedido te enviamos el número de seguimiento por correo. Tambié
 ## Dirección de entrega
 Revisa que la dirección y el punto en el mapa sean correctos. Los reenvíos por datos incorrectos o entregas fallidas pueden tener un costo adicional.
 
-## Devoluciones
-Aceptamos devoluciones por falla del producto, daño en el transporte o error en el despacho. Si el paquete llega dañado, avísanos dentro de 24 horas. Para iniciar una devolución escríbenos a {{correo}} con tu número de pedido; los reembolsos se realizan por el mismo medio de pago. Esto no limita los derechos que te da la Ley 19.496.`;
+## Derecho a retracto
+Puedes arrepentirte de tu compra dentro de 10 días corridos desde que recibes el producto. Escríbenos a {{correo}} con tu número de pedido y el motivo. El vial debe venir cerrado, con su sello intacto, sin reconstituir y en su empaque original. No aceptamos la devolución de viales abiertos, reconstituidos o manipulados, porque ya no podemos garantizar su integridad.
+
+## Producto dañado, defectuoso o equivocado
+Si el paquete llega dañado, avísanos dentro de 48 horas con fotos del embalaje y del producto. Si el producto tiene una falla o no es el que pediste, escríbenos apenas lo notes. Puedes elegir entre reemplazo o reembolso total.
+
+## Envío de vuelta y reembolso
+Si te arrepientes de la compra, el envío de vuelta corre por tu cuenta. Si el producto llegó dañado, con falla o equivocado, lo pagamos nosotros. El reembolso se hace por el mismo medio de pago, entre 5 y 7 días hábiles después de recibir y revisar el producto; tu banco puede tardar unos días más en reflejarlo.
+
+## Cancelaciones
+Puedes cancelar sin costo mientras no hayamos entregado el pedido al transportista. Después se aplican las condiciones de devolución.
+
+Nada de lo anterior limita la garantía legal ni los demás derechos que te da la Ley 19.496.`;
 
 export const privacidadDefault = `## Responsable del tratamiento
 {{tienda}}, con domicilio en Chile, es responsable del tratamiento de los datos personales que entregas en este sitio, conforme a la Ley 19.628 sobre Protección de la Vida Privada.

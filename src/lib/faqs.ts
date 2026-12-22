@@ -5,5 +5,5 @@ export const faqs = [
   { q: "¿Cómo pago?", a: "En pesos chilenos, con tarjeta por Webpay o por transferencia bancaria. Si eliges transferencia, te mostramos los datos al confirmar el pedido." },
   { q: "¿Despachan a mi comuna?", a: "Despachamos a todo Chile con seguimiento. Eliges región y comuna al pagar, y ves el costo de envío antes de confirmar." },
   { q: "¿Cómo llegan los viales y cómo los guardo?", a: "Llegan sellados, en un embalaje protector. Guárdalos según su ficha al recibirlos. Las condiciones de cada producto están en su ficha y en la guía de almacenamiento." },
-  { q: "¿Qué hago si mi pedido llega dañado?", a: "Escríbenos dentro de 24 horas con tu número de pedido. Los reembolsos se hacen por el mismo medio de pago." },
+  { q: "¿Qué hago si mi pedido llega dañado?", a: "Escríbenos dentro de 48 horas con fotos y tu número de pedido. Los reembolsos se hacen por el mismo medio de pago." },
 ];
