@@ -35,6 +35,8 @@ export type Settings = {
   bankRut: string;
   bankEmail: string; // correo al que el cliente envía el comprobante
   orderPrefix: string; // letras antes del número de pedido (p. ej. "GP" → GP-M3K2…)
+  stockMinimo: number; // alerta interna: presentaciones con este stock o menos
+  soloAutorizados: boolean; // vender solo productos con autorización verificada (ver src/lib/regulatory.ts)
   textos: Textos; // textos fijos del sitio cambiados en /admin/textos (solo los que difieren del de fábrica)
 };
 
@@ -49,13 +51,13 @@ export const courierSlots: Courier[] = [
 
 // Medios de pago disponibles (se calculan en el servidor a partir del entorno y los ajustes).
 export type PaymentOptions = { card: boolean; test: boolean; transfer: boolean };
-// Prefijo de pedido: solo letras y números, en mayúsculas, de 1 a 6 caracteres (por defecto GPCL).
-export const cleanOrderPrefix = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "GPCL";
+// Prefijo de pedido: solo letras y números, en mayúsculas, de 1 a 6 caracteres (por defecto NPCL).
+export const cleanOrderPrefix = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "NPCL";
 export const hasBankData = (s: Pick<Settings, "bankAccount" | "bankHolder">) => Boolean(s.bankAccount.trim() && s.bankHolder.trim());
 
 // Lo que reciben los componentes de cliente: sin los textos legales largos (se ven en sus páginas).
-export type StoreSettings = Omit<Settings, "terminos" | "envios" | "privacidad"> & { payments: PaymentOptions };
-export const toStoreSettings = ({ terminos: _t, envios: _e, privacidad: _p, ...rest }: Settings, payments: PaymentOptions): StoreSettings => ({ ...rest, payments });
+export type StoreSettings = Omit<Settings, "terminos" | "envios" | "privacidad" | "stockMinimo" | "soloAutorizados"> & { payments: PaymentOptions };
+export const toStoreSettings = ({ terminos: _t, envios: _e, privacidad: _p, stockMinimo: _m, soloAutorizados: _a, ...rest }: Settings, payments: PaymentOptions): StoreSettings => ({ ...rest, payments });
 
 export const defaultSettings: Settings = {
   name: "NeoPep CL",
@@ -84,7 +86,9 @@ export const defaultSettings: Settings = {
   bankHolder: "",
   bankRut: "",
   bankEmail: "",
-  orderPrefix: "GPCL",
+  orderPrefix: "NPCL",
+  stockMinimo: 5,
+  soloAutorizados: false,
   legalUpdated: legalUpdatedDefault,
   terminos: terminosDefault,
   envios: enviosDefault,

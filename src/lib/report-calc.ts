@@ -5,7 +5,7 @@ import type { Cell } from "./csv";
 //
 // Qué cuenta como venta: pedidos pagados o despachados, fechados el día en que se pagaron (si no hay fecha de pago,
 // el día en que se crearon). No cuentan los pendientes (aún no hay dinero), los fallidos ni los pedidos del modo
-// de prueba. Los pedidos anulados se eliminan del sistema, así que tampoco suman.
+// de prueba. Los pedidos anulados y reembolsados tampoco suman.
 
 export type ReportOrder = {
   id: string;

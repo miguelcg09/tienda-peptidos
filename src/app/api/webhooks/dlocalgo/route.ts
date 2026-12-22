@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import { getOrder, markFailed, markPaid } from "@/lib/orders";
-import { sendOrderEmails } from "@/lib/email";
-import { getSettings } from "@/lib/settings";
-import { decrementStock } from "@/lib/catalog";
+import { getOrder } from "@/lib/orders";
+import { failPayment, settlePaid } from "@/lib/order-flow";
 import { tooManyRequests } from "@/lib/rate-limit";
 
 // Notificación de dLocal Go cuando cambia el estado de un pago.
@@ -75,13 +73,9 @@ async function handle(req: Request) {
       console.error(`Pago ${payment.id} no coincide con el pedido ${order.id}: ${payment.amount} ${payment.currency} vs ${order.total} CLP`);
       return NextResponse.json({ error: "El monto o la moneda no coinciden con el pedido" }, { status: 409 });
     }
-    const paid = await markPaid(order.id, payment.id);
-    if (paid) {
-      await decrementStock(paid.items);
-      await sendOrderEmails(paid, await getSettings());
-    }
+    await settlePaid(order.id, payment.id);
   } else if (FAILED.includes(status)) {
-    await markFailed(order.id, payment.id);
+    await failPayment(order.id, payment.id);
   }
 
   return NextResponse.json({ ok: true, status });

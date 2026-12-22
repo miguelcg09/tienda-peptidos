@@ -12,7 +12,7 @@ import { ProductImage } from "@/components/ProductImage";
 
 type Summary = {
   id: string;
-  status: "pendiente" | "pagado" | "despachado" | "fallido";
+  status: "pendiente" | "pagado" | "despachado" | "fallido" | "anulado" | "reembolsado";
   items: { variantId: string; name: string; qty: number; unitPrice: number }[];
   discount: number;
   shipping: number;
@@ -33,7 +33,7 @@ function Exito() {
   // El carrito se vacía solo cuando el pedido existe y no falló el pago: abrir un enlace cualquiera, o volver
   // tras un pago rechazado, no debe borrar lo que el cliente tenía en el carrito.
   useEffect(() => {
-    if (summary && summary.status !== "fallido") clear();
+    if (summary && ["pendiente", "pagado", "despachado"].includes(summary.status)) clear();
   }, [summary]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Con una pasarela real el pago se confirma por webhook unos segundos después:
@@ -61,7 +61,8 @@ function Exito() {
   }, [orderId, transfer]);
 
   const pending = summary?.status === "pendiente";
-  const failed = summary?.status === "fallido";
+  const closed = summary?.status === "anulado" || summary?.status === "reembolsado";
+  const failed = summary?.status === "fallido" || closed;
   const paid = summary?.status === "pagado" || summary?.status === "despachado";
   const bank = [
     ["Banco", settings.bankName],
@@ -94,17 +95,19 @@ function Exito() {
     return (
       <div className="animate-fade mx-auto max-w-xl px-4 py-20 text-center">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-tint/10 text-3xl text-muted" aria-hidden="true">?</div>
-        <h1 className="t-page mt-6">No encontramos este pedido</h1>
-        <p className="mt-3 text-muted">Revisa el enlace de tu correo de confirmación o busca tu pedido con su número. Si acabas de pagar y no ves el correo, escríbenos.</p>
+        <h1 className="t-page mt-6">Busca tu pedido con tu correo</h1>
+        <p className="mt-3 text-muted">Por seguridad, el detalle solo se ve en el navegador donde compraste. Búscalo con su número y tu correo. Si acabas de pagar y no te llega la confirmación, escríbenos.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/pedido" className="btn-primary">Buscar mi pedido</Link>
+          <Link href={orderId ? `/pedido?orden=${encodeURIComponent(orderId)}` : "/pedido"} className="btn-primary">Buscar mi pedido</Link>
           <Link href="/productos" className="btn-ghost">Ver productos</Link>
         </div>
       </div>
     );
   }
 
-  const title = failed
+  const title = closed
+    ? `Pedido ${summary?.status}`
+    : failed
     ? "El pago no se completó"
     : transfer && !paid
       ? "Pedido recibido: falta tu transferencia"
@@ -164,7 +167,7 @@ function Exito() {
 
         <div className="px-5 py-5 text-sm md:px-8">
           {failed ? (
-            <p className="text-muted">No se realizó ningún cobro. Puedes volver al carrito e intentarlo con otro medio de pago.</p>
+            closed ? <p className="text-muted">Este pedido está cerrado. Si tienes dudas, escríbenos con su número.</p> : <p className="text-muted">No se realizó ningún cobro. Puedes volver al carrito e intentarlo con otro medio de pago.</p>
           ) : awaitingTransfer ? (
             <p className="text-muted">Tu pedido fue recibido. {summary && <>También te enviamos estos datos a <strong className="text-fg">{summary.emailHint}</strong>.</>}</p>
           ) : (

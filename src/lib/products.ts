@@ -1,3 +1,5 @@
+import type { RegulatoryStatus } from "./regulatory";
+
 export type Variant = {
   id: string;
   label: string; // p. ej. "5 mg"
@@ -32,6 +34,7 @@ export type Product = {
   createdAt?: string; // fecha de alta (para ordenar por más nuevos)
   visible: boolean;
   sort: number;
+  regulatoryStatus?: RegulatoryStatus; // sin dato = pendiente de revisión
 };
 
 // Categorías por objetivo de estudio: son las etiquetas navegables de cada ficha (/categoria/<id>).
@@ -87,7 +90,7 @@ const PRICE = {
 } as const;
 const v = (id: keyof typeof PRICE, label: string, imageUrl?: string): Variant => ({ id, label, price: PRICE[id], compareAt: null, stock: null, ...(imageUrl ? { imageUrl } : {}) });
 
-// Catálogo publicado: solo los productos con foto real de Global Peptides (fotos en public/fotos).
+// Catálogo publicado: solo los productos con foto real (fotos en public/fotos).
 // Se carga en una base vacía y, en una base existente, lo aplica una sola vez applyCatalogVersion() en catalog.ts.
 // Desde ahí se edita en /admin/productos.
 export const CATALOG_VERSION = 2;

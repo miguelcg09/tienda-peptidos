@@ -1,4 +1,5 @@
 import "server-only";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 // Acceso a la base de datos con una sola función `query`.
 // - Producción: Postgres (Neon, Supabase, Vercel Postgres…) vía DATABASE_URL.
@@ -8,7 +9,12 @@ import "server-only";
 type Row = Record<string, unknown>;
 type Runner = (text: string, params: unknown[]) => Promise<Row[]>;
 
-const globalForDb = globalThis as unknown as { __runner?: Promise<Runner> };
+type Db = { fase2: boolean; run: Runner; begin: <T>(fn: (run: Runner) => Promise<T>) => Promise<T> };
+
+const globalForDb = globalThis as unknown as { __runner?: Promise<Db> };
+
+// Transacción en curso: mientras exista, todo `query` llamado dentro (aunque sea en otra función) la usa.
+const currentTx = new AsyncLocalStorage<Runner>();
 
 // Nombres que usan las integraciones de Vercel (Neon, Supabase, Vercel Postgres).
 const URL_VARS = ["DATABASE_URL", "POSTGRES_URL", "DATABASE_URL_UNPOOLED", "POSTGRES_PRISMA_URL"] as const;
@@ -17,13 +23,14 @@ export function databaseUrlVar() {
   return URL_VARS.find((k) => process.env[k]);
 }
 
-async function createRunner(): Promise<Runner> {
+async function createDb(): Promise<Db> {
   const urlVar = databaseUrlVar();
   const url = urlVar && process.env[urlVar];
   if (url) {
     const { default: postgres } = await import("postgres");
     const sql = postgres(url, { max: 5, prepare: false });
-    return async (text, params) => (await sql.unsafe(text, params as never[])) as unknown as Row[];
+    const runner = (c: Pick<typeof sql, "unsafe">): Runner => async (text, params) => (await c.unsafe(text, params as never[])) as unknown as Row[];
+    return { fase2: false, run: runner(sql), begin: async <T,>(fn: (run: Runner) => Promise<T>) => (await sql.begin((tx) => fn(runner(tx)))) as T };
   }
   if (process.env.VERCEL) {
     throw new Error("Falta DATABASE_URL: conecta una base Postgres (Storage > Neon) y vuelve a desplegar.");
@@ -33,7 +40,11 @@ async function createRunner(): Promise<Runner> {
   const dir = process.env.PGLITE_DIR ?? ".data/pglite";
   mkdirSync(dir, { recursive: true });
   const db = new PGlite(dir);
-  return async (text, params) => (await db.query<Row>(text, params)).rows;
+  return {
+    fase2: false,
+    run: async (text, params) => (await db.query<Row>(text, params)).rows,
+    begin: async <T,>(fn: (run: Runner) => Promise<T>) => (await db.transaction((tx) => fn(async (text, params) => (await tx.query<Row>(text, params)).rows))) as T,
+  };
 }
 
 const SCHEMA = `
@@ -166,13 +177,39 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS referral TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS commission INTEGER NOT NULL DEFAULT 0;
 `;
 
+// Cambios de la Fase 2 (2026-12): historial de inventario y estado regulatorio. Solo agregan; no tocan filas
+// existentes. No se aplican desde las vistas previas de Vercel, que pueden compartir la base con el sitio publicado:
+// llegan a la base real recién cuando esta versión se publica.
+const SCHEMA_FASE2 = `
+CREATE TABLE IF NOT EXISTS stock_movements (
+  id           SERIAL PRIMARY KEY,
+  at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  variant_id   TEXT NOT NULL,
+  product_slug TEXT NOT NULL,
+  label        TEXT NOT NULL,
+  kind         TEXT NOT NULL,
+  delta        INTEGER NOT NULL,
+  stock_after  INTEGER,
+  reason       TEXT NOT NULL DEFAULT '',
+  order_id     TEXT,
+  actor_id     INTEGER,
+  actor_name   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS stock_movements_variant ON stock_movements (variant_id, id DESC);
+CREATE INDEX IF NOT EXISTS stock_movements_order ON stock_movements (order_id);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS regulatory_status TEXT NOT NULL DEFAULT 'pendiente';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS regulatory_note TEXT NOT NULL DEFAULT '';
+`;
+const isPreview = () => process.env.VERCEL_ENV === "preview";
 
-async function getRunner() {
+async function getDb() {
   if (!globalForDb.__runner) {
-    globalForDb.__runner = createRunner()
-      .then(async (run) => {
-        for (const stmt of SCHEMA.split(";").map((s) => s.trim()).filter(Boolean)) await run(stmt, []);
-        return run;
+    globalForDb.__runner = createDb()
+      .then(async (db) => {
+        const sql = SCHEMA + (isPreview() ? "" : SCHEMA_FASE2);
+        for (const stmt of sql.split(";").map((s) => s.trim()).filter(Boolean)) await db.run(stmt, []);
+        const [r] = await db.run("SELECT to_regclass('stock_movements') IS NOT NULL AS ok", []);
+        return { ...db, fase2: Boolean(r?.ok) };
       })
       .catch((err) => {
         globalForDb.__runner = undefined;
@@ -183,6 +220,19 @@ async function getRunner() {
 }
 
 export async function query<T extends Row = Row>(text: string, params: unknown[] = []): Promise<T[]> {
-  const run = await getRunner();
+  const run = currentTx.getStore() ?? (await getDb()).run;
   return (await run(text, params)) as T[];
+}
+
+// Ejecuta varias consultas como una sola operación: o quedan todas, o ninguna. Si `fn` lanza un error se deshace
+// todo. Dentro de otra transacción se une a ella. No enviar correos ni llamar a la pasarela aquí adentro.
+export async function transaction<T>(fn: () => Promise<T>): Promise<T> {
+  if (currentTx.getStore()) return fn();
+  const db = await getDb();
+  return db.begin((run) => currentTx.run(run, fn));
+}
+
+// ¿Existen ya las tablas de la Fase 2? Solo puede faltar en una vista previa conectada a la base publicada.
+export async function hasFase2() {
+  return (await getDb()).fase2;
 }

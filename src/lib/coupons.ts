@@ -100,7 +100,12 @@ export async function redeemCoupon(code: string) {
   return rows.length > 0;
 }
 
-// Devuelve un uso si el pedido no llegó a crearse.
+// Vuelve a contar un uso ya devuelto (el pago falló y después se completó). No revisa el límite: el pedido ya se cobró.
+export async function reclaimCoupon(code: string) {
+  await query("UPDATE coupons SET uses = uses + 1 WHERE code = $1", [normalizeCode(code)]);
+}
+
+// Devuelve un uso si el pago no se completó o el pedido se anuló.
 export async function releaseCoupon(code: string) {
   await query("UPDATE coupons SET uses = GREATEST(uses - 1, 0) WHERE code = $1", [normalizeCode(code)]);
 }

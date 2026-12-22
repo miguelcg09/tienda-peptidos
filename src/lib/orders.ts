@@ -2,7 +2,9 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { query } from "./db";
 
-export type OrderStatus = "pendiente" | "pagado" | "despachado" | "fallido";
+// pendiente → pagado → despachado es el camino normal. fallido: el pago no se completó (puede reintentarse).
+// anulado: se canceló sin pagar. reembolsado: se pagó y el dinero se devolvió. Los dos últimos son finales.
+export type OrderStatus = "pendiente" | "pagado" | "despachado" | "fallido" | "anulado" | "reembolsado";
 export type PaymentMethod = "tarjeta" | "transferencia";
 
 export type OrderItem = {
@@ -102,33 +104,30 @@ function toOrder(r: OrderRow): Order {
 // confunden (0/O, 1/I/L). 31^6 ≈ 890 millones de combinaciones: la consulta pública (con límite de intentos) solo
 // muestra el resumen sin datos personales, y el seguimiento completo exige además el correo.
 const ID_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-export function newOrderId(prefix = "GPCL") {
+export function newOrderId(prefix = "NPCL") {
   let rand = "";
   for (let i = 0; i < 6; i++) rand += ID_CHARS[randomInt(ID_CHARS.length)];
   return `${prefix}-${rand}`;
 }
 
-export async function createOrder(
+async function createOrder(
   input: Omit<Order, "status" | "paymentRef" | "createdAt" | "paidAt" | "tracking" | "shippedAt" | "note" | "stockHeld">,
 ) {
   const [row] = await query<OrderRow>(
     `INSERT INTO orders (id, customer, items, subtotal, discount, coupon, shipping, total, payment_method, referral, commission)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT (id) DO NOTHING RETURNING *`,
     [input.id, JSON.stringify(input.customer), JSON.stringify(input.items), input.subtotal, input.discount, input.coupon, input.shipping, input.total, input.paymentMethod, input.referral, input.commission],
   );
-  return toOrder(row);
+  return row ? toOrder(row) : null;
 }
 
-// Crea el pedido con un número nuevo; si por azar el número ya existe (clave duplicada), prueba con otro.
+// Crea el pedido con un número nuevo; si por azar el número ya existe, prueba con otro.
 export async function createOrderUnique(prefix: string, input: Omit<Parameters<typeof createOrder>[0], "id">) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await createOrder({ ...input, id: newOrderId(prefix) });
-    } catch (err) {
-      if (attempt < 4 && (err as { code?: string })?.code === "23505") continue;
-      throw err;
-    }
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const order = await createOrder({ ...input, id: newOrderId(prefix) });
+    if (order) return order;
   }
+  throw new Error("No se pudo generar un número de pedido libre");
 }
 
 export async function setStockHeld(id: string, held: boolean) {
@@ -138,6 +137,20 @@ export async function setStockHeld(id: string, held: boolean) {
 export async function getOrder(id: string) {
   const [row] = await query<OrderRow>(`SELECT * FROM orders WHERE id = $1`, [id]);
   return row ? toOrder(row) : null;
+}
+
+// Lee el pedido y lo bloquea hasta el final de la transacción (usar solo dentro de transaction()).
+export async function lockOrder(id: string) {
+  const [row] = await query<OrderRow>(`SELECT * FROM orders WHERE id = $1 FOR UPDATE`, [id]);
+  return row ? toOrder(row) : null;
+}
+
+export async function setOrderStatus(id: string, status: OrderStatus, stockHeld: boolean) {
+  await query(`UPDATE orders SET status = $2, stock_held = $3 WHERE id = $1`, [id, status, stockHeld]);
+}
+
+export async function appendOrderNote(id: string, text: string) {
+  await query(`UPDATE orders SET note = CASE WHEN COALESCE(note, '') = '' THEN $2 ELSE note || ' · ' || $2 END WHERE id = $1`, [id, text]);
 }
 
 // Marca el pedido como pagado una sola vez; devuelve null si ya estaba pagado o despachado (evita correos
@@ -159,7 +172,11 @@ export async function setPaymentRef(id: string, paymentRef: string) {
 }
 
 export async function markFailed(id: string, paymentRef: string | null) {
-  await query(`UPDATE orders SET status = 'fallido', payment_ref = $2 WHERE id = $1 AND status = 'pendiente'`, [id, paymentRef]);
+  const [row] = await query<OrderRow>(
+    `UPDATE orders SET status = 'fallido', payment_ref = COALESCE($2, payment_ref) WHERE id = $1 AND status = 'pendiente' RETURNING *`,
+    [id, paymentRef],
+  );
+  return row ? toOrder(row) : null;
 }
 
 // Marca como despachado con número de seguimiento; devuelve null si no estaba pagado.

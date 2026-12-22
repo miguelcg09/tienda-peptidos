@@ -7,7 +7,7 @@ import { isSupply } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "Certificados de análisis por lote",
-  description: "Busca por número de lote el certificado de análisis (pureza HPLC e identidad por espectrometría de masas) de cada producto.",
+  description: "Busca por producto o número de lote los certificados de análisis publicados.",
   alternates: { canonical: "/certificados" },
 };
 export const dynamic = "force-dynamic";
@@ -20,6 +20,7 @@ export default async function Certificados({ searchParams }: { searchParams: Pro
   const term = q.trim().toLowerCase();
   const list = products
     .filter((p) => !isSupply(p))
+    // Con un certificado cargado se muestra lote, fecha y pureza; sin él, solo que no está disponible.
     .filter((p) => !term || p.name.toLowerCase().includes(term) || (p.lot ?? "").toLowerCase().includes(term) || (p.cas ?? "").includes(term));
 
   return (
@@ -27,8 +28,8 @@ export default async function Certificados({ searchParams }: { searchParams: Pro
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Transparencia</p>
       <h1 className="t-page mt-2">Certificados por lote</h1>
       <p className="mt-4 max-w-2xl text-muted">
-        Cada lote se analiza por HPLC (pureza) y espectrometría de masas (identidad). El número de lote va impreso en la etiqueta del vial:
-        búscalo aquí para ver su certificado.
+        Aquí se publican los certificados de análisis que tenemos, asociados a su producto y lote. Si un producto no tiene certificado
+        publicado, lo indicamos.
       </p>
 
       <form method="get" className="mt-8 flex max-w-xl gap-2" role="search">
@@ -52,16 +53,16 @@ export default async function Certificados({ searchParams }: { searchParams: Pro
                 </div>
                 <div>
                   <p className="text-xs text-muted">Lote</p>
-                  <p className="font-mono font-medium">{p.lot ?? "Por confirmar"}</p>
+                  <p className="font-mono font-medium">{p.coaUrl && p.lot ? p.lot : "—"}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted">Analizado · Pureza</p>
-                  <p className="font-medium">{fmt(p.lotDate)} · {p.purity.replace(" (HPLC)", "")}</p>
+                  <p className="font-medium">{p.coaUrl ? `${fmt(p.lotDate)} · ${p.purity.replace(" (HPLC)", "") || "—"}` : "Sin certificado publicado"}</p>
                 </div>
                 {p.coaUrl ? (
                   <a href={p.coaUrl} target="_blank" rel="noreferrer" className="btn-ghost text-xs">Ver certificado</a>
                 ) : (
-                  <a href={`mailto:${settings.email}?subject=COA ${p.name}${p.lot ? ` lote ${p.lot}` : ""}`} className="btn-ghost text-xs">Pedir certificado</a>
+                  <a href={`mailto:${settings.email}?subject=COA ${p.name}${p.lot ? ` lote ${p.lot}` : ""}`} className="btn-ghost text-xs">Consultar</a>
                 )}
               </li>
             ))}
@@ -69,7 +70,7 @@ export default async function Certificados({ searchParams }: { searchParams: Pro
         </div>
       )}
       <p className="mt-6 text-xs text-muted">
-        Los certificados se publican a medida que se analiza cada lote. Si el lote de tu vial no aparece, escríbenos y lo verificamos. Solo para uso en investigación.
+        Un certificado describe solo el lote que indica y no reemplaza una autorización sanitaria. Solo para uso en investigación.
       </p>
     </div>
   );

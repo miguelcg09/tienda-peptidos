@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
-import { findVariant, decrementStock, releaseStock, reserveStock } from "@/lib/catalog";
+import { findVariant } from "@/lib/catalog";
+import { transaction } from "@/lib/db";
+import { OutOfStock, reserveForOrder } from "@/lib/inventory";
+import { failPayment, ORDER_COOKIE, ORDER_COOKIE_AGE, orderCookie, settlePaid } from "@/lib/order-flow";
 import { getSettings } from "@/lib/settings";
 import { cardProviderName, getPaymentProvider } from "@/lib/payments";
 import { isValidRut } from "@/lib/rut";
-import { createOrderUnique, markFailed, markPaid, setPaymentRef, setStockHeld, type OrderItem } from "@/lib/orders";
-import { sendOrderEmails, sendTransferEmails } from "@/lib/email";
-import { applyCoupon, redeemCoupon, releaseCoupon } from "@/lib/coupons";
+import { createOrderUnique, setPaymentRef, setStockHeld, type Order, type OrderItem } from "@/lib/orders";
+import { sendTransferEmails } from "@/lib/email";
+import { applyCoupon, redeemCoupon } from "@/lib/coupons";
 import { activeCouriers, cleanOrderPrefix, courierCost, hasBankData } from "@/lib/config";
 import { activeSeller, commissionFor } from "@/lib/sellers";
 import { getRegion } from "@/lib/comunas";
@@ -15,6 +18,15 @@ import { tooManyRequests } from "@/lib/rate-limit";
 
 const MAX_QTY = 99; // unidades por presentación
 const MAX_LINES = 30; // presentaciones distintas por pedido
+
+class CouponSpent extends Error {}
+
+// Respuesta de un pedido creado: deja en este navegador el permiso para ver su resumen (ver order-flow.ts).
+function created(order: Order, redirectUrl: string) {
+  const res = NextResponse.json({ orderId: order.id, redirectUrl });
+  res.cookies.set(ORDER_COOKIE, orderCookie(order), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/orders", maxAge: ORDER_COOKIE_AGE });
+  return res;
+}
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -110,54 +122,53 @@ export async function POST(req: Request) {
   const lng = Number(c.lng);
   const hasPoint = c.lat !== "" && c.lng !== "" && c.lat != null && c.lng != null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 
-  // Transferencia: el stock se reserva ahora, de forma atómica (se devuelve si se anula el pedido).
-  if (method === "transferencia") {
-    const short = await reserveStock(items);
-    if (short) return bad(`${items.find((i) => i.variantId === short.variantId)?.name ?? "Un producto"}: ya no queda stock suficiente`, 409);
-  }
-  // El cupón se canjea de forma atómica antes de crear el pedido (el último uso no puede venderse dos veces).
-  if (coupon && !(await redeemCoupon(coupon))) {
-    if (method === "transferencia") await releaseStock(items);
-    return bad("Ese cupón alcanzó su límite de usos.");
-  }
-
-  let order;
+  // Pedido, cupón y reserva de stock se guardan juntos: si algo no alcanza, no queda nada a medias. El cupón se canjea
+  // y el stock se reserva de forma atómica (el último uso o la última unidad no pueden venderse dos veces). Con tarjeta
+  // el stock se descuenta al confirmarse el pago.
+  let order: Order;
   try {
-    order = await createOrderUnique(cleanOrderPrefix(settings.orderPrefix), {
-      customer: {
-        name,
-        email,
-        phone,
-        rut,
-        address,
-        region,
-        comuna,
-        ...(reference ? { reference } : {}),
-        ...(courier ? { courier: courier.name } : {}),
-        ...(branch ? { branch } : {}),
-        ...(hasPoint ? { lat, lng } : {}),
-      },
-      items,
-      subtotal,
-      discount,
-      coupon,
-      referral: seller?.code ?? null,
-      commission: seller ? commissionFor(seller.pct, afterDiscount) : 0,
-      shipping,
-      total: afterDiscount + shipping,
-      paymentMethod: method,
+    order = await transaction(async () => {
+      const o = await createOrderUnique(cleanOrderPrefix(settings.orderPrefix), {
+        customer: {
+          name,
+          email,
+          phone,
+          rut,
+          address,
+          region,
+          comuna,
+          ...(reference ? { reference } : {}),
+          ...(courier ? { courier: courier.name } : {}),
+          ...(branch ? { branch } : {}),
+          ...(hasPoint ? { lat, lng } : {}),
+        },
+        items,
+        subtotal,
+        discount,
+        coupon,
+        referral: seller?.code ?? null,
+        commission: seller ? commissionFor(seller.pct, afterDiscount) : 0,
+        shipping,
+        total: afterDiscount + shipping,
+        paymentMethod: method,
+      });
+      if (coupon && !(await redeemCoupon(coupon))) throw new CouponSpent();
+      if (method === "transferencia") {
+        await reserveForOrder(items, o.id);
+        await setStockHeld(o.id, true);
+      }
+      return o;
     });
   } catch (err) {
+    if (err instanceof OutOfStock) return bad(`${items.find((i) => i.variantId === err.variantId)?.name ?? "Un producto"}: ya no queda stock suficiente`, 409);
+    if (err instanceof CouponSpent) return bad("Ese cupón alcanzó su límite de usos.");
     console.error(err);
-    if (method === "transferencia") await releaseStock(items);
-    if (coupon) await releaseCoupon(coupon);
     return bad("No pudimos crear tu pedido. Intenta nuevamente.", 500);
   }
 
   if (method === "transferencia") {
-    await setStockHeld(order.id, true);
     await sendTransferEmails(order, settings);
-    return NextResponse.json({ orderId: order.id, redirectUrl: `/checkout/exito?orden=${order.id}&pago=transferencia` });
+    return created(order, `/checkout/exito?orden=${order.id}&pago=transferencia`);
   }
 
   try {
@@ -172,20 +183,13 @@ export async function POST(req: Request) {
     if (ref) await setPaymentRef(order.id, ref);
 
     // En modo de prueba no hay pasarela que avise: se confirma el pago aquí mismo.
-    if (cardProviderName() === "mock") {
-      const paid = await markPaid(order.id, "modo-prueba");
-      if (paid) {
-        await decrementStock(paid.items);
-        await sendOrderEmails(paid, settings);
-      }
-    }
+    if (cardProviderName() === "mock") await settlePaid(order.id, "modo-prueba");
 
-    return NextResponse.json({ orderId: order.id, redirectUrl });
+    return created(order, redirectUrl);
   } catch (err) {
     console.error(err);
     // El pago no llegó a iniciarse: el pedido queda como fallido y el cupón se devuelve.
-    await markFailed(order.id, null);
-    if (coupon) await releaseCoupon(coupon);
+    await failPayment(order.id, null);
     return bad("No pudimos iniciar el pago. Intenta nuevamente.", 502);
   }
 }

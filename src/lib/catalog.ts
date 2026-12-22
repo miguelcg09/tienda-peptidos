@@ -1,8 +1,9 @@
 import "server-only";
-import { query } from "./db";
+import { hasFase2, query, transaction } from "./db";
 import { CATALOG_VERSION, seedProducts, toCategory, type Product, type Variant } from "./products";
 import { ratingSummary } from "./reviews";
 import { showCertificates } from "./features";
+import { isBlocked, toRegulatoryStatus, type RegulatoryStatus } from "./regulatory";
 
 type ProductRow = {
   slug: string;
@@ -27,6 +28,8 @@ type ProductRow = {
   visible: boolean;
   sort: number;
   created_at?: string | Date | null;
+  regulatory_status?: string | null; // no existe en una vista previa sin migrar
+  regulatory_note?: string | null;
 };
 
 type VariantRow = {
@@ -111,6 +114,7 @@ function toProduct(r: ProductRow, variants: VariantRow[], rating?: { avg: number
     featured: r.featured,
     visible: r.visible,
     sort: Number(r.sort),
+    regulatoryStatus: toRegulatoryStatus(r.regulatory_status),
     ...(r.created_at ? { createdAt: new Date(r.created_at).toISOString() } : {}),
     variants: variants
       .filter((v) => v.product_slug === r.slug)
@@ -126,6 +130,13 @@ function toProduct(r: ProductRow, variants: VariantRow[], rating?: { avg: number
   };
 }
 
+// Regla de Ajustes: vender solo productos con autorización verificada (ver src/lib/regulatory.ts).
+async function onlyAuthorized() {
+  const [row] = await query<{ value: unknown }>("SELECT value FROM settings WHERE key = 'soloAutorizados'");
+  if (!row) return false;
+  return ((typeof row.value === "string" ? JSON.parse(row.value) : row.value) as { v?: unknown }).v === true;
+}
+
 export async function getProducts(opts: { includeHidden?: boolean } = {}): Promise<Product[]> {
   await ensureSeeded();
   const rows = await query<ProductRow>(
@@ -133,7 +144,10 @@ export async function getProducts(opts: { includeHidden?: boolean } = {}): Promi
   );
   const variants = await query<VariantRow>("SELECT * FROM variants");
   const ratings = await ratingSummary();
-  const list = rows.map((r) => toProduct(r, variants, ratings[r.slug]));
+  const strict = opts.includeHidden ? false : await onlyAuthorized();
+  // Un producto suspendido (o sin autorización, si la regla está activa) no se publica ni se puede comprar.
+  const shown = opts.includeHidden ? rows : rows.filter((r) => !isBlocked(toRegulatoryStatus(r.regulatory_status), strict));
+  const list = shown.map((r) => toProduct(r, variants, ratings[r.slug]));
   // Los productos agotados (todas sus presentaciones con stock 0) van al final, manteniendo el orden entre ellos.
   const out = (p: Product) => p.variants.length > 0 && p.variants.every((v) => v.stock === 0);
   return [...list.filter((p) => !out(p)), ...list.filter(out)];
@@ -143,6 +157,7 @@ export async function getProduct(slug: string, opts: { includeHidden?: boolean }
   await ensureSeeded();
   const [row] = await query<ProductRow>("SELECT * FROM products WHERE slug = $1", [slug]);
   if (!row || (!row.visible && !opts.includeHidden)) return null;
+  if (!opts.includeHidden && isBlocked(toRegulatoryStatus(row.regulatory_status), await onlyAuthorized())) return null;
   const variants = await query<VariantRow>("SELECT * FROM variants WHERE product_slug = $1", [slug]);
   return toProduct(row, variants, (await ratingSummary(slug))[slug]);
 }
@@ -179,21 +194,31 @@ export async function upsertProduct(p: Omit<Product, "variants">) {
 }
 
 // Reemplaza las presentaciones del producto conservando los ids existentes (los carritos guardados siguen válidos).
+// El stock de una presentación que ya existe NO se toca aquí: cambia solo por movimientos (src/lib/inventory.ts). Así,
+// guardar una ficha abierta hace rato no borra las ventas ocurridas mientras tanto.
 export async function setVariants(slug: string, variants: Variant[]) {
-  const ids = variants.map((v) => v.id);
-  if (ids.length === 0) {
-    await query("DELETE FROM variants WHERE product_slug = $1", [slug]);
-    return;
-  }
-  await query(`DELETE FROM variants WHERE product_slug = $1 AND NOT (id = ANY($2::text[]))`, [slug, ids]);
-  for (const [i, v] of variants.entries()) {
-    await query(
-      `INSERT INTO variants (id, product_slug, label, price, compare_at, stock, sort, image_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-       ON CONFLICT (id) DO UPDATE SET label = EXCLUDED.label, price = EXCLUDED.price, compare_at = EXCLUDED.compare_at,
-         stock = EXCLUDED.stock, sort = EXCLUDED.sort, image_url = COALESCE(EXCLUDED.image_url, variants.image_url)`,
-      [v.id, slug, v.label, v.price, v.compareAt, v.stock, i, v.imageUrl ?? null],
-    );
-  }
+  await transaction(async () => {
+    await query(`DELETE FROM variants WHERE product_slug = $1 AND NOT (id = ANY($2::text[]))`, [slug, variants.map((v) => v.id)]);
+    for (const [i, v] of variants.entries()) {
+      await query(
+        `INSERT INTO variants (id, product_slug, label, price, compare_at, stock, sort, image_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (id) DO UPDATE SET label = EXCLUDED.label, price = EXCLUDED.price, compare_at = EXCLUDED.compare_at,
+           sort = EXCLUDED.sort, image_url = COALESCE(EXCLUDED.image_url, variants.image_url)`,
+        [v.id, slug, v.label, v.price, v.compareAt, v.stock, i, v.imageUrl ?? null],
+      );
+    }
+  });
+}
+
+// Estado regulatorio del producto (lo decide el equipo en el panel) y el respaldo que lo justifica.
+export async function getRegulatoryNote(slug: string) {
+  if (!(await hasFase2())) return "";
+  const [r] = await query<{ regulatory_note: string }>("SELECT regulatory_note FROM products WHERE slug = $1", [slug]);
+  return r?.regulatory_note ?? "";
+}
+export async function setRegulatory(slug: string, status: RegulatoryStatus, note: string) {
+  if (!(await hasFase2())) return;
+  await query("UPDATE products SET regulatory_status = $2, regulatory_note = $3 WHERE slug = $1", [slug, status, note]);
 }
 
 export async function setProductVisible(slug: string, visible: boolean) {
@@ -202,42 +227,6 @@ export async function setProductVisible(slug: string, visible: boolean) {
 
 export async function deleteProduct(slug: string) {
   await query("DELETE FROM products WHERE slug = $1", [slug]);
-}
-
-// Devuelve stock (pedido anulado). Solo afecta a presentaciones con control de stock.
-export async function releaseStock(items: { variantId: string; qty: number }[]) {
-  for (const it of items) {
-    await query("UPDATE variants SET stock = stock + $2 WHERE id = $1 AND stock IS NOT NULL", [it.variantId, it.qty]);
-  }
-}
-
-// Reserva stock de forma atómica: descuenta solo si alcanza (dos pedidos simultáneos no pueden quedarse con la
-// misma unidad). Si una presentación no alcanza, devuelve lo ya reservado y entrega esa presentación; si todo
-// quedó reservado devuelve null. Las presentaciones sin control de stock no se tocan.
-export async function reserveStock(items: { variantId: string; qty: number }[]) {
-  const done: { variantId: string; qty: number }[] = [];
-  for (const it of items) {
-    const rows = await query<{ id: string }>(
-      "UPDATE variants SET stock = stock - $2 WHERE id = $1 AND stock IS NOT NULL AND stock >= $2 RETURNING id",
-      [it.variantId, it.qty],
-    );
-    if (rows.length > 0) {
-      done.push(it);
-      continue;
-    }
-    const [v] = await query<{ stock: number | null }>("SELECT stock FROM variants WHERE id = $1", [it.variantId]);
-    if (v && v.stock === null) continue; // sin control de stock: no hay nada que reservar
-    await releaseStock(done);
-    return it;
-  }
-  return null;
-}
-
-// Descuenta stock de las presentaciones con control de stock (stock no nulo).
-export async function decrementStock(items: { variantId: string; qty: number }[]) {
-  for (const it of items) {
-    await query("UPDATE variants SET stock = GREATEST(stock - $2, 0) WHERE id = $1 AND stock IS NOT NULL", [it.variantId, it.qty]);
-  }
 }
 
 // Producto al que pertenece cada presentación (sirve aunque el producto esté oculto).

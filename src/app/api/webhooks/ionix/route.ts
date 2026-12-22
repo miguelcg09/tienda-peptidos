@@ -3,6 +3,7 @@ import { getOrder } from "@/lib/orders";
 import { tooManyRequests } from "@/lib/rate-limit";
 import { getIonixOrder, verifyIonixWebhook } from "@/lib/ionix";
 import { applyIonixStatus } from "@/lib/ionix-status";
+import { flagPayment } from "@/lib/order-flow";
 
 // Aviso de Ionix Payments cuando cambia el estado de una orden (type order.status: PENDING, PAID, CANCELED;
 // order.refund: REFUNDED). Llega como JSON con "signature" en el cuerpo. Se reintenta hasta 5 veces si no
@@ -44,7 +45,13 @@ export async function POST(req: Request) {
   }
 
   const order = commerceOrder ? await getOrder(commerceOrder) : null;
-  if (!order) return NextResponse.json({ ok: true, ignored: "pedido no encontrado" });
+  if (!order) {
+    // Un cobro real sin pedido (por ejemplo, porque se eliminó) es dinero que alguien debe revisar.
+    if (String(state.status).toUpperCase() === "PAID") {
+      await flagPayment("pago.sin_pedido", String(commerceOrder ?? ionixId), `Ionix ${ionixId} cobró ${state.amount ?? "?"} por el pedido ${commerceOrder ?? "sin número"}, que no existe en la tienda.`);
+    }
+    return NextResponse.json({ ok: true, ignored: "pedido no encontrado" });
+  }
   if (notice.type && notice.type !== "order.status" && String(state.status).toUpperCase() !== "REFUNDED") {
     return NextResponse.json({ ok: true, ignored: notice.type });
   }

@@ -1,7 +1,7 @@
 import { listOrders, orderIsSale } from "@/lib/orders";
 import { SelectAll } from "./SelectAll";
 import { formatCLP } from "@/lib/products";
-import { confirmTransfer, remindTransfer, removeOrder, removeOrders, saveOrderNote, shipOrder } from "../actions";
+import { cancelOrderAction, confirmTransfer, refundOrderAction, remindTransfer, removeOrder, removeOrders, saveOrderNote, shipOrder } from "../actions";
 import { ConfirmButton } from "../ConfirmButton";
 import { requirePage } from "@/lib/admin";
 import { refreshPendingIonix } from "@/lib/ionix-status";
@@ -14,8 +14,10 @@ const tone: Record<string, string> = {
   despachado: "bg-green-600 text-white",
   pendiente: "bg-amber-100 text-amber-900",
   fallido: "bg-red-100 text-red-800 ring-1 ring-red-300",
+  anulado: "bg-gray-200 text-gray-800",
+  reembolsado: "bg-violet-100 text-violet-900",
 };
-const emoji: Record<string, string> = { pagado: "💳", despachado: "🚚", pendiente: "⏳", fallido: "❌" };
+const emoji: Record<string, string> = { pagado: "💳", despachado: "🚚", pendiente: "⏳", fallido: "❌", anulado: "🚫", reembolsado: "↩️" };
 
 // Enlace de WhatsApp al teléfono del cliente (números chilenos de 9 dígitos sin código de país → +56).
 function customerWa(phone: string, text: string) {
@@ -145,6 +147,15 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                     </form>
                   )}
 
+                  {sale && (
+                    <form action={refundOrderAction} className="flex flex-wrap items-center gap-3 md:col-span-2">
+                      <input type="hidden" name="id" value={o.id} />
+                      <p className="grow text-xs text-muted">¿Devolviste el dinero? Primero haz la devolución en Ionix o en tu banco y después regístrala aquí.</p>
+                      <label className="inline-flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" name="devolverStock" className="h-4 w-4" /> Las unidades vuelven al stock</label>
+                      <ConfirmButton message={`¿Marcar el pedido ${o.id} como reembolsado? Sale de Ventas y Reportes y no se puede deshacer. Esto NO devuelve el dinero por sí solo.`} className="inline-flex min-h-10 items-center rounded-btn border px-3 text-sm hover:border-accent">Marcar reembolsado</ConfirmButton>
+                    </form>
+                  )}
+
                   <form action={saveOrderNote} className="flex flex-wrap items-end gap-2 md:col-span-2">
                     <input type="hidden" name="id" value={o.id} />
                     <label className="grow text-xs text-muted">
@@ -152,13 +163,22 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                       <input name="note" defaultValue={o.note ?? ""} placeholder="Solo la ves tú" className="field" />
                     </label>
                     <button className="btn-ghost text-sm">Guardar nota</button>
+                    {(o.status === "pendiente" || o.status === "fallido") && (
+                      <ConfirmButton
+                        formAction={cancelOrderAction.bind(null, o.id)}
+                        message={`¿Anular el pedido ${o.id}? Queda en la lista como anulado${o.stockHeld ? " y se devuelve el stock reservado" : ""}. No se puede deshacer.`}
+                        className="ml-auto inline-flex min-h-10 items-center rounded-btn border px-3 text-sm hover:border-accent"
+                      >
+                        {o.stockHeld && o.status === "pendiente" ? "Anular y liberar stock" : "Anular pedido"}
+                      </ConfirmButton>
+                    )}
                     {deletable && (
                       <ConfirmButton
                         formAction={removeOrder.bind(null, o.id)}
-                        message={o.status === "pendiente" && o.stockHeld ? `¿Anular el pedido ${o.id}? Se devuelve el stock reservado y el pedido se elimina.` : sale ? `El pedido ${o.id} está ${o.status}. Si lo eliminas desaparece de Ventas y Reportes y NO devuelve stock. ¿Eliminarlo igual?` : `¿Eliminar el pedido ${o.id}? No se puede deshacer.`}
-                        className="ml-auto inline-flex min-h-10 items-center px-3 text-sm text-red-700 hover:underline dark:text-red-300"
+                        message={sale ? `El pedido ${o.id} está ${o.status}. Si lo eliminas desaparece de Ventas y Reportes, NO devuelve stock y pierdes su historial. Si devolviste el dinero, usa «Marcar reembolsado». ¿Eliminarlo igual?` : `¿Eliminar el pedido ${o.id}? No se puede deshacer.`}
+                        className="inline-flex min-h-10 items-center px-3 text-sm text-red-700 hover:underline dark:text-red-300"
                       >
-                        {o.status === "pendiente" && o.stockHeld ? "Anular pedido y liberar stock" : "Eliminar pedido"}
+                        Eliminar pedido
                       </ConfirmButton>
                     )}
                   </form>

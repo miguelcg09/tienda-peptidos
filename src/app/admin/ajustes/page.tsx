@@ -129,7 +129,7 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
           <legend className="mb-2 font-semibold">Pedidos</legend>
           <label className="text-sm">Prefijo del número de pedido
             <input name="orderPrefix" defaultValue={s.orderPrefix} maxLength={6} pattern="[A-Za-z0-9]{1,6}" className="field font-mono uppercase" />
-            <span className="mt-1 block text-xs text-muted">Solo letras y números, hasta 6. Ej.: GPCL → GPCL-M3K2A9F1. Los pedidos anteriores mantienen su número.</span>
+            <span className="mt-1 block text-xs text-muted">Solo letras y números, hasta 6. Ej.: NPCL → NPCL-M3K2A9. Los pedidos anteriores mantienen su número.</span>
           </label>
         </fieldset>
 
@@ -150,7 +150,7 @@ export default async function Ajustes({ searchParams }: { searchParams: Promise<
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-2 font-semibold">Datos legales del vendedor</legend>
           <p className="text-xs text-muted sm:col-span-2">Aparecen en el pie de página (y en los textos legales si usas los marcadores). Si aún no existe la empresa, déjalos vacíos.</p>
-          <label className="text-sm">Razón social o nombre del vendedor<input name="legalName" defaultValue={s.legalName} placeholder="Helix Research SpA" className="field" /></label>
+          <label className="text-sm">Razón social o nombre del vendedor<input name="legalName" defaultValue={s.legalName} placeholder="Mi Empresa SpA" className="field" /></label>
           <label className="text-sm">RUT<input name="legalRut" defaultValue={s.legalRut} placeholder="77.123.456-7" className="field" /></label>
           <label className="text-sm sm:col-span-2">Domicilio comercial<input name="legalAddress" defaultValue={s.legalAddress} placeholder="Calle 123, oficina 4, Providencia, Santiago" className="field" /></label>
           <label className="text-sm">Fecha de vigencia de los documentos<input name="legalUpdated" defaultValue={s.legalUpdated} className="field" /></label>

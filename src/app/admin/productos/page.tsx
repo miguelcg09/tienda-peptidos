@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getProducts } from "@/lib/catalog";
 import { formatCLP } from "@/lib/products";
 import { ProductImage } from "@/components/ProductImage";
-import { removeProduct, toggleProductVisible } from "../actions";
+import { removeProduct, setOnlyAuthorized, toggleProductVisible } from "../actions";
+import { isBlocked, regulatoryLabel } from "@/lib/regulatory";
 import { ConfirmButton } from "../ConfirmButton";
 import { requirePage } from "@/lib/admin";
 import { getSettings } from "@/lib/settings";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Productos() {
   await requirePage();
-  const { textos } = await getSettings();
+  const { textos, soloAutorizados } = await getSettings();
   const products = await getProducts({ includeHidden: true });
 
   return (
@@ -25,6 +26,14 @@ export default async function Productos() {
         <Link href="/admin/productos/nuevo" className="btn-primary text-sm">+ Nuevo producto</Link>
       </div>
 
+      <form action={setOnlyAuthorized.bind(null, !soloAutorizados)} className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border bg-surface px-5 py-3 text-sm">
+        <p className="min-w-0 grow basis-64">
+          <strong>Vender solo productos con autorización verificada: {soloAutorizados ? "activado" : "desactivado"}.</strong>{" "}
+          <span className="text-muted">{soloAutorizados ? "Los productos sin ese estado no aparecen en la tienda ni se pueden comprar." : "Hoy se venden también los pendientes de revisión. El estado se define al editar cada producto."}</span>
+        </p>
+        <ConfirmButton message={soloAutorizados ? "¿Desactivar la regla? Volverán a la venta los productos visibles sin autorización verificada (los suspendidos no)." : "¿Activar la regla? Saldrán de la tienda todos los productos que no estén marcados como «Comercialización autorizada»."} className="btn-ghost text-sm">{soloAutorizados ? "Desactivar" : "Activar"}</ConfirmButton>
+      </form>
+
       <div className="mt-8 space-y-3">
         {products.map((p) => (
           <div key={p.slug} className={`flex flex-wrap items-center gap-4 rounded-2xl border bg-surface p-4 ${p.visible ? "" : "opacity-60"}`}>
@@ -36,8 +45,9 @@ export default async function Productos() {
                 {p.name}
                 {p.featured && <span className="ml-2 rounded-full bg-accent-2/15 px-2 py-0.5 text-[0.8125rem] font-semibold uppercase text-accent-2">Destacado</span>}
                 {!p.visible && <span className="ml-2 rounded-full bg-tint/10 px-2 py-0.5 text-[0.8125rem] font-semibold uppercase text-muted">Oculto</span>}
+                {isBlocked(p.regulatoryStatus ?? "pendiente", soloAutorizados) && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[0.8125rem] font-semibold uppercase text-red-800">Fuera de venta</span>}
               </p>
-              <p className="text-xs text-muted">{catLabel(textos, p.category)} · orden {p.sort}</p>
+              <p className="text-xs text-muted">{catLabel(textos, p.category)} · orden {p.sort} · {regulatoryLabel[p.regulatoryStatus ?? "pendiente"]}</p>
               <p className="mt-1 text-sm text-muted">
                 {p.variants.map((v) => `${v.label} ${formatCLP(v.price)}${v.stock != null ? ` (stock ${v.stock})` : ""}`).join(" · ")}
               </p>

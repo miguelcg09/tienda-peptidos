@@ -1,12 +1,11 @@
 import "server-only";
-import { getOrder, markFailed, markPaid, type Order } from "@/lib/orders";
-import { sendOrderEmails } from "@/lib/email";
-import { getSettings } from "@/lib/settings";
-import { decrementStock } from "@/lib/catalog";
+import { getOrder, type Order } from "@/lib/orders";
+import { failPayment, flagPayment, settlePaid } from "@/lib/order-flow";
 import { getIonixOrder } from "@/lib/ionix";
 
 // Aplica a un pedido el estado de su orden en Ionix. Lo usan el webhook y la consulta de respaldo de la página de
-// éxito. Es idempotente: markPaid solo actúa sobre pedidos pendientes o fallidos y markFailed solo sobre pendientes.
+// éxito. Es idempotente: settlePaid solo actúa sobre pedidos pendientes o fallidos y failPayment solo sobre pendientes. Lo que
+// no calza (monto distinto, pago de un pedido anulado, reembolso) no cambia el pedido: queda en Auditoría para revisarlo.
 export async function applyIonixStatus(order: Order, ionixId: string | number, state: { status?: string; amount?: number; currency?: string }) {
   const status = String(state.status ?? "").toUpperCase();
   const ref = `ionix-${ionixId}`;
@@ -14,21 +13,28 @@ export async function applyIonixStatus(order: Order, ionixId: string | number, s
     const amountOk = state.amount != null && Math.round(Number(state.amount)) === order.total;
     const currencyOk = !state.currency || state.currency.toUpperCase() === "CLP";
     if (!amountOk || !currencyOk) {
-      console.error(`Ionix ${ionixId} no coincide con el pedido ${order.id}: ${state.amount} ${state.currency} vs ${order.total} CLP`);
+      await flagPayment("pago.monto_distinto", order.id, `Ionix ${ionixId} informa ${state.amount} ${state.currency ?? "CLP"} y el pedido ${order.id} es de ${order.total} CLP: no se marcó como pagado.`);
       return "monto o moneda distintos";
     }
-    const paid = await markPaid(order.id, ref);
-    if (paid) {
-      await decrementStock(paid.items);
-      await sendOrderEmails(paid, await getSettings());
+    if (await settlePaid(order.id, ref)) return "pagado";
+    const now = await getOrder(order.id);
+    if (now && (now.status === "anulado" || now.status === "reembolsado")) {
+      await flagPayment("pago.pedido_cerrado", order.id, `Ionix ${ionixId} cobró el pedido ${order.id}, que está ${now.status}: revisa si corresponde devolver el dinero.`);
+      return `pago de un pedido ${now.status}`;
     }
-    return "pagado";
+    if (now?.paymentRef && now.paymentRef !== ref) {
+      await flagPayment("pago.duplicado", order.id, `El pedido ${order.id} ya estaba pagado (${now.paymentRef}) y llegó otro pago (${ref}): puede ser un cobro doble.`);
+    }
+    return "ya estaba pagado";
   }
   if (status === "CANCELED") {
-    await markFailed(order.id, ref); // el cliente puede volver a intentar
+    await failPayment(order.id, ref); // el cliente puede volver a intentar
     return "anulado";
   }
-  if (status === "REFUNDED") console.warn(`Ionix avisó reembolso de la orden ${ionixId} (pedido ${order.id}); revísalo en el panel.`);
+  if (status === "REFUNDED") {
+    await flagPayment("pago.reembolso", order.id, `Ionix avisó un reembolso de la orden ${ionixId} (pedido ${order.id}). Si es por el total, márcalo como reembolsado en Pedidos.`);
+    return "reembolso avisado";
+  }
   return status.toLowerCase() || "sin estado";
 }
 

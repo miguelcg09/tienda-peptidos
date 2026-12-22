@@ -10,7 +10,7 @@ import { trackingLink } from "@/lib/config";
 
 type Tracking = {
   id: string;
-  status: "pendiente" | "pagado" | "despachado" | "fallido";
+  status: "pendiente" | "pagado" | "despachado" | "fallido" | "anulado" | "reembolsado";
   items: { variantId: string; name: string; qty: number; unitPrice: number }[];
   shipping: number;
   total: number;
@@ -42,10 +42,20 @@ function Seguimiento() {
     setLoading(true);
     setError("");
     try {
-      const r = await fetch(`/api/orders/${encodeURIComponent(orden.trim())}?email=${encodeURIComponent(email.trim())}`, { cache: "no-store" });
+      const url = `/api/orders/${encodeURIComponent(orden.trim())}`;
+      // Sin correo solo responde en el navegador donde se hizo la compra.
+      const r = email.trim()
+        ? await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim() }), cache: "no-store" })
+        : await fetch(url, { cache: "no-store" });
       if (!r.ok) {
         setData(null);
-        setError("No encontramos un pedido con ese número. Revisa el correo de confirmación.");
+        setError(
+          r.status === 429
+            ? "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
+            : email.trim() || e
+              ? "No encontramos un pedido con ese número y ese correo. Revisa el correo de confirmación."
+              : "Escribe el correo con que compraste para ver tu pedido.",
+        );
       } else {
         setData(await r.json());
       }
@@ -59,8 +69,11 @@ function Seguimiento() {
 
   useEffect(() => {
     if (params.get("orden")) void buscar();
+    // El enlace de los correos trae la dirección de correo: se quita de la barra para que no quede en el historial.
+    if (params.get("email")) window.history.replaceState(null, "", `/pedido?orden=${encodeURIComponent(params.get("orden") ?? "")}${window.location.hash}`);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const closed = data?.status === "anulado" || data?.status === "reembolsado";
   const steps = data
     ? [
         { label: "Pedido recibido", done: true, when: fecha(data.createdAt) },
@@ -74,15 +87,15 @@ function Seguimiento() {
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Seguimiento</p>
       <h1 className="t-page mt-2">Seguir mi pedido</h1>
       <p className="mt-3 text-muted">
-        Escribe el número de pedido que recibiste por correo. Si agregas el correo con que compraste, verás también el número de seguimiento del envío.
+        Escribe el número de pedido y el correo con que compraste. Pedimos los dos para que nadie más pueda ver tu compra.
       </p>
 
       <form onSubmit={buscar} className="mt-8 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <label className="text-sm">Número de pedido
-          <input value={orden} onChange={(e) => setOrden(e.target.value)} placeholder="Ej.: GPCL-M3K2A9F1" required className="field font-mono uppercase" />
+          <input value={orden} onChange={(e) => setOrden(e.target.value)} placeholder="Ej.: NPCL-M3K2A9" required className="field font-mono uppercase" />
         </label>
-        <label className="text-sm">Correo (opcional)
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="tu@correo.cl" className="field" />
+        <label className="text-sm">Correo de la compra
+          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" placeholder="tu@correo.cl" className="field" />
         </label>
         <button disabled={loading} className="btn-primary self-end">{loading ? "Buscando…" : "Buscar"}</button>
       </form>
@@ -93,14 +106,14 @@ function Seguimiento() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="t-h2">Pedido {data.id}</h2>
             <span className={`rounded-btn px-3 py-1 text-xs font-semibold ${
-              data.status === "fallido" ? "bg-red-500/15 text-red-800 dark:text-red-200" : data.status === "pendiente" ? "bg-amber-400/15 text-amber-700 dark:text-amber-200" : "bg-accent/15 text-accent"
+              data.status === "fallido" ? "bg-red-500/15 text-red-800 dark:text-red-200" : closed ? "bg-tint/10 text-muted" : data.status === "pendiente" ? "bg-amber-400/15 text-amber-700 dark:text-amber-200" : "bg-accent/15 text-accent"
             }`}>
-              {{ pendiente: "Pago pendiente", pagado: "Pagado, preparando envío", despachado: "Despachado", fallido: "Pago no completado" }[data.status]}
+              {{ pendiente: "Pago pendiente", pagado: "Pagado, preparando envío", despachado: "Despachado", fallido: "Pago no completado", anulado: "Anulado", reembolsado: "Reembolsado" }[data.status]}
             </span>
           </div>
           {data.verified && data.name && <p className="mt-1 text-sm text-muted">Hola {data.name}. Destino: {data.destination}.</p>}
 
-          {data.status !== "fallido" && (
+          {data.status !== "fallido" && !closed && (
             <ol className="mt-6 grid gap-3 sm:grid-cols-3">
               {steps.map((s, i) => (
                 <li key={s.label} className={`rounded-card border p-4 ${s.done ? "border-accent/40 bg-accent/5" : "opacity-60"}`}>

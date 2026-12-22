@@ -200,8 +200,8 @@ export default async function ProductPage({ params }: Props) {
 
         {hasCert && <Section id="certificado" n={2} title="Certificado de análisis">
           <p className="leading-relaxed text-muted">
-            Cada lote se analiza por HPLC (pureza) y espectrometría de masas (identidad). El número de lote va impreso en la
-            etiqueta del vial y el certificado correspondiente viaja con el pedido.
+            El certificado de análisis describe el lote que se indica aquí. Compáralo con el número de lote impreso en la etiqueta
+            del vial.
           </p>
           {product.lot && (
             <p className="mt-4 text-sm">

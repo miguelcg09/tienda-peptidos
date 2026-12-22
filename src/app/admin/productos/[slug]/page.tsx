@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProduct } from "@/lib/catalog";
+import { getProduct, getRegulatoryNote } from "@/lib/catalog";
+import { regulatoryLabel, regulatoryStatuses } from "@/lib/regulatory";
 import { categories, type Product } from "@/lib/products";
 import { ProductImage } from "@/components/ProductImage";
-import { saveProduct } from "../../actions";
+import { saveProduct, saveRegulatory } from "../../actions";
 import { requirePage } from "@/lib/admin";
 import { getSettings } from "@/lib/settings";
 import { catLabel } from "@/lib/copy";
@@ -16,7 +17,7 @@ const empty: Product = {
   category: categories[0],
   short: "",
   description: "",
-  purity: "≥ 99% (HPLC)",
+  purity: "", // se escribe solo si hay un análisis que la respalde
   form: "Polvo liofilizado",
   color: "#34d399",
   variants: [],
@@ -25,14 +26,15 @@ const empty: Product = {
   sort: 99,
 };
 
-export default async function EditarProducto({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ error?: string; slug?: string }> }) {
+export default async function EditarProducto({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ error?: string; slug?: string; regulatorio?: string }> }) {
   await requirePage();
   const { textos } = await getSettings();
   const { slug } = await params;
-  const { error, slug: clash } = await searchParams;
+  const { error, slug: clash, regulatorio } = await searchParams;
   const isNew = slug === "nuevo";
   const product = isNew ? empty : await getProduct(slug, { includeHidden: true });
   if (!product) notFound();
+  const note = isNew ? "" : await getRegulatoryNote(product.slug);
   const canUpload = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
   const rows = [...product.variants, ...Array.from({ length: Math.max(1, 4 - product.variants.length) }, () => null)];
 
@@ -113,7 +115,7 @@ export default async function EditarProducto({ params, searchParams }: { params:
         <fieldset>
           <legend className="mb-2 font-semibold">Presentaciones y precios</legend>
           <p className="mb-3 text-xs text-muted">
-            Deja el stock vacío para no controlarlo; con 0 aparece como agotado. Si pones un precio anterior mayor al precio, la ficha muestra el descuento.
+            El stock de una presentación guardada se cambia en <Link href="/admin/inventario" className="text-accent underline">Inventario</Link>, donde queda registrado. En una presentación nueva escribe el stock inicial, o déjalo vacío para no controlarlo. Si pones un precio anterior mayor al precio, la ficha muestra el descuento.
           </p>
           <div className="space-y-2">
             <div className="hidden grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_4.5rem] gap-2 text-xs text-muted sm:grid"><span>Presentación</span><span>Precio CLP</span><span>Precio anterior</span><span>Stock</span></div>
@@ -123,7 +125,8 @@ export default async function EditarProducto({ params, searchParams }: { params:
                 <input name="v_label" aria-label="Presentación" defaultValue={v?.label ?? ""} placeholder="Presentación (5 mg)" className="field mt-0 col-span-3 sm:col-span-1" />
                 <input name="v_price" type="number" min={0} aria-label="Precio en pesos" defaultValue={v?.price ?? ""} placeholder="Precio" className="field mt-0" />
                 <input name="v_compare" type="number" min={0} aria-label="Precio anterior" defaultValue={v?.compareAt ?? ""} placeholder="Antes" className="field mt-0" />
-                <input name="v_stock" type="number" min={0} aria-label="Stock" defaultValue={v?.stock ?? ""} placeholder="Stock" className="field mt-0" />
+                {/* Las presentaciones guardadas solo muestran su stock: escribirlo aquí borraría las ventas hechas mientras la ficha estaba abierta. */}
+                <input name="v_stock" type="number" min={0} aria-label={v ? "Stock actual (se cambia en Inventario)" : "Stock inicial"} defaultValue={v?.stock ?? ""} readOnly={Boolean(v)} placeholder={v ? "Libre" : "Stock"} className={`field mt-0 ${v ? "opacity-60" : ""}`} />
               </div>
             ))}
           </div>
@@ -140,6 +143,25 @@ export default async function EditarProducto({ params, searchParams }: { params:
           <a href="/admin/productos" className="btn-ghost">Cancelar</a>
         </div>
       </form>
+
+      {!isNew && (
+        <form id="regulatorio" action={saveRegulatory} className="mt-10 grid scroll-mt-28 gap-4 rounded-2xl border bg-surface p-5">
+          <input type="hidden" name="slug" value={product.slug} />
+          <h2 className="font-display text-xl font-bold">Estado regulatorio</h2>
+          <p className="text-xs text-muted">Uso interno. «{regulatoryLabel.suspendida}» saca el producto de la tienda y bloquea su compra. «{regulatoryLabel.autorizada}» exige escribir el respaldo. La leyenda «solo para investigación» no reemplaza una autorización sanitaria.</p>
+          {regulatorio === "ok" && <p role="status" className="rounded-lg bg-accent/10 p-3 text-sm text-accent">Estado guardado.</p>}
+          {regulatorio === "respaldo" && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">No se guardó: escribe el respaldo (número de registro o resolución) para marcarlo como autorizado.</p>}
+          <label className="text-sm">Estado
+            <select name="status" defaultValue={product.regulatoryStatus ?? "pendiente"} className="field">
+              {regulatoryStatuses.map((s) => <option key={s} value={s} className="bg-surface">{regulatoryLabel[s]}</option>)}
+            </select>
+          </label>
+          <label className="text-sm">Respaldo o comentario
+            <textarea name="note" rows={2} maxLength={500} defaultValue={note} placeholder="Resolución, registro o documento que falta" className="field" />
+          </label>
+          <div><button className="btn-ghost text-sm">Guardar estado</button></div>
+        </form>
+      )}
     </div>
   );
 }

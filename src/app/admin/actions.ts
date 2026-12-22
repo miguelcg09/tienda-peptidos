@@ -5,12 +5,16 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { categories, formatCLP, slugify, toCategory, type Product, type Variant } from "@/lib/products";
-import { decrementStock, deleteProduct, getProduct, releaseStock, setProductVisible, setVariants, upsertProduct } from "@/lib/catalog";
-import { deleteOrder, getOrder, markPaid, markShipped, setOrderNote } from "@/lib/orders";
+import { deleteProduct, getProduct, getRegulatoryNote, setProductVisible, setRegulatory, setVariants, upsertProduct } from "@/lib/catalog";
+import { transaction } from "@/lib/db";
+import { adjustStock, recordInitial, type AdjustOp } from "@/lib/inventory";
+import { cancelOrder, eraseOrder, refundOrder, settlePaid } from "@/lib/order-flow";
+import { regulatoryLabel, toRegulatoryStatus } from "@/lib/regulatory";
+import { getOrder, markShipped, setOrderNote } from "@/lib/orders";
 import { getSettings, saveSettings } from "@/lib/settings";
 import { cleanOrderPrefix, courierSlots, defaultSettings } from "@/lib/config";
 import { bluexDefault } from "@/lib/bluex";
-import { sendTransferReminder, sendBackInStockEmails, sendOrderEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
+import { sendTransferReminder, sendBackInStockEmails, sendReviewReward, sendShippedEmail } from "@/lib/email";
 import { deleteCoupon, describeCoupon, getCoupon, normalizeCode, saveCoupon, setCouponActive } from "@/lib/coupons";
 import { deleteSeller, getSeller, saveSeller, sellerCode, setSellerActive } from "@/lib/sellers";
 import { clearStockWatchers, deleteSubscriber, listSubscribers, stockWatchers } from "@/lib/subscribers";
@@ -116,8 +120,14 @@ export async function saveProduct(form: FormData) {
   if (!original && (await getProduct(slug, { includeHidden: true }))) {
     redirect(`/admin/productos/nuevo?error=existe&slug=${encodeURIComponent(slug)}`);
   }
-  await upsertProduct(product);
-  await setVariants(slug, variants);
+  // El stock de las presentaciones que ya existen se cambia en Inventario; aquí solo cuenta el de las nuevas.
+  const known = new Map((before?.variants ?? []).map((v) => [v.id, v.stock]));
+  for (const v of variants) if (known.has(v.id)) v.stock = known.get(v.id) ?? null;
+  await transaction(async () => {
+    await upsertProduct(product);
+    await setVariants(slug, variants);
+    await recordInitial(variants.filter((v) => !known.has(v.id)).map((v) => v.id), actor);
+  });
 
   const changes = diffProduct(before, product, variants);
   if (!before) {
@@ -127,14 +137,79 @@ export async function saveProduct(form: FormData) {
   }
 
   // Si el producto estaba agotado y vuelve a tener stock, se avisa a quienes lo pidieron.
-  const wasOut = Boolean(before && before.variants.length > 0 && before.variants.every((v) => v.stock === 0));
-  if (wasOut && product.visible && variants.some((v) => v.stock !== 0)) {
-    const watchers = await stockWatchers(slug);
-    if (watchers.length > 0) {
-      await sendBackInStockEmails({ name, slug }, watchers.map((w) => w.email), await getSettings());
-      await clearStockWatchers(slug);
-    }
+  if (before && isOut(before)) await notifyBackInStock(slug);
+  refreshStore();
+  redirect("/admin/productos");
+}
+
+const isOut = (p: Product) => p.variants.length > 0 && p.variants.every((v) => v.stock === 0);
+
+// Avisa a quienes pidieron «avísame cuando vuelva» si el producto se puede comprar de nuevo.
+async function notifyBackInStock(slug: string) {
+  const p = await getProduct(slug); // solo si está publicado
+  if (!p || isOut(p)) return;
+  const watchers = await stockWatchers(slug);
+  if (watchers.length === 0) return;
+  await sendBackInStockEmails({ name: p.name, slug }, watchers.map((w) => w.email), await getSettings());
+  await clearStockWatchers(slug);
+}
+
+const ADJUST_OPS: readonly string[] = ["entrada", "salida", "conteo", "sin-control"] satisfies AdjustOp[];
+
+export async function adjustStockAction(form: FormData) {
+  const actor = await requireAdmin();
+  const variantId = str(form, "variantId");
+  const op = str(form, "op");
+  const raw = str(form, "qty");
+  const reason = str(form, "reason").slice(0, 200);
+  const back = (q: Record<string, string>): never => redirect(`/admin/inventario?${new URLSearchParams(q)}`);
+  if (!ADJUST_OPS.includes(op)) back({ error: "operacion" });
+  if (reason.length < 3) back({ error: "motivo" });
+  const qty = Number(raw);
+  if (op !== "sin-control" && (!/^\d{1,6}$/.test(raw) || (qty === 0 && op !== "conteo"))) back({ error: "cantidad" });
+  const r = await adjustStock(variantId, op as AdjustOp, qty, reason, actor);
+  if (!r.ok) return back({ error: r.error });
+  const text = (n: number | null) => (n == null ? "sin control" : String(n));
+  await logAudit(actor, "inventario.ajustar", { entity: "producto", entityId: r.slug, summary: `Stock de ${r.label}: ${text(r.before)} → ${text(r.after)} (${reason})` });
+  if (r.before === 0 && r.after !== 0) await notifyBackInStock(r.slug);
+  refreshStore();
+  back({ guardado: `${r.label}: ${text(r.before)} → ${text(r.after)}` });
+}
+
+export async function saveStockAlert(form: FormData) {
+  const actor = await requireAdmin();
+  const before = (await getSettings()).stockMinimo;
+  const next = Math.max(0, Math.min(9999, num(form, "stockMinimo", before)));
+  if (next !== before) {
+    await saveSettings({ stockMinimo: next });
+    await logAudit(actor, "inventario.alerta", { entity: "ajustes", summary: `Alerta de stock bajo: ${before} → ${next} unidades` });
   }
+  redirect("/admin/inventario?guardado=alerta");
+}
+
+// Estado regulatorio: «autorizada» exige escribir el respaldo (resolución o registro) que lo demuestra.
+export async function saveRegulatory(form: FormData) {
+  const actor = await requireAdmin();
+  const slug = str(form, "slug");
+  const status = toRegulatoryStatus(str(form, "status"));
+  const note = str(form, "note").slice(0, 500);
+  const p = await getProduct(slug, { includeHidden: true });
+  if (!p) redirect("/admin/productos");
+  if (status === "autorizada" && note.length < 5) redirect(`/admin/productos/${encodeURIComponent(slug)}?regulatorio=respaldo#regulatorio`);
+  const old = p.regulatoryStatus ?? "pendiente";
+  const oldNote = await getRegulatoryNote(slug);
+  if (old !== status || oldNote !== note) {
+    await setRegulatory(slug, status, note);
+    await logAudit(actor, "regulatorio.estado", { entity: "producto", entityId: slug, summary: `Estado regulatorio de «${p.name}»: ${regulatoryLabel[old]} → ${regulatoryLabel[status]}`, details: { respaldoAntes: oldNote, respaldo: note } });
+  }
+  refreshStore();
+  redirect(`/admin/productos/${encodeURIComponent(slug)}?regulatorio=ok#regulatorio`);
+}
+
+export async function setOnlyAuthorized(on: boolean) {
+  const actor = await requireAdmin();
+  await saveSettings({ soloAutorizados: on });
+  await logAudit(actor, "regulatorio.regla", { entity: "ajustes", summary: on ? "Activó la regla: solo se venden productos con autorización verificada" : "Desactivó la regla: se venden también productos sin autorización verificada" });
   refreshStore();
   redirect("/admin/productos");
 }
@@ -184,20 +259,37 @@ export async function saveOrderNote(form: FormData) {
   revalidatePath("/admin/pedidos");
 }
 
-// Solo se pueden borrar pedidos de prueba o que nunca se pagaron.
+// Borra el pedido de la base (queda en la auditoría). Para conservarlo están «Anular» y «Marcar reembolsado».
 async function removeOne(actor: Awaited<ReturnType<typeof requireAdmin>>, id: string) {
-  const order = await getOrder(id);
-  if (!order) return false;
-  const released = order.stockHeld && order.status === "pendiente";
-  if (released) await releaseStock(order.items); // anular una transferencia devuelve el stock
-  await deleteOrder(id);
+  const done = await eraseOrder(id, actor);
+  if (!done) return false;
+  const { order, released } = done;
   await logAudit(actor, "pedido.anular", {
     entity: "pedido",
     entityId: id,
-    summary: `${released ? "Anuló" : "Eliminó"} el pedido ${id} (${order.status}, ${formatCLP(order.total)})${released ? " y devolvió el stock" : ""}`,
+    summary: `Eliminó el pedido ${id} (${order.status}, ${formatCLP(order.total)})${released ? " y devolvió el stock" : ""}`,
     details: { estado: order.status, total: order.total, items: order.items },
   });
   return true;
+}
+
+// Anula un pedido sin pagar: se conserva en la lista y vuelven su stock reservado y su cupón.
+export async function cancelOrderAction(id: string) {
+  const actor = await requireAdmin();
+  const done = await cancelOrder(id, actor);
+  if (done) await logAudit(actor, "pedido.anular", { entity: "pedido", entityId: id, summary: `Anuló el pedido ${id} (${formatCLP(done.order.total)})${done.released ? " y devolvió el stock reservado" : ""}` });
+  refreshStore();
+  revalidatePath("/admin/pedidos");
+}
+
+export async function refundOrderAction(form: FormData) {
+  const actor = await requireAdmin();
+  const id = str(form, "id");
+  const returnStock = form.get("devolverStock") === "on";
+  const order = await refundOrder(id, actor, returnStock);
+  if (order) await logAudit(actor, "pedido.reembolsar", { entity: "pedido", entityId: id, summary: `Marcó como reembolsado el pedido ${id} (${formatCLP(order.total)})${returnStock ? " y devolvió las unidades al stock" : ", sin devolver unidades al stock"}` });
+  refreshStore();
+  revalidatePath("/admin/pedidos");
 }
 
 export async function removeOrder(id: string) {
@@ -221,7 +313,7 @@ export async function removeOrders(form: FormData) {
 export async function saveSettingsAction(form: FormData) {
   const actor = await requireAdmin();
   const before = await getSettings();
-  const patch: Omit<Settings, "textos"> = {
+  const patch: Omit<Settings, "textos" | "stockMinimo" | "soloAutorizados"> = {
     name: str(form, "name"),
     tagline: str(form, "tagline"),
     email: str(form, "email"),
@@ -316,11 +408,10 @@ export async function resetLegalAction() {
 // Pedido por transferencia: al ver el abono se confirma aquí. Descuenta stock y envía la confirmación al cliente.
 export async function confirmTransfer(form: FormData) {
   const actor = await requireAdmin();
-  const paid = await markPaid(str(form, "id"), "transferencia");
+  // Descuenta el stock si no estaba reservado y envía los correos (ver order-flow.ts).
+  const paid = await settlePaid(str(form, "id"), "transferencia", actor);
   if (paid) {
     await logAudit(actor, "pedido.confirmar_pago", { entity: "pedido", entityId: paid.id, summary: `Confirmó el pago por transferencia del pedido ${paid.id} (${formatCLP(paid.total)})` });
-    if (!paid.stockHeld) await decrementStock(paid.items); // si estaba reservado, ya se descontó al crear el pedido
-    await sendOrderEmails(paid, await getSettings());
   }
   refreshStore();
   revalidatePath("/admin/pedidos");
