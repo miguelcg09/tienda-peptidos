@@ -18,6 +18,14 @@ export function WaterUpsell({ where }: { where: "ficha" | "carrito" }) {
   });
   if (where === "carrito" && (!hasPeptides || inCart)) return null;
 
+  const action = inCart ? (
+          <span className="shrink-0 text-xs font-semibold text-accent">✓ En tu carrito</span>
+        ) : (
+          <button type="button" onClick={() => add(water.variant.id)} className={`btn-primary shrink-0 !min-h-10 !px-3 text-sm ${where === "ficha" ? "w-full" : ""}`} aria-label={`Agregar ${water.product.name} ${water.variant.label} por ${formatCLP(water.variant.price)}`}>
+            {where === "ficha" ? `Agregar también · ${formatCLP(water.variant.price)}` : `+ ${formatCLP(water.variant.price)}`}
+          </button>
+        );
+
   return (
     <div className="rounded-card border-2 border-accent bg-menta p-3" data-testid="agua-indispensable">
       <div className="flex items-center gap-3">
@@ -31,14 +39,9 @@ export function WaterUpsell({ where }: { where: "ficha" | "carrito" }) {
           </p>
           <p className="text-xs leading-snug text-muted">Sin ella no se puede reconstituir el péptido liofilizado.</p>
         </div>
-        {inCart ? (
-          <span className="shrink-0 text-xs font-semibold text-accent">✓ En tu carrito</span>
-        ) : (
-          <button type="button" onClick={() => add(water.variant.id)} className="btn-primary shrink-0 !min-h-10 !px-3 text-sm" aria-label={`Agregar ${water.product.name} ${water.variant.label} por ${formatCLP(water.variant.price)}`}>
-            + {formatCLP(water.variant.price)}
-          </button>
-        )}
+        {where === "carrito" && action}
       </div>
+      {where === "ficha" && <div className="mt-3">{action}</div>}
     </div>
   );
 }
