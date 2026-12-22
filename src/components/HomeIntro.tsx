@@ -28,7 +28,7 @@ export function HomeIntro({ t, products }: Props) {
             {t("intro.antetitulo")}
           </p>
           <h1 id="titulo-intro" className="mt-6 font-display text-[clamp(2.4rem,5vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.04em]">
-            {t("intro.titulo")} <span className="intro-grad">{t("intro.destacado")}</span>
+            {t("intro.titulo")} <span className="intro-grad block">{t("intro.destacado")}</span>
           </h1>
           <p className="mt-6 max-w-[42ch] text-lg leading-relaxed text-white/80 md:text-xl">{t("intro.texto")}</p>
           <div className="mt-8 flex flex-wrap gap-3">

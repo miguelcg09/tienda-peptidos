@@ -45,8 +45,8 @@ export const COPY_GROUPS: Group[] = [
     title: "Presentación (banner de arriba)",
     items: {
       "intro.antetitulo": { label: "Antetítulo", def: "NeoPep CL · Chile" },
-      "intro.titulo": { label: "Titular", def: "Viales sellados," },
-      "intro.destacado": { label: "Parte destacada del titular", def: "despacho a todo Chile." },
+      "intro.titulo": { label: "Titular", def: "Péptidos de investigación" },
+      "intro.destacado": { label: "Parte destacada del titular", def: "Biotech a todo Chile." },
       "intro.texto": { label: "Texto", def: "Péptidos liofilizados para investigación. Cada pedido sale con número de seguimiento.", long: true },
       "intro.boton2": { label: "Segundo botón", def: "Calculadora de reconstitución" },
       "intro.dato1.titulo": { label: "Dato 1 · título", def: "Mismo día hábil" },
