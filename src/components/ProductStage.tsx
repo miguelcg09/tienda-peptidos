@@ -107,7 +107,7 @@ export function ProductStage({
         </div>
       </section>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[150px_minmax(0,1fr)_360px]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[150px_minmax(0,1fr)_360px]">
         <SectionIndex items={index} />
         <div className="min-w-0">{children}</div>
 
