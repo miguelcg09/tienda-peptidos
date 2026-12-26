@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { TAWK_CSP, tawkSrc } from "./src/lib/chat";
 
 // Política de contenido: la tienda solo carga código y estilos propios. Los scripts y estilos "inline" siguen
 // permitidos porque Next los usa para arrancar cada página (cerrarlos exigiría generar cada página en cada visita
@@ -6,14 +7,18 @@ import type { NextConfig } from "next";
 // los enlaces, enviar formularios a otros sitios, plugins y conexiones a servidores ajenos. Las fotos de producto
 // pueden venir de cualquier https (se pegan por enlace en el panel); los mapas, de OpenStreetMap.
 // Solo en producción: el modo de desarrollo de Next necesita eval y websockets.
+// Con chat en vivo (src/lib/chat.ts) se suman los orígenes de Tawk.to; sin chat, la política queda igual que antes.
+const chat = tawkSrc() ? TAWK_CSP : null;
+const plus = (k: keyof typeof TAWK_CSP) => (chat ? ` ${chat[k]}` : "");
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${plus("script")}`,
+  `style-src 'self' 'unsafe-inline'${plus("style")}`,
   "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "frame-src 'none'",
+  `font-src 'self' data:${plus("font")}`,
+  `connect-src 'self'${plus("connect")}`,
+  chat ? `frame-src ${chat.frame}` : "frame-src 'none'",
+  ...(chat ? [`media-src 'self' ${chat.media}`] : []),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
