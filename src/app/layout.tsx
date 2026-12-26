@@ -13,8 +13,7 @@ import { getPalette, paletteCss } from "@/lib/palettes";
 import { hasBankData, toStoreSettings } from "@/lib/config";
 import { tx } from "@/lib/copy";
 import { cardProviderName } from "@/lib/payments";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { LiveChat } from "@/components/LiveChat";
+import { ContactBubble } from "@/components/ContactBubble";
 import { RefCapture } from "@/components/RefCapture";
 import { RevealAll } from "@/components/RevealAll";
 import { publicUrl } from "@/lib/site";
@@ -79,8 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer settings={storeSettings} />
           <CartDrawer />
           <ResearchGate />
-          <WhatsAppButton />
-          <LiveChat />
+          <ContactBubble />
           <RefCapture />
           <RevealAll />
         </StoreProvider>
