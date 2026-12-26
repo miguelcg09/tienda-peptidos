@@ -40,6 +40,7 @@ export function ResearchGate() {
           <button
             onClick={() => {
               try { localStorage.setItem(KEY, "1"); } catch {}
+              window.dispatchEvent(new Event("research-ack"));
               setShow(false);
             }}
             data-autofocus
