@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { TAWK_CSP, tawkSrc } from "./src/lib/chat";
+import { GA_CSP, gaId } from "./src/lib/analytics";
 
 // Política de contenido: la tienda solo carga código y estilos propios. Los scripts y estilos "inline" siguen
 // permitidos porque Next los usa para arrancar cada página (cerrarlos exigiría generar cada página en cada visita
@@ -10,13 +11,16 @@ import { TAWK_CSP, tawkSrc } from "./src/lib/chat";
 // Con chat en vivo (src/lib/chat.ts) se suman los orígenes de Tawk.to; sin chat, la política queda igual que antes.
 const chat = tawkSrc() ? TAWK_CSP : null;
 const plus = (k: keyof typeof TAWK_CSP) => (chat ? ` ${chat[k]}` : "");
+// Con Google Analytics 4 (NEXT_PUBLIC_GA_ID, ver src/lib/analytics.ts) se suman sus orígenes; sin ID, nada cambia.
+const ga = gaId() ? GA_CSP : null;
+const gaPlus = (k: keyof typeof GA_CSP) => (ga ? ` ${ga[k]}` : "");
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${plus("script")}`,
+  `script-src 'self' 'unsafe-inline'${plus("script")}${gaPlus("script")}`,
   `style-src 'self' 'unsafe-inline'${plus("style")}`,
   "img-src 'self' data: blob: https:",
   `font-src 'self' data:${plus("font")}`,
-  `connect-src 'self'${plus("connect")}`,
+  `connect-src 'self'${plus("connect")}${gaPlus("connect")}`,
   chat ? `frame-src ${chat.frame}` : "frame-src 'none'",
   ...(chat ? [`media-src 'self' ${chat.media}`] : []),
   "object-src 'none'",

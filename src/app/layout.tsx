@@ -14,6 +14,7 @@ import { hasBankData, toStoreSettings } from "@/lib/config";
 import { tx } from "@/lib/copy";
 import { cardProviderName } from "@/lib/payments";
 import { ContactBubble } from "@/components/ContactBubble";
+import { Analytics } from "@/components/Analytics";
 import { RefCapture } from "@/components/RefCapture";
 import { RevealAll } from "@/components/RevealAll";
 import { publicUrl } from "@/lib/site";
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <CartDrawer />
           <ResearchGate />
           <ContactBubble />
+          <Analytics />
           <RefCapture />
           <RevealAll />
         </StoreProvider>
