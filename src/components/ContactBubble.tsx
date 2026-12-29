@@ -16,11 +16,10 @@ type TawkApi = {
 };
 declare global { interface Window { Tawk_API?: TawkApi; Tawk_LoadStart?: Date } }
 
-const ACK = "research-ack-v1";
-
 // Una sola burbuja de contacto: al tocarla ofrece "Chat en vivo" (Tawk.to) y "WhatsApp" (número de Ajustes, sin mostrarlo).
 // La burbuja propia de Tawk.to queda escondida y solo se abre su ventana al elegir el chat.
-// Tawk.to se carga recién al aceptar el aviso de +18. No aparece en el panel.
+// Tawk.to se carga con la primera interacción de la persona (tocar, hacer clic, teclear o desplazarse), igual para
+// todos, para no frenar la primera carga de la página. No aparece en el panel.
 // En celular va a la izquierda para no tapar el botón flotante "Agregar" de la ficha.
 export function ContactBubble() {
   const { settings } = useStore();
@@ -48,11 +47,11 @@ export function ContactBubble() {
       s.setAttribute("crossorigin", "*");
       document.body.appendChild(s);
     };
-    let acked = false;
-    try { acked = !!localStorage.getItem(ACK); } catch {}
-    if (acked) { load(); return; }
-    window.addEventListener("research-ack", load, { once: true });
-    return () => window.removeEventListener("research-ack", load);
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+    const first = () => { stop(); load(); };
+    const stop = () => events.forEach((e) => window.removeEventListener(e, first));
+    events.forEach((e) => window.addEventListener(e, first, { once: true, passive: true }));
+    return stop;
   }, [src, hidden]);
 
   // Cerrar el menú al tocar fuera o con Escape.

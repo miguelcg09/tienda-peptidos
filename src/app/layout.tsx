@@ -5,13 +5,10 @@ import { StoreProvider } from "@/components/CartProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
-import { ResearchGate } from "@/components/ResearchGate";
 import { getProducts } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
-import { formatCLP } from "@/lib/products";
 import { getPalette, paletteCss } from "@/lib/palettes";
 import { hasBankData, toStoreSettings } from "@/lib/config";
-import { tx } from "@/lib/copy";
 import { cardProviderName } from "@/lib/payments";
 import { ContactBubble } from "@/components/ContactBubble";
 import { RefCapture } from "@/components/RefCapture";
@@ -66,18 +63,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-card focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent">
           Saltar al contenido
         </a>
-        {/* Aviso de uso: fijo arriba en todas las páginas, también en la portada. En celular, versión corta de una línea */}
-        <section aria-label="Aviso de uso y envío" className="sticky top-0 z-40 flex h-[var(--bar-h)] items-center justify-center gap-x-8 overflow-hidden whitespace-nowrap bg-accent px-4 text-center font-mono text-xs uppercase tracking-[0.1em] text-white/85">
-          <span className="sm:hidden">{tx(settings.textos, "barra.avisoMovil")}</span>
-          <span className="hidden sm:inline">{tx(settings.textos, "barra.aviso")}</span>
-          <span className="hidden lg:inline">{tx(settings.textos, "barra.envio", { monto: formatCLP(settings.freeShippingFrom) })}</span>
-        </section>
         <StoreProvider catalog={catalog} settings={storeSettings}>
           <Header />
           <main id="contenido" tabIndex={-1} className="outline-none">{children}</main>
           <Footer settings={storeSettings} />
           <CartDrawer />
-          <ResearchGate />
           <ContactBubble />
           <RefCapture />
           <RevealAll />
