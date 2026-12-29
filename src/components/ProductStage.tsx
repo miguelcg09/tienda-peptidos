@@ -113,7 +113,7 @@ export function ProductStage({
 
         {/* Tarjeta de compra: fija mientras se lee el contenido */}
         <aside className="order-first lg:order-none">
-          <div ref={cardRef} className="rounded-card border bg-surface p-5 shadow-lg lg:sticky lg:top-32">
+          <div ref={cardRef} className="rounded-card border bg-surface p-5 shadow-lg lg:sticky lg:top-24">
             <BuyBox variants={product.variants} variant={variant} onPick={(id) => { setVariantId(id); setQty(1); }} />
 
             <div className="mt-4 flex gap-2">
@@ -192,7 +192,7 @@ function SectionIndex({ items }: { items: IndexItem[] }) {
   }, [items]);
   return (
     <nav aria-label="Índice de la ficha" className="hidden xl:block">
-      <ol className="sticky top-32 space-y-1 text-sm">
+      <ol className="sticky top-24 space-y-1 text-sm">
         {items.map((it, i) => (
           <li key={it.id}>
             <a

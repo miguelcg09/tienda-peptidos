@@ -106,16 +106,13 @@
   --menta: var(--brand-menta);
   /* Colores de estado (no son de la marca) */
   --ok: #16a34a;
-  /* Alto de la barra fija con el aviso de uso: lo usan el encabezado fijo y los anclajes */
-  --bar-h: 2.125rem;
 }
-@media (min-width: 40rem) { :root { --bar-h: 2.375rem; } }
 
 /* Barras de los gráficos del panel */
 .viz-bar { background: var(--series); }
 @media (forced-colors: active) { .viz-bar { background: CanvasText; } }
 
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar-h) + 5rem); scroll-padding-bottom: 5.5rem; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; scroll-padding-bottom: 5.5rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { background: var(--color-bg); color: var(--color-fg); font-size: 1.0625rem; line-height: 1.65; }
 
