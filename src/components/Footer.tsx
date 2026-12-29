@@ -3,6 +3,7 @@ import type { StoreSettings } from "@/lib/config";
 import { whatsappLink } from "@/lib/whatsapp";
 import { Logo } from "./Logo";
 import { Newsletter } from "./Newsletter";
+import { AnalyticsPrefsLink } from "./Analytics";
 
 const instagramUrl = (v: string) => (v.startsWith("http") ? v : `https://instagram.com/${v.replace(/^@/, "")}`);
 
@@ -38,6 +39,7 @@ export function Footer({ settings }: { settings: StoreSettings }) {
             <li><Link href="/terminos" className="inline-block py-1 hover:underline underline-offset-4">Términos y condiciones</Link></li>
             <li><Link href="/envios" className="inline-block py-1 hover:underline underline-offset-4">Envíos y devoluciones</Link></li>
             <li><Link href="/privacidad" className="inline-block py-1 hover:underline underline-offset-4">Privacidad</Link></li>
+            <AnalyticsPrefsLink />
             <li className="pt-2 text-muted">{settings.email}</li>
           </ul>
         </div>
