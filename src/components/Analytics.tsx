@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from "react";
 import { CONSENT_KEY, PREFS_EVENT, cleanLocation, cleanReferrer, gaId, isTracked } from "@/lib/analytics";
 
 const ID = gaId();
-const ACK = "research-ack-v1";
 type Choice = "granted" | "denied" | null;
 
 declare global {
@@ -91,20 +90,15 @@ export function Analytics() {
   const path = usePathname();
   const [choice, setChoice] = useState<Choice>(null);
   const [ready, setReady] = useState(false);
-  const [ack, setAck] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!ID) return;
     setChoice(readChoice());
-    try { setAck(!!localStorage.getItem(ACK)); } catch {}
     setReady(true);
-    const onAck = () => setAck(true);
     const onPrefs = () => setOpen(true);
-    window.addEventListener("research-ack", onAck);
     window.addEventListener(PREFS_EVENT, onPrefs);
     return () => {
-      window.removeEventListener("research-ack", onAck);
       window.removeEventListener(PREFS_EVENT, onPrefs);
     };
   }, []);
@@ -128,8 +122,9 @@ export function Analytics() {
   }, []);
 
   if (!ID || !ready || path.startsWith("/admin")) return null;
-  // El aviso aparece una vez, después del aviso de ingreso y solo en páginas medidas (no interrumpe el carrito ni el pago).
-  const show = open || (choice === null && ack && isTracked(path));
+  // El aviso aparece una vez y solo en páginas medidas (no interrumpe el carrito ni el pago).
+  // Si sigue el aviso de ingreso +18, queda debajo de él hasta que se acepte.
+  const show = open || (choice === null && isTracked(path));
   if (!show) return null;
 
   return (
